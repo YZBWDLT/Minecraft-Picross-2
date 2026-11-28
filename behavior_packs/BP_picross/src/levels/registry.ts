@@ -19,6 +19,40 @@ import {
     mango,
     snake,
 } from "./chapter1";
+import {
+    bow,
+    moon,
+    Aries,
+    alpha,
+    tree,
+    diary,
+    clover,
+    Tai_Chi,
+    mosquito_coil,
+    jar,
+    ikun,
+    pine,
+    furnace,
+    fossil,
+    cupcake,
+} from "./chapter2";
+import {
+    Cancer,
+    weel,
+    weather_vane,
+    letter_B,
+    bomb,
+    wolf,
+    lantern,
+    elephant,
+    die,
+    footprint,
+    cucco,
+    rose,
+    hair_dryer,
+    sailboat,
+    nest,
+} from "./chapter3";
 
 /** 所有关卡。
  * @remarks
@@ -47,8 +81,40 @@ export const levels: Record<Mode, LevelData[][]> = {
             mango,
             snake,
         ], // 第 1 章
-        [], // 第 2 章
-        [], // 第 3 章
+        [   
+            bow,
+            moon,
+            Aries,
+            alpha,
+            tree,
+            diary,
+            clover,
+            Tai_Chi,
+            mosquito_coil,
+            jar,
+            ikun,
+            pine,
+            furnace,
+            fossil,
+            cupcake,
+        ], // 第 2 章
+        [
+            Cancer,
+            weel,
+            weather_vane,
+            letter_B,
+            bomb,
+            wolf,
+            lantern,
+            elephant,
+            die,
+            footprint,
+            cucco,
+            rose,
+            hair_dryer,
+            sailboat,
+            nest,
+        ], // 第 3 章
         [], // 第 4 章
         [], // 第 5 章
         [], // 第 6 章
