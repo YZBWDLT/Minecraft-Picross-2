@@ -1,8 +1,8 @@
-export const Cancer = {
+export const Capricorn = {
     columnClues: [[1], [2, 1], [1, 1], [3], [2]],
     rowClues: [[1, 1], [1, 1], [1, 2], [2], [2]],
     name: "levelName.3-1",
-    figureStructureId: "main:chapter3/Cancer",
+    figureStructureId: "main:chapter3/Capricorn",
 };
 export const weel = {
     columnClues: [[3], [1, 1, 1], [5], [1, 1, 1], [3]],

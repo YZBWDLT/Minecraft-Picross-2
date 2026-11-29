@@ -2,7 +2,7 @@ import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/pi
 import { smile } from "../levels/tutorial";
 import { angry, gear, heart, wifi, Japanese_no, like, four, helicopter, alarm_clock, marigold_seedling, train, sunshade, master_sword, mango, snake, } from "../levels/chapter1";
 import { bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake, } from "../levels/chapter2";
-import { Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest, } from "../levels/chapter3";
+import { Capricorn, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest, } from "../levels/chapter3";
 /** 所有关卡。
  * @remarks
  * 该注册表是一个`LevelData[][]`的形式。
@@ -31,7 +31,7 @@ export const levels = {
             snake,
         ], // 第 1 章
         [bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake], // 第 2 章
-        [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest], // 第 3 章
+        [Capricorn, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest], // 第 3 章
         [], // 第 4 章
         [], // 第 5 章
         [], // 第 6 章
