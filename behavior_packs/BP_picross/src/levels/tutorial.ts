@@ -1,4 +1,4 @@
-import type { LevelData } from "./type";
+import type { LevelData } from "../registry/levels";
 
 /** 0-1：笑脸 */
 export const smile: LevelData = {

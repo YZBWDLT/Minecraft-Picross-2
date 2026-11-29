@@ -4,8 +4,8 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib";
 import { CellBlockId, CellLockedBlockId } from "./constants";
-import { settings } from "./settings";
-import { getCurrentTheme } from "./theme";
+import { settings } from "./system/settings";
+import { getCurrentTheme } from "./registry/theme";
 // #region 方块 ID
 /** 线索方块 ID 前缀，后面接 0~30。 */
 const NumberBlockPrefix = "picross:clue_block_";
@@ -20,14 +20,14 @@ export function isCellBlock(typeId) {
     }
     return permutation.hasTag(CellBlockId);
 }
-/** 算出盘面布局。该方法不会放置任何方块。 */
+/** 算出面板布局。该方法不会放置任何方块。 */
 export function getLayout(game) {
     const rowClues = game.rowClues;
     const columnClues = game.columnClues;
     const height = rowClues.length;
     const width = columnClues.length;
     if (height === 0 || width === 0)
-        throw new Error("盘面尺寸为 0，无法放置面板");
+        throw new Error("面板尺寸为 0，无法放置面板");
     // 空线索用 0 表示
     const rows = rowClues.map(clue => (clue.length === 0 ? [0] : clue));
     const columns = columnClues.map(clue => (clue.length === 0 ? [0] : clue));
@@ -37,20 +37,20 @@ export function getLayout(game) {
     const panelWidth = width + clueColumns;
     const panelHeight = height + clueRows;
     const center = getCurrentTheme(settings).boardCenter;
-    // 将盘面放在正中间
+    // 将面板放在正中间
     const boardX = center.x - Math.floor(panelWidth / 2) + clueColumns;
     const boardZ = center.z - Math.floor(panelHeight / 2) + clueRows;
     const cellY = center.y;
     const numberY = center.y + 1;
-    const rowRects = [];
+    const boardRowVolumes = [];
     for (let row = 0; row < height; row++) {
-        rowRects.push({
+        boardRowVolumes.push({
             row,
             from: { x: boardX, y: cellY, z: boardZ + row },
             to: { x: boardX + width - 1, y: cellY, z: boardZ + row },
         });
     }
-    // 行线索：右对齐到盘面左边
+    // 行线索：右对齐到面板左边
     const rowClueList = [];
     for (let row = 0; row < height; row++) {
         const clue = rows[row];
@@ -67,7 +67,7 @@ export function getLayout(game) {
             });
         }
     }
-    // 列线索：下对齐到盘面上边
+    // 列线索：下对齐到面板上边
     const columnClueList = [];
     for (let column = 0; column < width; column++) {
         const clue = columns[column];
@@ -92,12 +92,12 @@ export function getLayout(game) {
     return {
         startLocation: { x: boardX, y: cellY, z: boardZ },
         cellCenter: { x: boardX + (width - 1) / 2, y: cellY, z: boardZ + (height - 1) / 2 },
-        boardRect: { from: { x: boardX, y: cellY, z: boardZ }, to: { x: boardX + width - 1, y: cellY, z: boardZ + height - 1 } },
-        panelRect: {
+        boardVolume: { from: { x: boardX, y: cellY, z: boardZ }, to: { x: boardX + width - 1, y: cellY, z: boardZ + height - 1 } },
+        panelVolume: {
             from: { x: boardX - clueColumns, y: cellY, z: boardZ - clueRows },
             to: { x: boardX + width - 1, y: cellY, z: boardZ + height - 1 },
         },
-        rowRects,
+        boardRowVolumes,
         rowClues: rowClueList,
         columnClues: columnClueList,
         locked,
@@ -107,7 +107,7 @@ export function getLayout(game) {
 // #region 写入
 /** 一次性铺满整个面板。 */
 export function renderBoardInstant(layout, dimension) {
-    lib.BlockUtils.fill({ id: CellBlockId, from: layout.boardRect.from, to: layout.boardRect.to }, {}, dimension);
+    lib.BlockUtils.fill({ id: CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {}, dimension);
     for (const clue of layout.rowClues)
         placeNumber(clue.location, clue.value, dimension);
     for (const clue of layout.columnClues)

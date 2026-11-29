@@ -1,4 +1,4 @@
-import type { LevelData } from "./type";
+import type { LevelData } from "../registry/levels";
 
 export const creeper: LevelData = {
     columnClues: [[2], [2, 2], [2], [2, 2], [2]],

@@ -1,7 +1,7 @@
-import type { LevelData } from "./type";
+import type * as picross from "../system/picross";
 import type { Mode } from "../constants";
-import { car, chest, creeper, glasses, letterG, powerSource } from "./picross1Chapter1";
-import { smile } from "./tutorial";
+import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/picross1Chapter1";
+import { smile } from "../levels/tutorial";
 import {
     angry,
     gear,
@@ -18,7 +18,7 @@ import {
     master_sword,
     mango,
     snake,
-} from "./chapter1";
+} from "../levels/chapter1";
 import {
     bow,
     moon,
@@ -35,7 +35,7 @@ import {
     furnace,
     fossil,
     cupcake,
-} from "./chapter2";
+} from "../levels/chapter2";
 import {
     Cancer,
     weel,
@@ -52,7 +52,15 @@ import {
     hair_dryer,
     sailboat,
     nest,
-} from "./chapter3";
+} from "../levels/chapter3";
+
+export interface LevelData extends picross.PuzzleDefinition, picross.GameOptions {
+    /** 在最后谜题完成时展示的名称，应指定为语言文件中的键名。 */
+    name: string;
+
+    /** 游戏结束后展示的图案的结构。 */
+    figureStructureId?: string;
+}
 
 /** 所有关卡。
  * @remarks
@@ -81,40 +89,8 @@ export const levels: Record<Mode, LevelData[][]> = {
             mango,
             snake,
         ], // 第 1 章
-        [   
-            bow,
-            moon,
-            Aries,
-            alpha,
-            tree,
-            diary,
-            clover,
-            Tai_Chi,
-            mosquito_coil,
-            jar,
-            ikun,
-            pine,
-            furnace,
-            fossil,
-            cupcake,
-        ], // 第 2 章
-        [
-            Cancer,
-            weel,
-            weather_vane,
-            letter_B,
-            bomb,
-            wolf,
-            lantern,
-            elephant,
-            die,
-            footprint,
-            cucco,
-            rose,
-            hair_dryer,
-            sailboat,
-            nest,
-        ], // 第 3 章
+        [bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake], // 第 2 章
+        [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest], // 第 3 章
         [], // 第 4 章
         [], // 第 5 章
         [], // 第 6 章
@@ -163,9 +139,6 @@ export const levels: Record<Mode, LevelData[][]> = {
         [], // 第 2 章
         [], // 第 3 章
     ],
-
-    /** 自定义模式。 */
-    customMode: [[]],
 
     /** 1 代普通关卡。 */
     picross1Normal: [

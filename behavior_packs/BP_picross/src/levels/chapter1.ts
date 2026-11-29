@@ -1,4 +1,4 @@
-import type { LevelData } from "./type";
+import type { LevelData } from "../registry/levels";
 
 export const angry: LevelData = {
     columnClues: [[1, 1], [2, 2], [0], [2, 2], [1, 1]],

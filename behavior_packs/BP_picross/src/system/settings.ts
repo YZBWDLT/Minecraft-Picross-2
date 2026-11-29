@@ -2,9 +2,8 @@
 // 动画时长、镜头高度与场地主题。这里只放可调的值，不含任何逻辑。
 
 import { Player, world } from "@minecraft/server";
-import { AllowBreakBlock, AllowInteract, SettingsId } from "./constants";
-import { CustomForm, MessageBox } from "./lib/form";
-import type { Mode } from "./constants";
+import { AllowBreakBlock, AllowInteract, SettingsId } from "../constants";
+import { CustomForm, MessageBox } from "../lib/form";
 
 // ===== 设置 =====
 
@@ -15,19 +14,19 @@ interface AnimationSettings {
     /** 玩家镜头淡入黑屏的时长。单位：秒。 */
     playerCameraFadeInTime: number;
 
-    /** 玩家镜头持续黑屏的时长，在黑屏时会传送玩家、设置玩家的镜头在盘面正上方。单位：秒。 */
+    /** 玩家镜头持续黑屏的时长，在黑屏时会传送玩家、设置玩家的镜头在面板正上方。单位：秒。 */
     playerCameraHoldTime: number;
 
     /** 玩家镜头淡出黑屏的时长。单位：秒。 */
     playerCameraFadeOutTime: number;
 
-    /** 开场与结束动画中，盘面逐层显现或消除的时长。单位：秒。 */
+    /** 开场与结束动画中，面板逐层显现或消除的时长。单位：秒。 */
     showCellAnimationTime: number;
 
-    /** 开场动画中，盘面显现后停留的时长。单位：秒。 */
+    /** 开场动画中，面板显现后停留的时长。单位：秒。 */
     holdCellTime: number;
 
-    /** 结束动画中，盘面消除阶段的停留时长。单位：秒。
+    /** 结束动画中，面板消除阶段的停留时长。单位：秒。
      * @description 前 `showCellAnimationTime` 秒用于逐层消除，剩下的时间只是等着，
      * 所以这个值小于 `showCellAnimationTime` 时会自动对齐后者。
      */
@@ -104,9 +103,6 @@ export class Progress {
 
     /** 拼图模式进度。 */
     mosaic: boolean[][] = [];
-
-    /** 自定义模式进度。 */
-    customMode: boolean[][] = [];
 
     /** 1 代普通关卡进度。 */
     picross1Normal: boolean[][] = [];

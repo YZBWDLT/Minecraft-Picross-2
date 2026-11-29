@@ -32,8 +32,6 @@ export var Mode;
     Mode["Radar"] = "radar";
     /** 拼图模式。 */
     Mode["Mosaic"] = "mosaic";
-    /** 自定义模式。 */
-    Mode["CustomMode"] = "customMode";
     /** 1 代普通关卡。 */
     Mode["Picross1Normal"] = "picross1Normal";
     /** 1 代困难关卡。 */
@@ -43,6 +41,20 @@ export var Mode;
     /** 1 代打乱模式。 */
     Mode["Picross1Shuffle"] = "picross1Shuffle";
 })(Mode || (Mode = {}));
+// ===== 主菜单页面定义 =====
+export var MenuPage;
+(function (MenuPage) {
+    /** 主菜单。 */
+    MenuPage["MainMenu"] = "mainMenu";
+    /** 选关页面。 */
+    MenuPage["ChooseLevel"] = "chooseLevel";
+    /** 自定义关卡。 */
+    MenuPage["CustomLevel"] = "customLevel";
+    /** 设置。 */
+    MenuPage["Settings"] = "settings";
+    /** 主题。 */
+    MenuPage["Theme"] = "theme";
+})(MenuPage || (MenuPage = {}));
 // ===== 开发者标签 =====
 /** 开发者标签：允许破坏方块。 */
 export const AllowBreakBlock = "picross:allowBreakBlock";

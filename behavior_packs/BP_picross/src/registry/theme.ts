@@ -2,7 +2,7 @@
 // 包含地图中的多项主题的设定。
 
 import type { Vector3 } from "@minecraft/server";
-import type { Settings } from "./settings";
+import type { Settings } from "../system/settings";
 
 /** 表示一个数织场地的主题。 */
 export interface Theme {
@@ -12,14 +12,14 @@ export interface Theme {
     /** 结构加载的位置。 */
     readonly structureLocation: Vector3;
 
-    /** 盘面的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
+    /** 面板的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
     readonly boardCenter: Vector3;
 }
 
 // 下面的 themes 是一个主题的注册表。其中键名是主题的 ID，应用在设置和翻译中。
 // 请务必在语言文件添加对应的键名，格式为`theme.(ID)`。
 
-/** 所有的主题。这里，键名对应主题的 ID。 */
+/** 所有的主题。 */
 export const themes: Record<string, Theme> = {
     /** 淘金热。 */
     goldRush: {

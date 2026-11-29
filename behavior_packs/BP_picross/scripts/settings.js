@@ -43,8 +43,6 @@ export class Progress {
     radar = [];
     /** 拼图模式进度。 */
     mosaic = [];
-    /** 自定义模式进度。 */
-    customMode = [];
     /** 1 代普通关卡进度。 */
     picross1Normal = [];
     /** 1 代困难关卡进度。 */

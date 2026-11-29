@@ -7,15 +7,15 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "./lib";
 import { CellBlockId, CellLockedBlockId, CellMarkedBlockId } from "./constants";
 import { renderBoardInstant, placeNumber } from "./board";
-import { settings } from "./settings";
+import { settings } from "./system/settings";
 /** 播放开场动画。
  * @description
  * 开启动画时的流程：
- * - Step 1：黑屏淡入后，加载场地，禁止玩家操作，在盘面上方架镜头。
- * - Step 2：黑屏淡出后，盘面逐层出现。
- * - Step 3：盘面出现后，等待一段时间并恢复玩家操作。
+ * - Step 1：黑屏淡入后，加载场地，禁止玩家操作，在面板上方架镜头。
+ * - Step 2：黑屏淡出后，面板逐层出现。
+ * - Step 3：面板出现后，等待一段时间并恢复玩家操作。
  * @description
- * 关闭动画时的流程：立刻显示盘面。
+ * 关闭动画时的流程：立刻显示面板。
  */
 export function playStartAnimation(level, additionalCallback) {
     const layout = level.layout;
@@ -27,7 +27,7 @@ export function playStartAnimation(level, additionalCallback) {
         level.loadScene().then(() => {
             // --- Step 1：场地加载完毕 ---
             additionalCallback?.onSceneLoaded?.();
-            // --- Step 2：开始出现盘面 ---
+            // --- Step 2：开始出现面板 ---
             additionalCallback?.onBoardAppear?.();
             renderBoardInstant(layout, dimension);
             // --- Step 3：动画结束 ---
@@ -55,10 +55,10 @@ export function playStartAnimation(level, additionalCallback) {
             // --- Step 1：场地加载完毕 ---
             if (time === step1Tick) {
                 level.loadScene().then(() => additionalCallback?.onSceneLoaded?.());
-                movePlayersToOverhead(players, layout, getPanelCenter(layout), layout.panelRect);
+                movePlayersToOverhead(players, layout, getPanelCenter(layout), layout.panelVolume);
                 lib.PlayerUtils.lockPlayers(players);
             }
-            // --- Step 2：开始出现盘面 ---
+            // --- Step 2：开始出现面板 ---
             else if (time === step2Tick) {
                 additionalCallback?.onBoardAppear?.();
                 playBoardAppear(level, createRenderSteps(layout, dimension), boardTicks);
@@ -77,7 +77,7 @@ export function playStartAnimation(level, additionalCallback) {
         }
     });
 }
-/** 播放加载盘面的动画。
+/** 播放加载面板的动画。
  * @param steps 渲染动作，按顺序执行。
  */
 function playBoardAppear(level, steps, targetTicks) {
@@ -127,15 +127,15 @@ export function createRenderSteps(layout, dimension) {
         });
     }
     // 接着逐行铺棋盘，行线索和锁定格跟着所在行一起出现
-    for (const rect of layout.rowRects) {
+    for (const volume of layout.boardRowVolumes) {
         steps.push(() => {
-            lib.BlockUtils.fill({ id: CellBlockId, from: rect.from, to: rect.to }, {}, dimension);
+            lib.BlockUtils.fill({ id: CellBlockId, from: volume.from, to: volume.to }, {}, dimension);
             for (const clue of layout.rowClues) {
-                if (clue.row === rect.row)
+                if (clue.row === volume.row)
                     placeNumber(clue.location, clue.value, dimension);
             }
             for (const location of layout.locked) {
-                if (location.z === rect.from.z)
+                if (location.z === volume.from.z)
                     dimension.setBlockType(location, CellLockedBlockId);
             }
         });
@@ -158,7 +158,7 @@ export function groupByZ(items) {
  * @description
  * 开启动画时的流程：
  * - Step 1：黑屏淡入后，禁止玩家操作，在格子区上方架镜头。
- * - Step 2：黑屏淡出后，盘面逐层擦除数字。
+ * - Step 2：黑屏淡出后，面板逐层擦除数字。
  * - Step 3：数字擦除完毕后，等待一段时间（默认值 4s）展示图案与关卡名。
  * - Step 4：图案与关卡名展示完毕后，等待一段时间（默认值 8s）动画结束。
  * @description
@@ -204,7 +204,7 @@ export function playFinishAnimation(level, additionalCallback) {
                 additionalCallback?.onStarted?.();
                 level.boardOperable = false;
                 if (animationEnabled) {
-                    movePlayersToOverhead(players, layout, getCellCenter(layout), layout.boardRect);
+                    movePlayersToOverhead(players, layout, getCellCenter(layout), layout.boardVolume);
                     lib.PlayerUtils.lockPlayers(players);
                 }
             }
@@ -212,7 +212,7 @@ export function playFinishAnimation(level, additionalCallback) {
             if (time === step2Tick) {
                 additionalCallback?.onBoardErase?.();
                 if (animationEnabled) {
-                    playBoardErase(level, createEraseSteps(layout, dimension), animation.showCellAnimationTime * 20); // 以和显示盘面同样的速度擦除数字
+                    playBoardErase(level, createEraseSteps(layout, dimension), animation.showCellAnimationTime * 20); // 以和显示面板同样的速度擦除数字
                 }
                 else {
                     for (const step of createEraseSteps(layout, dimension))
@@ -237,7 +237,7 @@ export function playFinishAnimation(level, additionalCallback) {
         }
     });
 }
-/** 播放加载盘面的动画。
+/** 播放加载面板的动画。
  * @param steps 渲染动作，按顺序执行。
  */
 function playBoardErase(level, steps, targetTicks) {
@@ -269,22 +269,22 @@ function playBoardErase(level, steps, targetTicks) {
             return false;
     });
 }
-/** 把「擦掉盘面」切成一帧帧：从面板最上边一路扫到棋盘底边。
+/** 把「擦掉面板」切成一帧帧：从面板最上边一路扫到棋盘底边。
  * @description 每一层清掉该层的线索方块；落在棋盘范围内的层，顺便把标记格和锁定格还原成普通格子。
  */
 export function createEraseSteps(layout, dimension) {
     const steps = [];
     // 线索按 z 收拢，同一层的列线索和行线索会一起消失
     const clueLayers = groupByZ([...layout.rowClues, ...layout.columnClues]);
-    const boardTop = layout.boardRect.from.z;
-    const boardBottom = layout.boardRect.to.z;
+    const boardTop = layout.boardVolume.from.z;
+    const boardBottom = layout.boardVolume.to.z;
     // 从最上面一层线索开始扫
     let top = boardTop;
     for (const z of clueLayers.keys())
         top = Math.min(top, z);
     for (let z = top; z <= boardBottom; z++) {
         const clues = clueLayers.get(z);
-        const rowRect = layout.rowRects[z - boardTop];
+        const rowRect = layout.boardRowVolumes[z - boardTop];
         steps.push(() => {
             // 这一层的线索方块清成空气
             if (clues !== undefined) {
@@ -362,15 +362,15 @@ export function playExitAnimation(level) {
  * @description 坐标加 0.5 才是格子的几何中心；直接用整数会站在方块边角上，看着偏。
  */
 function getViewpoint(layout) {
-    return { x: layout.cellCenter.x + 0.5, y: layout.cellCenter.y + 1, z: layout.boardRect.to.z + 1.5 };
+    return { x: layout.cellCenter.x + 0.5, y: layout.cellCenter.y + 1, z: layout.boardVolume.to.z + 1.5 };
 }
 /** 格子区的几何中心。开场用不到它，结束展示图案时用它取景。 */
 function getCellCenter(layout) {
     return { x: layout.cellCenter.x + 0.5, y: layout.cellCenter.y, z: layout.cellCenter.z + 0.5 };
 }
-/** 整块面板（含线索区）的几何中心。开场展示盘面时用它取景。 */
+/** 整块面板（含线索区）的几何中心。开场展示面板时用它取景。 */
 function getPanelCenter(layout) {
-    const panel = layout.panelRect;
+    const panel = layout.panelVolume;
     // from 是起始方块坐标，to 是结束方块坐标，方块跨 [from, to + 1)，所以几何中心是 (from + to + 1) / 2
     return {
         x: (panel.from.x + panel.to.x + 1) / 2,
@@ -378,12 +378,12 @@ function getPanelCenter(layout) {
         z: (panel.from.z + panel.to.z + 1) / 2,
     };
 }
-/** 俯视镜头的高度：盘面小时自动拉近，盘面大时拉远，上限是设置里的 `cameraMaxHeight`。
+/** 俯视镜头的高度：面板小时自动拉近，面板大时拉远，上限是设置里的 `cameraMaxHeight`。
  * @param center 镜头对准的中心，必须是几何中心。
- * @param rect 需要完整收进画面的区域，按「中心到最远边」的距离算。
+ * @param volume 需要完整收进画面的区域，按「中心到最远边」的距离算。
  */
-function getCameraHeight(center, rect) {
-    const halfSpan = Math.max(center.x - rect.from.x, rect.to.x + 1 - center.x, center.z - rect.from.z, rect.to.z + 1 - center.z);
+function getCameraHeight(center, volume) {
+    const halfSpan = Math.max(center.x - volume.from.x, volume.to.x + 1 - center.x, center.z - volume.from.z, volume.to.z + 1 - center.z);
     /** 俯视镜头的高度系数。竖直视角约 70°，半幅高度 ≈ 0.7 × 高度，这里取 2 倍再加一点余量。 */
     const CameraFitFactor = 2;
     const fitted = Math.ceil(halfSpan * CameraFitFactor);
@@ -391,10 +391,10 @@ function getCameraHeight(center, rect) {
 }
 /** 把玩家挪到棋盘南侧，并把镜头架到指定中心的正上方。开场与结束动画共用。
  * @param center 镜头对准的几何中心：开场是整块面板的中心，结束是格子区的中心。
- * @param rect 镜头要完整收进画面的区域，一般和 center 对应。
+ * @param volume 镜头要完整收进画面的区域，一般和 center 对应。
  */
-function movePlayersToOverhead(players, layout, center, rect) {
-    const cameraLocation = { ...center, y: center.y + getCameraHeight(center, rect) };
+function movePlayersToOverhead(players, layout, center, volume) {
+    const cameraLocation = { ...center, y: center.y + getCameraHeight(center, volume) };
     players.forEach(player => {
         player.teleport(getViewpoint(layout), { rotation: { x: 0, y: 180 } });
         player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });

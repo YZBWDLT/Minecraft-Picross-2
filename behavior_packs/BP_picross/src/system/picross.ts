@@ -6,7 +6,7 @@
  *      （无 DOM、无 console、无计时器、无文件系统），只做纯数据计算。
  *   2. 便于未来照搬到中国版 ModAPI（Python 2.7）：只使用枚举、类、数组、普通函数与循环，
  *      没有生成器、没有 Map/Set，翻译时几乎是逐函数对应。
- *   3. 只负责"盘面与线索的真相"，不关心怎么显示。显示层（方块、贴图、UI）由调用方负责。
+ *   3. 只负责"面板与线索的真相"，不关心怎么显示。显示层（方块、贴图、UI）由调用方负责。
  *
  * 结构（按"操作对象"分组，而不是按代码长度堆在一起）：
  *   - Clues        线索数组的纯函数工具：规范化、从格子生成、比较、能否放下。
@@ -17,7 +17,7 @@
  *
  * 坐标与状态约定：
  *   - row 向下递增，column 向右递增，均从 0 开始。
- *   - 单元格四态用字符串表示：unknown / filled / blank / locked，与盘面上的四种方块一一对应。
+ *   - 单元格四态用字符串表示：unknown / filled / blank / locked，与面板上的四种方块一一对应。
  *
  * 典型用法（TypeScript / SAPI 脚本）：
  *   import { PicrossGame, CellState } from "./picross.js";
@@ -47,7 +47,7 @@
 // #region 常量与基础类型
 
 /**
- * 单元格状态，与盘面上的四种方块一一对应。
+ * 单元格状态，与面板上的四种方块一一对应。
  *
  * 前三种由玩家操作产生，第四种 Locked 由关卡初始状态给定。
  */
@@ -68,7 +68,7 @@ export type Clue = readonly number[];
 /** 行列状态的文字结论。 */
 export type LineStatus = "complete" | "incomplete" | "contradiction";
 
-/** 盘面坐标。 */
+/** 面板坐标。 */
 export interface CellPos {
     row: number;
     column: number;
@@ -84,13 +84,13 @@ export interface CellChange extends CellPos {
 
 /**
  * 关卡定义：只含线索，不含答案。
- * 盘面尺寸不单独存储，直接由 rowClues / columnClues 的长度推导，避免"两处真相"。
+ * 面板尺寸不单独存储，直接由 rowClues / columnClues 的长度推导，避免"两处真相"。
  */
 export interface PuzzleDefinition {
     name?: string;
-    /** 每行的线索，数组长度即盘面高度。 */
+    /** 每行的线索，数组长度即面板高度。 */
     rowClues: Clue[];
-    /** 每列的线索，数组长度即盘面宽度。 */
+    /** 每列的线索，数组长度即面板宽度。 */
     columnClues: Clue[];
 }
 
@@ -540,8 +540,8 @@ export class Puzzle {
         const height = Puzzle.height(puzzle);
         const width = Puzzle.width(puzzle);
 
-        if (height <= 0) problems.push("rowClues 不能为空，盘面至少要有 1 行");
-        if (width <= 0) problems.push("columnClues 不能为空，盘面至少要有 1 列");
+        if (height <= 0) problems.push("rowClues 不能为空，面板至少要有 1 行");
+        if (width <= 0) problems.push("columnClues 不能为空，面板至少要有 1 列");
 
         puzzle.rowClues.forEach((clue, r) => {
             try {
@@ -654,7 +654,7 @@ export class PicrossGame {
         if (snapshot.name !== undefined) puzzle.name = snapshot.name;
 
         const game = new PicrossGame(puzzle, options);
-        if (snapshot.cells.length !== game.cells.length) throw new Error("快照的 cells 数量与盘面尺寸不符");
+        if (snapshot.cells.length !== game.cells.length) throw new Error("快照的 cells 数量与面板尺寸不符");
 
         game.cells = Array.from({ length: game.cells.length }, (_, i) => cellAt(snapshot.cells, i));
         return game;
@@ -749,7 +749,7 @@ export class PicrossGame {
         return true;
     }
 
-    /** 清空盘面（可撤销），锁定格会被保留；本来就是空盘时什么也不做。 */
+    /** 清空面板（可撤销），锁定格会被保留；本来就是空盘时什么也不做。 */
     reset(): void {
         const dirty = this.cells.some(state => state !== CellState.Unknown && state !== CellState.Locked);
         if (!dirty) return;
@@ -935,7 +935,7 @@ export class PicrossGame {
 
     // #region - 推导与提示
 
-    /** 计算当前所有可推导的格子（不修改盘面）。 */
+    /** 计算当前所有可推导的格子（不修改面板）。 */
     deduceOnce(): CellChange[] {
         const result: CellChange[] = [];
         const marked = new Uint8Array(this.cells.length);
@@ -966,7 +966,7 @@ export class PicrossGame {
     }
 
     /**
-     * 反复推导并写入盘面，直到没有任何新结论（整体算一次撤销）。
+     * 反复推导并写入面板，直到没有任何新结论（整体算一次撤销）。
      * maxSteps 只是保险，正常 30×30 以内几轮就稳定。
      */
     applyDeduction(maxSteps?: number): CellChange[] {
@@ -991,7 +991,7 @@ export class PicrossGame {
     }
 
     /**
-     * 取一个提示并直接写入盘面（算作一次撤销）。
+     * 取一个提示并直接写入面板（算作一次撤销）。
      * 优先用逻辑推导；推导不出来且有答案时，按答案揭示一格。
      */
     takeHint(): CellChange | undefined {

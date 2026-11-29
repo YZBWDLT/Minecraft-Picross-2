@@ -48,9 +48,6 @@ export enum Mode {
     /** 拼图模式。 */
     Mosaic = "mosaic",
 
-    /** 自定义模式。 */
-    CustomMode = "customMode",
-
     /** 1 代普通关卡。 */
     Picross1Normal = "picross1Normal",
 
@@ -62,6 +59,25 @@ export enum Mode {
 
     /** 1 代打乱模式。 */
     Picross1Shuffle = "picross1Shuffle",
+}
+
+// ===== 主菜单页面定义 =====
+
+export enum MenuPage {
+    /** 主菜单。 */
+    MainMenu = "mainMenu",
+
+    /** 选关页面。 */
+    ChooseLevel = "chooseLevel",
+
+    /** 自定义关卡。 */
+    CustomLevel = "customLevel",
+
+    /** 设置。 */
+    Settings = "settings",
+
+    /** 主题。 */
+    Theme = "theme",
 }
 
 // ===== 开发者标签 =====
