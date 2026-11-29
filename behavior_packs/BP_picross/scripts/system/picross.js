@@ -1,48 +1,41 @@
-/**
- * picross.ts —— 数织（Picross / Nonogram）纯逻辑核心
- *
- * 设计约束：
- *   1. 不依赖 Minecraft API（不 import @minecraft/server），也不依赖任何宿主环境
- *      （无 DOM、无 console、无计时器、无文件系统），只做纯数据计算。
- *   2. 便于未来照搬到中国版 ModAPI（Python 2.7）：只使用枚举、类、数组、普通函数与循环，
- *      没有生成器、没有 Map/Set，翻译时几乎是逐函数对应。
- *   3. 只负责"面板与线索的真相"，不关心怎么显示。显示层（方块、贴图、UI）由调用方负责。
- *
- * 结构（按"操作对象"分组，而不是按代码长度堆在一起）：
- *   - Clues        线索数组的纯函数工具：规范化、从格子生成、比较、能否放下。
- *   - Line         单行/单列的推理：是否完成、矛盾、统计、能推出哪些格子。
- *   - Puzzle       关卡定义的构造与校验：图案解析、尺寸、合法性。
- *   - PicrossGame  有状态的游戏实例：玩家操作、撤销、提示、存档。
- *   前三个只是命名空间，不含任何状态；一切"会变的东西"都在 PicrossGame 里。
- *
- * 坐标与状态约定：
- *   - row 向下递增，column 向右递增，均从 0 开始。
- *   - 单元格四态用字符串表示：unknown / filled / blank / locked，与面板上的四种方块一一对应。
- *
- * 典型用法（TypeScript / SAPI 脚本）：
- *   import { PicrossGame, CellState } from "./picross.js";
- *
- *   // 从图案创建关卡（'#' 已涂、'.' 空白）
- *   const game = PicrossGame.fromPattern(["..#..", "..#..", "#####"], "十字");
- *
- *   // 玩家操作：返回值是本次变化的全部格子（含自动打叉的连带变化），照着刷方块即可
- *   game.markFilled(row, column);      // 挖掉格子方块 → 填涂
- *   game.markBlank(row, column);       // 铅笔标记格子方块 → 标记为空
- *   game.markUnknown(row, column);     // 橡皮取消标记 → 回到格子方块
- *
- *   // 查询
- *   game.getCell(row, column);         // 当前状态
- *   game.isRowComplete(row);           // 该行是否已满足线索
- *   game.getRowRemaining(row);         // 该行还差几个实心格
- *   game.isSolved();                   // 整盘是否完成
- *
- *   // 辅助功能
- *   game.applyDeduction();             // 自动推出所有可确定的格子
- *   game.takeHint();                   // 给一个提示（改一格）
- *   game.autoCrossCompletedLines();    // 已完成的行列自动打叉
- *
- * 由基于 Deepseek v4.1 Flash 的 WorkBuddy 生成。
- */
+// *-*-*-*-*-*-* Picross 核心 *-*-*-*-*-*-*
+// 数织游戏的纯逻辑核心。
+// 该核心不依赖于任何模块，以便于其他类进行调用，以及为未来照搬到中国版做好准备。
+//
+// 结构（按"操作对象"分组，而不是按代码长度堆在一起）：
+//   - Clues        线索数组的纯函数工具：规范化、从格子生成、比较、能否放下。
+//   - Line         单行/单列的推理：是否完成、矛盾、统计、能推出哪些格子。
+//   - Puzzle       关卡定义的构造与校验：图案解析、尺寸、合法性。
+//   - PicrossGame  有状态的游戏实例：玩家操作、撤销、提示、存档。
+//   前三个只是命名空间，不含任何状态；一切"会变的东西"都在 PicrossGame 里。
+//
+// 坐标与状态约定：
+//   - row 向下递增，column 向右递增，均从 0 开始。
+//   - 单元格四态用字符串表示：unknown / filled / blank / locked，与面板上的四种方块一一对应。
+//
+// 典型用法（TypeScript / SAPI 脚本）：
+//   import { PicrossGame, CellState } from "./picross.js";
+//
+//   // 从图案创建关卡（'#' 已涂、'.' 空白）
+//   const game = PicrossGame.fromPattern(["..#..", "..#..", "#####"], "十字");
+//
+//   // 玩家操作
+//   game.markFilled(row, column);      // 挖掉格子方块 → 填涂
+//   game.markBlank(row, column);       // 铅笔标记格子方块 → 标记为空
+//   game.markUnknown(row, column);     // 橡皮取消标记 → 回到格子方块
+//
+//   // 查询
+//   game.getCell(row, column);         // 当前状态
+//   game.isRowComplete(row);           // 该行是否已满足线索
+//   game.getRowRemaining(row);         // 该行还差几个实心格
+//   game.isSolved();                   // 整盘是否完成
+//
+//   // 辅助功能
+//   game.applyDeduction();             // 自动推出所有可确定的格子
+//   game.takeHint();                   // 给一个提示（改一格）
+//   game.autoCrossCompletedLines();    // 已完成的行列自动打叉
+//
+// 由基于 Deepseek v4.1 Flash 的 WorkBuddy 生成。
 // #region 常量与基础类型
 /**
  * 单元格状态，与面板上的四种方块一一对应。

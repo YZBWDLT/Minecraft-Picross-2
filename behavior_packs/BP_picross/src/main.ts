@@ -7,9 +7,14 @@ import { MenuPage, Mode } from "./constants";
 
 minecraft.world.afterEvents.worldLoad.subscribe(() => {
     async function loadGame() {
+        const alreadyHasTickingarea = minecraft.world.getDynamicProperty("picross:alreadyHasTickingarea") as boolean | undefined;
         // 在实例化主菜单之前，需要尝试添加预加载的常加载区域，否则会报错
-        const alreadyHasTickingarea = lib.DimensionUtils.getOverworld().runCommand("tickingarea add -64 0 -64 63 0 63 gameArea true"); // 因为2.4.0的脚本没有常加载区域方法，先凑合着用命令 :)
-        if (alreadyHasTickingarea.successCount === 0) await minecraft.system.waitTicks(40);
+        if (!alreadyHasTickingarea) {
+            minecraft.world.setDynamicProperty("picross:alreadyHasTickingarea", true);
+            // 因为 2.4.0 的脚本没有常加载区域方法，先凑合着用命令 :)
+            lib.DimensionUtils.getOverworld().runCommand("tickingarea add -64 0 -64 63 0 63 gameArea true");
+            await minecraft.system.waitTicks(40);
+        }
 
         // 加载结构
         await lib.StructureUtils.placeAsync(getCurrentTheme(settings).structureId, getCurrentTheme(settings).structureLocation, {
