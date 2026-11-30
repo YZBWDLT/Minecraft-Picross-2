@@ -1,6 +1,6 @@
 export const Cancer = {
-    columnClues: [[1], [2, 1], [1, 1], [3], [2]],
-    rowClues: [[1, 1], [1, 1], [1, 2], [2], [2]],
+    columnClues: [[2, 1], [3, 1], [1, 1], [1, 3], [1, 2]],
+    rowClues: [[4], [2], [2, 2], [2], [4]],
     name: "levelName.3-1",
     figureStructureId: "main:chapter3/Cancer",
 };
