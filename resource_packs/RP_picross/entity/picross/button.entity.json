@@ -1,0 +1,32 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:button",
+            "render_controllers": ["controller.render.button"],
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "geometry": {
+                "default": "geometry.button",
+                "short": "geometry.button_short"
+            },
+            "textures": {
+                "start_game": "textures/entity/button_start_game",
+                "mini_game": "textures/entity/button_mini_game",
+                "mosaic": "textures/entity/button_mosaic",
+                "custom_mode": "textures/entity/button_custom_mode",
+                "theme": "textures/entity/button_theme",
+                "settings": "textures/entity/button_settings"
+            },
+            "scripts": {
+                "pre_animation": [
+                    "v.type = query.property('picross:type');",
+                    "v.is_short = (v.type == 'theme' || v.type == 'settings') ? 1 : 0;",
+                    "v.btn_idx = (v.type == 'mini_game' ? 1 : (v.type == 'mosaic' ? 2 : (v.type == 'custom_mode' ? 3 : (v.type == 'theme' ? 4 : (v.type == 'settings' ? 5 : 0)))));"
+                ],
+                "scale": "query.property('picross:focused') ? 1.08 : 1.0"
+            }
+        }
+    }
+}

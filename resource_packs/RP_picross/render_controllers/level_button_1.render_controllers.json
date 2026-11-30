@@ -1,0 +1,20 @@
+{
+    "format_version": "1.10.0",
+    "render_controllers": {
+        "controller.render.level_button": {
+            "arrays": {
+                "textures": {
+                    "Array.level_button_unsolved": ["Texture.default", "Texture.pressed"],
+                    "Array.level_button_solved": ["Texture.solved", "Texture.solved_pressed"]
+                }
+            },
+            "geometry": "Geometry.default",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": ["v.solved?(Array.level_button_solved[v.pressed]):(Array.level_button_unsolved[v.pressed])"]
+        }
+    }
+}

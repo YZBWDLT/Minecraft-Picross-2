@@ -3,24 +3,21 @@
     "render_controllers": {
         "controller.render.button": {
             "arrays": {
+                "geometries": {
+                    "Array.geos": ["Geometry.default", "Geometry.short"]
+                },
                 "textures": {
                     "Array.button": [
                         "Texture.start_game",
-                        "Texture.start_game_focus",
                         "Texture.mini_game",
-                        "Texture.mini_game_focus",
                         "Texture.mosaic",
-                        "Texture.mosaic_focus",
-                        "Texture.theme",
-                        "Texture.theme_focus",
                         "Texture.custom_mode",
-                        "Texture.custom_mode_focus",
-                        "Texture.settings",
-                        "Texture.settings_focus"
+                        "Texture.theme",
+                        "Texture.settings"
                     ]
                 }
             },
-            "geometry": "Geometry.default",
+            "geometry": "Array.geos[v.is_short]",
             "materials": [
                 {
                     "*": "Material.default"

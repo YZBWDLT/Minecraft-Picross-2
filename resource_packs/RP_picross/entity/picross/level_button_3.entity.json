@@ -1,0 +1,24 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:level_button_3",
+            "render_controllers": ["controller.render.level_button"],
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "geometry": {
+                "default": "geometry.level_button"
+            },
+            "textures": {
+                "default": "textures/entity/level_button/level_button_white_03",
+                "pressed": "textures/entity/level_button/level_button_white_03_pressed",
+                "solved": "textures/entity/level_button/level_button_green_03",
+                "solved_pressed": "textures/entity/level_button/level_button_green_03_pressed"
+            },
+            "scripts": {
+                "pre_animation": ["v.solved = query.property('picross:solved');", "v.pressed = query.property('picross:pressed');"]
+            }
+        }
+    }
+}
