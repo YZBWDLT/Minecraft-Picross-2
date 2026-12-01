@@ -1,0 +1,19 @@
+{
+    "format_version": "1.21.130",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "picross:level_button_quit",
+            "is_summonable": true,
+            "is_spawnable": false
+        },
+        "components": {
+            "minecraft:collision_box": { "height": 0, "width": 0 },
+            "minecraft:physics": {},
+            "minecraft:damage_sensor": {
+                "triggers": [{ "cause": "all", "deals_damage": "no" }]
+            },
+            "minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+            "minecraft:type_family": { "family": ["picross:level_button"] }
+        }
+    }
+}

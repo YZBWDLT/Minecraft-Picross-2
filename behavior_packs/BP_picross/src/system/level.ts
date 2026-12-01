@@ -8,7 +8,7 @@ import * as constants from "../constants";
 import * as picross from "./picross";
 import { type LevelData, levels } from "../registry/levels";
 import { getCurrentTheme } from "../registry/theme";
-import { settings } from "./settings";
+import { setCurrentPuzzleProvider, settings } from "./settings";
 import { LevelAnimation } from "./animation";
 
 // ========== 关卡定义 ==========
@@ -16,8 +16,42 @@ import { LevelAnimation } from "./animation";
 /** 代表一个菜单关卡。 */
 export class Menu {
     constructor() {
+        this.placeEntities();
+        // 设置界面要查「当前关卡的谜题」，把取关卡的途径登记过去
+        setCurrentPuzzleProvider(() => this.level?.game);
         this.start(constants.MenuPage.ChooseLevel);
         this.activate();
+    }
+
+    /** 摆放选关界面的 15 个关卡按钮、翻页条、退出按钮与教程按钮。 */
+    placeEntities() {
+        const LevelButtonFamily = "picross:level_button";
+        const LevelButtonGrid = { columns: 5, spacing: 5, firstX: -10, firstZ: 4 };
+        const { boardCenter } = getCurrentTheme(settings);
+        const y = boardCenter.y + 1;
+
+        // 清除原有实体
+        lib.EntityUtils.removeAll({ families: [LevelButtonFamily] });
+        lib.EntityUtils.removeAll({ type: "picross:page" });
+
+        // 关卡实体
+        for (let level = 1; level <= 15; level++) {
+            const index = level - 1;
+            const column = index % LevelButtonGrid.columns;
+            const row = Math.floor(index / LevelButtonGrid.columns);
+            lib.EntityUtils.add(`picross:level_button_${level}`, {
+                x: boardCenter.x + LevelButtonGrid.firstX + column * LevelButtonGrid.spacing + 0.5, // 中心化处理
+                y,
+                z: boardCenter.z + LevelButtonGrid.firstZ + row * LevelButtonGrid.spacing + 0.5,
+            });
+        }
+
+        // 翻页条
+        lib.EntityUtils.add("picross:page", { x: boardCenter.x + 0.5, y, z: boardCenter.z + 19 });
+
+        // 退出与教程按钮
+        lib.EntityUtils.add("picross:level_button_quit", { x: boardCenter.x - 14.5, y, z: boardCenter.z + 1.5 });
+        lib.EntityUtils.add("picross:level_button_tutorial", { x: boardCenter.x + 15.5, y, z: boardCenter.z + 1.5 });
     }
 
     /** 当前所处的页面。 */
@@ -152,7 +186,7 @@ export class Menu {
             event.cancel = !event.player.hasTag(constants.AllowBreakBlock);
         });
 
-        // ===== 玩家破坏方块检测 =====
+        // ===== 玩家与方块交互检测 =====
         // 阻止玩家的一切交互，不阻止开发者
         lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => {
             event.cancel = !event.player.hasTag(constants.AllowInteract);
@@ -194,6 +228,7 @@ export class Level {
         this.game = new picross.PicrossGame(data, data);
         this.boardLayout = getLayout(this.game);
         this.figureStructureId = data.figureStructureId;
+        this.name = data.name;
         this.activate();
         this.start();
     }
@@ -206,6 +241,9 @@ export class Level {
 
     /** 通关后展示的图案结构 ID。 */
     readonly figureStructureId: string | undefined;
+
+    /** 本关的名称，应指定为语言文件键名。 */
+    readonly name: string | undefined;
 
     /** 清空上一阶段的时间线与事件，重新挂上本关卡需要的监听。 */
     activate() {

@@ -3,6 +3,8 @@
 import { Player, world } from "@minecraft/server";
 import { AllowBreakBlock, AllowInteract, SettingsId } from "../constants";
 import { CustomForm, MessageBox } from "../lib/form";
+import { EntityUtils } from "../lib";
+import { PicrossGame } from "./picross";
 /** 游戏设置。
  * @remarks 设置中可能包含
  */
@@ -27,30 +29,16 @@ export class Settings {
 }
 /** 当前使用的设置。 */
 export const settings = new Settings();
-// ===== 玩家进度 =====
-/** 代表地图当前进度。 */
-export class Progress {
-    constructor() { }
-    /** 主线关卡的通关进度。 */
-    main = [];
-    /** 迷你游戏 - 间隔模式进度。 */
-    gap = [];
-    /** 迷你游戏 - 打乱模式进度。 */
-    shuffle = [];
-    /** 迷你游戏 - 宽数字模式进度。 */
-    wideClue = [];
-    /** 迷你游戏 - 雷达模式进度。 */
-    radar = [];
-    /** 拼图模式进度。 */
-    mosaic = [];
-    /** 1 代普通关卡进度。 */
-    picross1Normal = [];
-    /** 1 代困难关卡进度。 */
-    picross1Hard = [];
-    /** 1 代间隔模式进度。 */
-    picross1Gap = [];
-    /** 1 代打乱模式进度。 */
-    picross1Shuffle = [];
+// ===== 当前关卡 =====
+/** 当前正在进行的关卡。 */
+let currentPuzzleProvider;
+/** 向设置模块注册当前正在进行的关卡。 */
+export function setCurrentPuzzleProvider(provider) {
+    currentPuzzleProvider = provider;
+}
+/** 获取当前正在进行的关卡所用的数织实例。不在关卡中时返回`undefined`。 */
+function getCurrentPuzzle() {
+    return currentPuzzleProvider?.();
 }
 // ===== 监听玩家使用设置物品 =====
 world.afterEvents.itemUse.subscribe(event => {
@@ -74,6 +62,10 @@ function showSettings(player) {
         mainForm.close();
         puzzleForm.show();
     })
+        .button("页面实体切页", () => {
+        mainForm.close();
+        changePageForm.show();
+    })
         .show();
     const permissionForm = new CustomForm(player, "破坏交互权限", "modal");
     const playerCanBreakBlock = player.hasTag(AllowBreakBlock);
@@ -94,4 +86,41 @@ function showSettings(player) {
     const themeForm = new CustomForm(player, "场景切换", "action");
     themeForm.button("淘金热", () => { });
     const puzzleForm = new CustomForm(player, "谜题状态检查", "action");
+    const puzzle = getCurrentPuzzle();
+    if (puzzle === undefined) {
+        puzzleForm.label("当前没有正在进行的关卡。");
+    }
+    else {
+        let unique = false;
+        let answer;
+        try {
+            // 游戏实例上的线索是只读的，取答案时摊成一份普通定义给它
+            const definition = { rowClues: [...puzzle.rowClues], columnClues: [...puzzle.columnClues] };
+            unique = puzzle.hasUniqueSolution();
+            if (unique)
+                answer = PicrossGame.getAnswerFromClue(definition);
+        }
+        catch {
+            unique = false;
+        }
+        // 实心用 ■，空格用 □，一行一个字符串
+        const rows = (answer ?? []).map(row => row.map(filled => (filled ? "■" : "□")).join(""));
+        puzzleForm
+            .label(`是否存在唯一解：${unique ? "是" : "否"}`)
+            .label(`本关的解：${answer === undefined ? "—" : `\n${rows.join("\n")}`}`);
+    }
+    const changePageForm = new CustomForm(player, "页面实体切页", "modal");
+    changePageForm
+        .slider("Max Pages", currentPage => {
+        const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
+        pageEntities.forEach(pageEntity => {
+            pageEntity.setProperty("picross:max_page", currentPage);
+        });
+    }, 2, 10, { step: 1 })
+        .slider("Current Page", currentPage => {
+        const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
+        pageEntities.forEach(pageEntity => {
+            pageEntity.setProperty("picross:current_page", currentPage);
+        });
+    }, 1, 10, { step: 1 });
 }

@@ -268,7 +268,7 @@ export class LevelAnimation {
             lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
                 if (time > (animation.holdFigureTime - 3) * 20)
                     return false;
-                players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.game.name }));
+                players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
             });
         };
         const animationEnabled = animation.enabled;
@@ -314,7 +314,7 @@ export class LevelAnimation {
                     if (structureId)
                         lib.StructureUtils.placeAsync(structureId, level.boardLayout.startLocation);
                     // 显示动作栏标题
-                    players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.game.name }));
+                    players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
                     showFigureName();
                     // 播放音乐
                     lib.PlayerUtils.getAll().forEach(player => player.playMusic("show_picture", { loop: false }));
@@ -327,6 +327,7 @@ export class LevelAnimation {
             }
             catch (cause) {
                 this.onFailed(level, cause);
+                additionalCallback?.onFinished?.();
                 return false;
             }
         });

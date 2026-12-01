@@ -1,0 +1,617 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.page.animate_2": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_3": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_4": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_5": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_6": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                },
+                "num_6": {
+                    "scale": ["(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0"]
+                },
+                "sel_6": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_7": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                },
+                "num_6": {
+                    "scale": ["(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0"]
+                },
+                "sel_6": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0"
+                    ]
+                },
+                "num_7": {
+                    "scale": ["(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0"]
+                },
+                "sel_7": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_8": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                },
+                "num_6": {
+                    "scale": ["(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0"]
+                },
+                "sel_6": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0"
+                    ]
+                },
+                "num_7": {
+                    "scale": ["(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0"]
+                },
+                "sel_7": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0"
+                    ]
+                },
+                "num_8": {
+                    "scale": ["(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0"]
+                },
+                "sel_8": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_9": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                },
+                "num_6": {
+                    "scale": ["(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0"]
+                },
+                "sel_6": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0"
+                    ]
+                },
+                "num_7": {
+                    "scale": ["(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0"]
+                },
+                "sel_7": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0"
+                    ]
+                },
+                "num_8": {
+                    "scale": ["(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0"]
+                },
+                "sel_8": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0"
+                    ]
+                },
+                "num_9": {
+                    "scale": ["(math.abs(v.cur_slot - 8) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 8) >= 0.4) ? 1 : 0"]
+                },
+                "sel_9": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 8) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 8) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 8) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 8) / 0.4)) : 0"
+                    ]
+                }
+            }
+        },
+        "animation.page.animate_10": {
+            "loop": true,
+            "bones": {
+                "selector_box": {
+                    "position": ["v.cur_slot * 32", 0, 0]
+                },
+                "num_1": {
+                    "scale": ["(math.abs(v.cur_slot) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot) >= 0.4) ? 1 : 0"]
+                },
+                "sel_1": {
+                    "scale": [
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot) / 0.4)) : 0"
+                    ]
+                },
+                "num_2": {
+                    "scale": ["(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 1) >= 0.4) ? 1 : 0"]
+                },
+                "sel_2": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 1) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 1) / 0.4)) : 0"
+                    ]
+                },
+                "num_3": {
+                    "scale": ["(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 2) >= 0.4) ? 1 : 0"]
+                },
+                "sel_3": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 2) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 2) / 0.4)) : 0"
+                    ]
+                },
+                "num_4": {
+                    "scale": ["(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 3) >= 0.4) ? 1 : 0"]
+                },
+                "sel_4": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 3) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 3) / 0.4)) : 0"
+                    ]
+                },
+                "num_5": {
+                    "scale": ["(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 4) >= 0.4) ? 1 : 0"]
+                },
+                "sel_5": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 4) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 4) / 0.4)) : 0"
+                    ]
+                },
+                "num_6": {
+                    "scale": ["(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 5) >= 0.4) ? 1 : 0"]
+                },
+                "sel_6": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 5) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 5) / 0.4)) : 0"
+                    ]
+                },
+                "num_7": {
+                    "scale": ["(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 6) >= 0.4) ? 1 : 0"]
+                },
+                "sel_7": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 6) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 6) / 0.4)) : 0"
+                    ]
+                },
+                "num_8": {
+                    "scale": ["(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 7) >= 0.4) ? 1 : 0"]
+                },
+                "sel_8": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 7) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 7) / 0.4)) : 0"
+                    ]
+                },
+                "num_9": {
+                    "scale": ["(math.abs(v.cur_slot - 8) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 8) >= 0.4) ? 1 : 0"]
+                },
+                "sel_9": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 8) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 8) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 8) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 8) / 0.4)) : 0"
+                    ]
+                },
+                "num_10": {
+                    "scale": ["(math.abs(v.cur_slot - 9) >= 0.4) ? 1 : 0", 1, "(math.abs(v.cur_slot - 9) >= 0.4) ? 1 : 0"]
+                },
+                "sel_10": {
+                    "scale": [
+                        "(math.abs(v.cur_slot - 9) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 9) / 0.4)) : 0",
+                        1,
+                        "(math.abs(v.cur_slot - 9) < 0.4) ? (0.67 + 0.33 * (1.0 - math.abs(v.cur_slot - 9) / 0.4)) : 0"
+                    ]
+                }
+            }
+        }
+    }
+}

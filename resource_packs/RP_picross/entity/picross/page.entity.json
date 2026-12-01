@@ -1,0 +1,70 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:page",
+            "materials": {
+                "default": "entity_alphatest"
+            },
+            "textures": {
+                "default": "textures/entity/page"
+            },
+            "geometry": {
+                "page_2": "geometry.page_2",
+                "page_3": "geometry.page_3",
+                "page_4": "geometry.page_4",
+                "page_5": "geometry.page_5",
+                "page_6": "geometry.page_6",
+                "page_7": "geometry.page_7",
+                "page_8": "geometry.page_8",
+                "page_9": "geometry.page_9",
+                "page_10": "geometry.page_10"
+            },
+            "animations": {
+                "animate_2": "animation.page.animate_2",
+                "animate_3": "animation.page.animate_3",
+                "animate_4": "animation.page.animate_4",
+                "animate_5": "animation.page.animate_5",
+                "animate_6": "animation.page.animate_6",
+                "animate_7": "animation.page.animate_7",
+                "animate_8": "animation.page.animate_8",
+                "animate_9": "animation.page.animate_9",
+                "animate_10": "animation.page.animate_10"
+            },
+            "scripts": {
+                "initialize": [
+                    "v.cur_slot = 0;",
+                    "v.initialized = 0;",
+                    "v.max_page = 10;",
+                    "v.prev_max_page = 10;",
+                    "v.geo_idx = 8;",
+                    "v.left_enabled = 0;",
+                    "v.right_enabled = 1;"
+                ],
+                "pre_animation": [
+                    "v.max_page = math.clamp(math.floor(query.property('picross:max_page')), 2, 10);",
+                    "v.page = math.clamp(math.floor(query.property('picross:current_page')), 1, v.max_page);",
+                    "v.geo_idx = v.max_page - 2;",
+                    "v.target_slot = v.page - 1;",
+                    "v.cur_slot = (v.initialized == 0 || v.prev_max_page != v.max_page) ? v.target_slot : math.lerp(v.cur_slot, v.target_slot, math.clamp(query.delta_time * 14.0, 0.0, 1.0));",
+                    "v.prev_max_page = v.max_page;",
+                    "v.initialized = 1;",
+                    "v.left_enabled = (v.page > 1) ? 1 : 0;",
+                    "v.right_enabled = (v.page < v.max_page) ? 1 : 0;"
+                ],
+                "animate": [
+                    { "animate_2": "v.max_page == 2" },
+                    { "animate_3": "v.max_page == 3" },
+                    { "animate_4": "v.max_page == 4" },
+                    { "animate_5": "v.max_page == 5" },
+                    { "animate_6": "v.max_page == 6" },
+                    { "animate_7": "v.max_page == 7" },
+                    { "animate_8": "v.max_page == 8" },
+                    { "animate_9": "v.max_page == 9" },
+                    { "animate_10": "v.max_page == 10" }
+                ]
+            },
+            "render_controllers": ["controller.render.page"]
+        }
+    }
+}

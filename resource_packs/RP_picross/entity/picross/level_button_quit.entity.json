@@ -1,0 +1,12 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:level_button_quit",
+            "render_controllers": ["controller.render.default"],
+            "materials": { "default": "entity_alphatest" },
+            "geometry": { "default": "geometry.level_button" },
+            "textures": { "default": "textures/entity/level_button/level_button_quit" }
+        }
+    }
+}

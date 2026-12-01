@@ -4,6 +4,8 @@
 import { Player, world } from "@minecraft/server";
 import { AllowBreakBlock, AllowInteract, SettingsId } from "../constants";
 import { CustomForm, MessageBox } from "../lib/form";
+import { EntityUtils } from "../lib";
+import { PicrossGame } from "./picross";
 
 // ===== 设置 =====
 
@@ -47,12 +49,6 @@ interface ThemeSettings {
     id: string;
 }
 
-interface ProgressSettings {
-    /** 当前最快的章节进度。 */
-    chapter: number;
-    level: number;
-}
-
 /** 游戏设置。
  * @remarks 设置中可能包含
  */
@@ -80,41 +76,19 @@ export class Settings {
 /** 当前使用的设置。 */
 export const settings = new Settings();
 
-// ===== 玩家进度 =====
+// ===== 当前关卡 =====
 
-/** 代表地图当前进度。 */
-export class Progress {
-    constructor() {}
+/** 当前正在进行的关卡。 */
+let currentPuzzleProvider: (() => PicrossGame | undefined) | undefined;
 
-    /** 主线关卡的通关进度。 */
-    main: boolean[][] = [];
+/** 向设置模块注册当前正在进行的关卡。 */
+export function setCurrentPuzzleProvider(provider: () => PicrossGame | undefined) {
+    currentPuzzleProvider = provider;
+}
 
-    /** 迷你游戏 - 间隔模式进度。 */
-    gap: boolean[][] = [];
-
-    /** 迷你游戏 - 打乱模式进度。 */
-    shuffle: boolean[][] = [];
-
-    /** 迷你游戏 - 宽数字模式进度。 */
-    wideClue: boolean[][] = [];
-
-    /** 迷你游戏 - 雷达模式进度。 */
-    radar: boolean[][] = [];
-
-    /** 拼图模式进度。 */
-    mosaic: boolean[][] = [];
-
-    /** 1 代普通关卡进度。 */
-    picross1Normal: boolean[][] = [];
-
-    /** 1 代困难关卡进度。 */
-    picross1Hard: boolean[][] = [];
-
-    /** 1 代间隔模式进度。 */
-    picross1Gap: boolean[][] = [];
-
-    /** 1 代打乱模式进度。 */
-    picross1Shuffle: boolean[][] = [];
+/** 获取当前正在进行的关卡所用的数织实例。不在关卡中时返回`undefined`。 */
+function getCurrentPuzzle(): PicrossGame | undefined {
+    return currentPuzzleProvider?.();
 }
 
 // ===== 监听玩家使用设置物品 =====
@@ -139,6 +113,10 @@ function showSettings(player: Player) {
         .button("谜题状态检查", () => {
             mainForm.close();
             puzzleForm.show();
+        })
+        .button("页面实体切页", () => {
+            mainForm.close();
+            changePageForm.show();
         })
         .show();
 
@@ -167,4 +145,52 @@ function showSettings(player: Player) {
     themeForm.button("淘金热", () => {});
 
     const puzzleForm = new CustomForm(player, "谜题状态检查", "action");
+    const puzzle = getCurrentPuzzle();
+    if (puzzle === undefined) {
+        puzzleForm.label("当前没有正在进行的关卡。");
+    } else {
+        let unique = false;
+        let answer: boolean[][] | undefined;
+        try {
+            // 游戏实例上的线索是只读的，取答案时摊成一份普通定义给它
+            const definition = { rowClues: [...puzzle.rowClues], columnClues: [...puzzle.columnClues] };
+            unique = puzzle.hasUniqueSolution();
+            if (unique) answer = PicrossGame.getAnswerFromClue(definition);
+        } catch {
+            unique = false;
+        }
+
+        // 实心用 ■，空格用 □，一行一个字符串
+        const rows = (answer ?? []).map(row => row.map(filled => (filled ? "■" : "□")).join(""));
+        puzzleForm
+            .label(`是否存在唯一解：${unique ? "是" : "否"}`)
+            .label(`本关的解：${answer === undefined ? "—" : `\n${rows.join("\n")}`}`);
+    }
+
+    const changePageForm = new CustomForm(player, "页面实体切页", "modal");
+    changePageForm
+        .slider(
+            "Max Pages",
+            currentPage => {
+                const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
+                pageEntities.forEach(pageEntity => {
+                    pageEntity.setProperty("picross:max_page", currentPage);
+                });
+            },
+            2,
+            10,
+            { step: 1 },
+        )
+        .slider(
+            "Current Page",
+            currentPage => {
+                const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
+                pageEntities.forEach(pageEntity => {
+                    pageEntity.setProperty("picross:current_page", currentPage);
+                });
+            },
+            1,
+            10,
+            { step: 1 },
+        );
 }

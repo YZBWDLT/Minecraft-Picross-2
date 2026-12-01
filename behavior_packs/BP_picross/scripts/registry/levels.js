@@ -1,8 +1,8 @@
 import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/picross1Chapter1";
 import { smile } from "../levels/tutorial";
-import { angry, gear, heart, wifi, Japanese_no, like, four, helicopter, alarm_clock, marigold_seedling, train, sunshade, master_sword, mango, snake, } from "../levels/chapter1";
-import { bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake, } from "../levels/chapter2";
-import { Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest, } from "../levels/chapter3";
+import { angry, gear, heart, wifi, Japanese_no, bow, moon, Aries, alpha, tree, Cancer, weel, weather_vane, letter_B, bomb, } from "../levels/5x5";
+import { like, four, helicopter, alarm_clock, marigold_seedling, diary, clover, Tai_Chi, mosquito_coil, jar, wolf, lantern, elephant, die, footprint, } from "../levels/10x10";
+import { train, sunshade, master_sword, mango, snake, ikun, pine, furnace, fossil, cupcake, cucco, rose, hair_dryer, sailboat, nest, } from "../levels/15x15";
 /** 所有关卡。
  * @remarks
  * 该注册表是一个`LevelData[][]`的形式。

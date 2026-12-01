@@ -1,0 +1,45 @@
+{
+    "format_version": "1.10.0",
+    "render_controllers": {
+        "controller.render.page": {
+            "arrays": {
+                "geometries": {
+                    "Array.geos": [
+                        "Geometry.page_2",
+                        "Geometry.page_3",
+                        "Geometry.page_4",
+                        "Geometry.page_5",
+                        "Geometry.page_6",
+                        "Geometry.page_7",
+                        "Geometry.page_8",
+                        "Geometry.page_9",
+                        "Geometry.page_10"
+                    ]
+                }
+            },
+            "geometry": "Array.geos[v.geo_idx]",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": [
+                "Texture.default"
+            ],
+            "part_visibility": [
+                {
+                    "arrow_left_enabled": "v.left_enabled"
+                },
+                {
+                    "arrow_left_disabled": "!v.left_enabled"
+                },
+                {
+                    "arrow_right_enabled": "v.right_enabled"
+                },
+                {
+                    "arrow_right_disabled": "!v.right_enabled"
+                }
+            ]
+        }
+    }
+}
