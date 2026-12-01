@@ -1,234 +1,27 @@
 // *-*-*-*-*-*-* 关卡 *-*-*-*-*-*-*
-// 包括主菜单界面、选关界面和游戏关卡本身的定义，
-// 前两者将作为广义上的“关卡”。
+// 游戏关卡本身的定义：面板操作、方块交互与关卡流程。
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
 import * as picross from "./picross";
-import { type LevelData, levels } from "../registry/levels";
+import type { LevelData } from "../registry/levels";
 import { getCurrentTheme } from "../registry/theme";
-import { setCurrentPuzzleProvider, settings } from "./settings";
+import { settings } from "./settings";
 import { LevelAnimation } from "./animation";
-
-// ========== 关卡定义 ==========
-
-/** 代表一个菜单关卡。 */
-export class Menu {
-    constructor() {
-        this.placeEntities();
-        // 设置界面要查「当前关卡的谜题」，把取关卡的途径登记过去
-        setCurrentPuzzleProvider(() => this.level?.game);
-        this.start(constants.MenuPage.ChooseLevel);
-        this.activate();
-    }
-
-    /** 摆放选关界面的 15 个关卡按钮、翻页条、退出按钮与教程按钮。 */
-    placeEntities() {
-        const LevelButtonFamily = "picross:level_button";
-        const LevelButtonGrid = { columns: 5, spacing: 5, firstX: -10, firstZ: 4 };
-        const { boardCenter } = getCurrentTheme(settings);
-        const y = boardCenter.y + 1;
-
-        // 清除原有实体
-        lib.EntityUtils.removeAll({ families: [LevelButtonFamily] });
-        lib.EntityUtils.removeAll({ type: "picross:page" });
-
-        // 关卡实体
-        for (let level = 1; level <= 15; level++) {
-            const index = level - 1;
-            const column = index % LevelButtonGrid.columns;
-            const row = Math.floor(index / LevelButtonGrid.columns);
-            lib.EntityUtils.add(`picross:level_button_${level}`, {
-                x: boardCenter.x + LevelButtonGrid.firstX + column * LevelButtonGrid.spacing + 0.5, // 中心化处理
-                y,
-                z: boardCenter.z + LevelButtonGrid.firstZ + row * LevelButtonGrid.spacing + 0.5,
-            });
-        }
-
-        // 翻页条
-        lib.EntityUtils.add("picross:page", { x: boardCenter.x + 0.5, y, z: boardCenter.z + 19 });
-
-        // 退出与教程按钮
-        lib.EntityUtils.add("picross:level_button_quit", { x: boardCenter.x - 14.5, y, z: boardCenter.z + 1.5 });
-        lib.EntityUtils.add("picross:level_button_tutorial", { x: boardCenter.x + 15.5, y, z: boardCenter.z + 1.5 });
-    }
-
-    /** 当前所处的页面。 */
-    page: constants.MenuPage = constants.MenuPage.MainMenu;
-
-    /** 当前页面所开启的章节。 */
-    chapter: number = 1;
-
-    /** 该选关页面所对应的模式。 */
-    mode: constants.Mode = constants.Mode.Main;
-
-    /** 当前正在运行的关卡。若当前不存在正在运行的关卡，返回`undefined`。 */
-    level: Level | undefined;
-
-    /** 启动主菜单。 */
-    start(page: constants.MenuPage, mode: constants.Mode = constants.Mode.Main, chapter: number = 1) {
-        // 设置当前未开启任何关卡
-        this.level = void 0;
-
-        // 设置菜单状态
-        this.page = page;
-        this.mode = mode;
-        this.chapter = chapter;
-
-        // 播放音乐并移除玩家的物品
-        lib.PlayerUtils.getAll().forEach(player => this.initPlayer(player));
-
-        // 放置关卡编号（临时）
-        lib.BlockUtils.set({
-            id: "picross:clue_block_1",
-            location: { x: -4, y: -40, z: -2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_2",
-            location: { x: -2, y: -40, z: -2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_3",
-            location: { x: 0, y: -40, z: -2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_4",
-            location: { x: 2, y: -40, z: -2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_5",
-            location: { x: 4, y: -40, z: -2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-
-        lib.BlockUtils.set({
-            id: "picross:clue_block_6",
-            location: { x: -4, y: -40, z: 0 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_7",
-            location: { x: -2, y: -40, z: 0 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_8",
-            location: { x: 0, y: -40, z: 0 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_9",
-            location: { x: 2, y: -40, z: 0 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_10",
-            location: { x: 4, y: -40, z: 0 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-
-        lib.BlockUtils.set({
-            id: "picross:clue_block_11",
-            location: { x: -4, y: -40, z: 2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_12",
-            location: { x: -2, y: -40, z: 2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_13",
-            location: { x: 0, y: -40, z: 2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_14",
-            location: { x: 2, y: -40, z: 2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-        lib.BlockUtils.set({
-            id: "picross:clue_block_15",
-            location: { x: 4, y: -40, z: 2 },
-            states: { "minecraft:cardinal_direction": "north" },
-        });
-    }
-
-    /** 开始关卡。 */
-    startLevel(level: number) {
-        const levelData = levels[this.mode][this.chapter]?.[level - 1];
-        if (!levelData)
-            return minecraft.world.sendMessage(`§c不合法的关卡。请确认关卡 ${this.mode}: ${this.chapter}-${level} 是否存在`);
-        this.level = new Level(this, levelData);
-        lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
-    }
-
-    /** 当主菜单初始化或玩家重新进入时，初始化玩家。 */
-    initPlayer(player: minecraft.Player) {
-        player.playMusic("select_common_level", { loop: true, fade: 1 });
-        lib.ItemUtils.removeItem(player);
-    }
-
-    /** 清空上一阶段的时间线与事件，重新挂上主菜单需要的监听。 */
-    activate() {
-        // ===== 终止所有时间线和事件 =====
-        lib.gameSystem.unsubscribeAllTimelines();
-        lib.gameSystem.unsubscribeAllEvents();
-
-        // ===== 玩家破坏方块检测 =====
-        // 阻止玩家破坏一切方块，不阻止开发者
-        lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowBreakBlock);
-        });
-
-        // ===== 玩家与方块交互检测 =====
-        // 阻止玩家的一切交互，不阻止开发者
-        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowInteract);
-
-            if (!event.isFirstEvent) return;
-
-            // 如果玩家和关卡编号交互，则尝试启动关卡（临时）
-            if (event.block.typeId === "picross:clue_block_1") minecraft.system.run(() => this.startLevel(1));
-            else if (event.block.typeId === "picross:clue_block_2") minecraft.system.run(() => this.startLevel(2));
-            else if (event.block.typeId === "picross:clue_block_3") minecraft.system.run(() => this.startLevel(3));
-            else if (event.block.typeId === "picross:clue_block_4") minecraft.system.run(() => this.startLevel(4));
-            else if (event.block.typeId === "picross:clue_block_5") minecraft.system.run(() => this.startLevel(5));
-            else if (event.block.typeId === "picross:clue_block_6") minecraft.system.run(() => this.startLevel(6));
-            else if (event.block.typeId === "picross:clue_block_7") minecraft.system.run(() => this.startLevel(7));
-            else if (event.block.typeId === "picross:clue_block_8") minecraft.system.run(() => this.startLevel(8));
-            else if (event.block.typeId === "picross:clue_block_9") minecraft.system.run(() => this.startLevel(9));
-            else if (event.block.typeId === "picross:clue_block_10") minecraft.system.run(() => this.startLevel(10));
-            else if (event.block.typeId === "picross:clue_block_11") minecraft.system.run(() => this.startLevel(11));
-            else if (event.block.typeId === "picross:clue_block_12") minecraft.system.run(() => this.startLevel(12));
-            else if (event.block.typeId === "picross:clue_block_13") minecraft.system.run(() => this.startLevel(13));
-            else if (event.block.typeId === "picross:clue_block_14") minecraft.system.run(() => this.startLevel(14));
-            else if (event.block.typeId === "picross:clue_block_15") minecraft.system.run(() => this.startLevel(15));
-        });
-
-        // ===== 有新玩家加入时 =====
-        // 播放音乐
-        lib.gameSystem.subscribeEvent("playerJoinGame", minecraft.world.afterEvents.playerSpawn, event => {
-            const { initialSpawn, player } = event;
-            if (!initialSpawn) return;
-            this.initPlayer(player);
-        });
-    }
-}
+import { progress } from "./progress";
+import type { Menu } from "./menu";
+import { type BoardLayout, getLayout } from "./board";
 
 /** 代表一个普通关卡。 */
 export class Level {
-    constructor(menu: Menu, data: LevelData) {
+    constructor(menu: Menu, data: LevelData, level: number) {
         this.menu = menu;
         this.game = new picross.PicrossGame(data, data);
         this.boardLayout = getLayout(this.game);
         this.figureStructureId = data.figureStructureId;
         this.name = data.name;
+        this.level = level;
         this.activate();
         this.start();
     }
@@ -244,6 +37,9 @@ export class Level {
 
     /** 本关的名称，应指定为语言文件键名。 */
     readonly name: string | undefined;
+
+    /** 本关的关卡编号。 */
+    readonly level: number;
 
     /** 清空上一阶段的时间线与事件，重新挂上本关卡需要的监听。 */
     activate() {
@@ -422,6 +218,9 @@ export class Level {
         // 禁止玩家操作面板
         this.boardOperable = false;
 
+        // 标记关卡已完成
+        progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
+
         // 播放结束音乐和动画
         lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
         LevelAnimation.playFinishAnimation(this, {
@@ -515,140 +314,4 @@ export class Level {
     breakCellBlock(location: minecraft.Vector3) {
         this.applyChangeToGameInstance(location, picross.CellState.Filled);
     }
-}
-
-// ===== 关卡面板 =====
-
-/** 关卡的面板布局。 */
-export interface BoardLayout {
-    /** 面板左上角（第 0 行第 0 列）的坐标。 */
-    readonly startLocation: minecraft.Vector3;
-
-    /** 格子区（不含线索区）的中心，用于摆放镜头和玩家站位。 */
-    readonly cellCenter: minecraft.Vector3;
-
-    /** 整个面板的矩形，用于一次性铺满。 */
-    readonly boardVolume: BoardVolume;
-
-    /** 整块面板（含线索区）的矩形，用于开场取景。 */
-    readonly panelVolume: BoardVolume;
-
-    /** 每行的格子矩形，用于逐行填充。 */
-    readonly boardRowVolumes: BoardRowVolume[];
-
-    readonly rowClues: BoardRowClue[];
-    readonly columnClues: BoardNumber[];
-
-    /** 锁定格的坐标。 */
-    readonly locked: minecraft.Vector3[];
-}
-
-/** 一块矩形区域（含两端），用方块坐标表示。 */
-export interface BoardVolume {
-    readonly from: minecraft.Vector3;
-    readonly to: minecraft.Vector3;
-}
-
-/** 面板里的一行格子，整行可以一次填充。 */
-export interface BoardRowVolume extends BoardVolume {
-    readonly row: number;
-}
-
-/** 面板上的一个数字方块。 */
-export interface BoardNumber {
-    readonly location: minecraft.Vector3;
-    readonly value: number;
-}
-
-/** 行线索方块，`row` 用于让它跟着所在行一起出现。 */
-export interface BoardRowClue extends BoardNumber {
-    readonly row: number;
-}
-
-/** 获取一局数织游戏所对应的面板布局。 */
-function getLayout(game: picross.PicrossGame): BoardLayout {
-    const rowClues = game.rowClues;
-    const columnClues = game.columnClues;
-    const height = rowClues.length;
-    const width = columnClues.length;
-    if (height === 0 || width === 0) throw new Error("面板尺寸为 0，无法放置面板");
-
-    // 空线索用 0 表示
-    const rows = rowClues.map(clue => (clue.length === 0 ? [0] : clue));
-    const columns = columnClues.map(clue => (clue.length === 0 ? [0] : clue));
-
-    // 线索区大小取所有行列里最宽的那一条
-    const clueColumns = Math.max(...rows.map(clue => clue.length));
-    const clueRows = Math.max(...columns.map(clue => clue.length));
-
-    const panelWidth = width + clueColumns;
-    const panelHeight = height + clueRows;
-    const center = getCurrentTheme(settings).boardCenter;
-
-    // 将面板放在正中间
-    const boardX = center.x - Math.floor(panelWidth / 2) + clueColumns;
-    const boardZ = center.z - Math.floor(panelHeight / 2) + clueRows;
-    const cellY = center.y;
-    const numberY = center.y + 1;
-
-    const boardRowVolumes: BoardRowVolume[] = [];
-    for (let row = 0; row < height; row++) {
-        boardRowVolumes.push({
-            row,
-            from: { x: boardX, y: cellY, z: boardZ + row },
-            to: { x: boardX + width - 1, y: cellY, z: boardZ + row },
-        });
-    }
-
-    // 行线索：右对齐到面板左边
-    const rowClueList: BoardRowClue[] = [];
-    for (let row = 0; row < height; row++) {
-        const clue = rows[row];
-        if (clue === undefined) continue;
-        for (let index = 0; index < clue.length; index++) {
-            const value = clue[index];
-            if (value === undefined) continue;
-            rowClueList.push({
-                row,
-                value,
-                location: { x: boardX - (clue.length - index), y: numberY, z: boardZ + row },
-            });
-        }
-    }
-
-    // 列线索：下对齐到面板上边
-    const columnClueList: BoardNumber[] = [];
-    for (let column = 0; column < width; column++) {
-        const clue = columns[column];
-        if (clue === undefined) continue;
-        for (let index = 0; index < clue.length; index++) {
-            const value = clue[index];
-            if (value === undefined) continue;
-            columnClueList.push({
-                value,
-                location: { x: boardX + column, y: numberY, z: boardZ - (clue.length - index) },
-            });
-        }
-    }
-
-    // 锁定格直接由行列坐标换算
-    const locked = game.getLockedCells().map(position => ({
-        x: position.column + boardX,
-        y: cellY,
-        z: position.row + boardZ,
-    }));
-
-    return {
-        startLocation: { x: boardX, y: cellY, z: boardZ },
-        cellCenter: { x: boardX + (width - 1) / 2, y: cellY, z: boardZ + (height - 1) / 2 },
-        boardVolume: { from: { x: boardX, y: cellY, z: boardZ }, to: { x: boardX + width - 1, y: cellY, z: boardZ + height - 1 } },
-        panelVolume: {
-            from: { x: boardX - clueColumns, y: cellY, z: boardZ - clueRows },
-            to: { x: boardX + width - 1, y: cellY, z: boardZ + height - 1 },
-        },
-        boardRowVolumes,
-        rowClues: rowClueList,
-        columnClues: columnClueList,
-        locked,
-    };
 }

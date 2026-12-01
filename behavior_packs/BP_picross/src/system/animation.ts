@@ -7,7 +7,8 @@ import * as lib from "../lib";
 import * as constants from "../constants";
 import { getCurrentTheme } from "../registry/theme";
 import { settings } from "./settings";
-import type { BoardLayout, Level, BoardVolume } from "./level";
+import type { Level } from "./level";
+import type { BoardLayout, BoardVolume } from "./board";
 
 /** 代表在开场动画不同的时间点额外执行的函数。 */
 interface StartAnimationAdditionalCallback {

@@ -1,8 +1,9 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "./lib";
 import { settings } from "./system/settings";
+import { progress } from "./system/progress";
 import { getCurrentTheme } from "./registry/theme";
-import { Menu } from "./system/level";
+import { Menu } from "./system/menu";
 import { MenuPage, Mode } from "./constants";
 
 minecraft.world.afterEvents.worldLoad.subscribe(() => {
@@ -21,6 +22,9 @@ minecraft.world.afterEvents.worldLoad.subscribe(() => {
             animationMode: minecraft.StructureAnimationMode.Layers,
             animationSeconds: 1,
         });
+
+        // 读回进度，必须在创建菜单之前
+        progress.load();
 
         const menu = new Menu();
         menu.start(MenuPage.ChooseLevel, Mode.Main, 1);
