@@ -7,7 +7,7 @@ export const themes = {
     /** 淘金热。 */
     goldRush: {
         structureId: "picross:map_goldrush",
-        structureLocation: { x: -31, y: -42, z: -31 },
+        structureLocation: { x: -31, y: -43, z: -31 },
         boardCenter: { x: 0, y: -41, z: 0 },
     },
 };

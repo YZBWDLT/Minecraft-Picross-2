@@ -17,6 +17,8 @@ export const PencilAndEraserId = "picross:pencil_and_eraser";
 export const QuitLevelId = "picross:quit_level";
 /** 设置 ID。 */
 export const SettingsId = "picross:settings";
+/** 线索方块和箭头方块的标签。 */
+export const ClueTags = ["picross:clue", "picross:arrow"];
 // ===== 游戏模式定义 =====
 export var Mode;
 (function (Mode) {

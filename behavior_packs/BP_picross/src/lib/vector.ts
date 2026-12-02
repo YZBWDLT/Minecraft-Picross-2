@@ -178,7 +178,7 @@ export class Vector3Utils {
         return { x, y, z };
     }
 
-    /** 将一个坐标转换为字符串格式。 */
+    /** 将一个`Vector3`格式的坐标转换为`"x y z"`的字符串格式。 */
     static toString(location: minecraft.Vector3): string {
         return `${location.x} ${location.y} ${location.z}`;
     }

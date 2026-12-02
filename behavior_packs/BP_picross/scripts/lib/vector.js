@@ -154,7 +154,7 @@ export class Vector3Utils {
             throw new Error(`Invalid numeric value in location string: "${location}"`);
         return { x, y, z };
     }
-    /** 将一个坐标转换为字符串格式。 */
+    /** 将一个`Vector3`格式的坐标转换为`"x y z"`的字符串格式。 */
     static toString(location) {
         return `${location.x} ${location.y} ${location.z}`;
     }

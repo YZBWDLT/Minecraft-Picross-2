@@ -13,6 +13,9 @@ import { progress } from "./progress";
 import type { Menu } from "./menu";
 import { type BoardLayout, getLayout } from "./board";
 
+/** 工具在一次交互中使用的填涂模式。仅用于铅笔与橡皮。 */
+type PaintMode = "mark" | "erase";
+
 /** 代表一个普通关卡。 */
 export class Level {
     constructor(menu: Menu, data: LevelData, level: number) {
@@ -67,120 +70,125 @@ export class Level {
         });
 
         // ===== 玩家与方块交互检测 =====
-        // 阻止玩家进行一切非以下类型的交互：
-        // 1. 在允许的高度下使用格子方块的交互
-        //    玩家可以放置格子方块以复原挖错的格子方块。
-        // 2. 与格子方块、标记的格子方块的方块交互，以及和线索方块的交互
-        //    玩家可以使用铅笔、橡皮、铅笔与橡皮与格子方块进行交互，以标记/取消标记格子方块。可以直接和线索方块、箭头方块交互。
-        //    当玩家使用铅笔与橡皮和格子方块交互时，因为需要在扫过时快速标记（不然一个一个点手感很差），所以这里必须记录玩家在本轮已处理过的方块和本轮使用的模式。
-        // 3. 开发者的交互
+        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
+            this.handleBoardInteract(event),
+        );
+    }
 
-        /** 工具在本次交互时使用的填涂模式。仅用于铅笔与橡皮。 */
-        type PaintMode = "mark" | "erase";
+    // ===== 面板交互 =====
 
-        /** 每位玩家本轮按住期间已经处理过的方块。 */
-        const handledBlocks = new Map<string, Set<string>>();
+    /** 每位玩家本轮按住期间已经处理过的方块。 */
+    private handledBlocks = new Map<string, Set<string>>();
 
-        /** 每位玩家本轮按住期间锁定的工具模式，只有「铅笔和橡皮」会用到。 */
-        const lockedPaintModes = new Map<string, PaintMode>();
+    /** 每位玩家本轮按住期间锁定的填涂模式。 */
+    private lockedPaintModes = new Map<string, PaintMode>();
 
-        /** 尝试处理正被交互的格子方块/标记的格子方块。
-         * @returns 返回格子方块/标记的格子方块在本轮交互中是否已被交互过。
-         */
-        const tryHandle = (player: minecraft.Player, location: minecraft.Vector3): boolean => {
-            let handled = handledBlocks.get(player.id);
-            if (!handled) {
-                handled = new Set<string>();
-                handledBlocks.set(player.id, handled);
-            }
-            const key = lib.Vector3Utils.toString(location);
-            if (handled.has(key)) return true;
-            handled.add(key);
-            return false;
-        };
+    /** 处理玩家与面板的交互。
+     * @remarks 默认拦下玩家的一切交互，只有「用格子方块复原」这一支会放行给原版处理。
+     */
+    private handleBoardInteract(event: minecraft.PlayerInteractWithBlockBeforeEvent) {
+        const { player, itemStack: item, isFirstEvent, block } = event;
 
-        /** 解析铅笔、橡皮、铅笔和橡皮在本次交互中使用的填涂模式。
-         * @returns 当初始填涂的方块不是格子方块/标记的格子方块时、或不为铅笔、橡皮、铅笔与橡皮中的任意一个时返回 `undefined`（不锁定）。
-         */
-        const resolvePaintMode = (
-            player: minecraft.Player,
-            block: minecraft.Block,
-            tool: string | undefined,
-        ): PaintMode | undefined => {
-            // 当使用对应工具时，使用对应模式
-            if (tool === constants.PencilId) return "mark";
-            if (tool === constants.EraserId) return "erase";
-            if (tool !== constants.PencilAndEraserId) return undefined;
+        // 默认拦掉一切交互，只给开发者放行
+        event.cancel = !player.hasTag(constants.AllowInteract);
+        if (!this.boardOperable) return; // 在播放动画时也禁止，防止玩家在播放动画时和面板交互
 
-            // 如果已经确定过填涂模式，则直接使用之
-            const locked = lockedPaintModes.get(player.id);
-            if (locked) return locked;
+        // 新一轮交互开始，清掉上一轮记下的方块与本轮锁定的模式
+        if (isFirstEvent) {
+            this.handledBlocks.delete(player.id);
+            this.lockedPaintModes.delete(player.id);
+        }
 
-            // 否则，由初始填涂的方块确定填涂模式，并同步到 lockedPaintModes 中
-            const mode: PaintMode | undefined =
-                block.typeId === constants.CellBlockId ? "mark" : block.typeId === constants.CellMarkedBlockId ? "erase" : undefined;
-            if (mode) lockedPaintModes.set(player.id, mode);
-            return mode;
-        };
-
-        /** 是否为格子方块。 */
-        const isCellBlock = (typeId: string): boolean => {
-            let permutation: minecraft.BlockPermutation;
-            try {
-                permutation = minecraft.BlockPermutation.resolve(typeId);
-            } catch {
-                return false;
-            }
-            return permutation.hasTag(constants.CellBlockId);
-        };
-
-        const ClueTags = ["picross:clue", "picross:arrow"];
-
-        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => {
-            const { player, itemStack: item, isFirstEvent, block } = event;
-
-            event.cancel = !player.hasTag(constants.AllowInteract); // 允许开发者的交互
-            if (!this.boardOperable) return; // 在播放动画时也禁止，防止玩家在播放动画时和面板交互
-
-            // --- 1. 在允许的高度下使用格子方块的交互 ---
-            if (isCellBlock(item?.typeId ?? "")) {
-                const placeLocation = lib.BlockUtils.getPlaceLocation(event);
-                if (placeLocation.y === getCurrentTheme(settings).boardCenter.y && !tryHandle(player, placeLocation)) {
-                    event.cancel = false;
-                    minecraft.system.run(() => this.placeCellBlock(placeLocation));
-                    return;
-                }
-            }
-
-            // --- 2. 与格子方块、标记的格子方块的方块交互，以及和线索方块的交互 ---
-            if (isFirstEvent) {
-                handledBlocks.delete(player.id);
-                lockedPaintModes.delete(player.id);
-            }
-            if (ClueTags.some(clueTag => block.hasTag(clueTag))) {
-                if (tryHandle(player, block.location)) return;
-                minecraft.system.run(() => this.changeClueAndArrowBlockState(block));
+        // --- 1. 用格子方块复原挖错的格子 ---
+        if (item?.typeId === constants.CellBlockId) {
+            const placeLocation = lib.BlockUtils.getPlaceLocation(event);
+            if (placeLocation.y === getCurrentTheme(settings).boardCenter.y) {
+                event.cancel = false;
+                minecraft.system.run(() => this.placeCellBlock(placeLocation));
                 return;
             }
-            const paintMode = resolvePaintMode(player, block, item?.typeId);
-            if (paintMode === "mark" && block.typeId === constants.CellBlockId) {
-                if (tryHandle(player, block.location)) return;
-                minecraft.system.run(() => {
-                    player.playAnimation("animation.picross.tool_swing_right", { blendOutTime: 0.1 });
-                    lib.PlayerUtils.broadcast({ sound: "block.cartography_table.use", location: block.location });
-                    this.setCellBlockMarked(block);
-                });
-                return;
-            }
-            if (paintMode === "erase" && block.typeId === constants.CellMarkedBlockId) {
-                if (tryHandle(player, block.location)) return;
-                minecraft.system.run(() => {
-                    player.playAnimation("animation.picross.tool_swing_right", { blendOutTime: 0.1 });
-                    lib.PlayerUtils.broadcast({ sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 }, location: block.location });
-                    this.setCellBlockUnmarked(block);
-                });
-                return;
-            }
+        }
+
+        // --- 2. 用道具标记格子方块、线索方块与箭头方块 ---
+        const paintMode = this.resolvePaintMode(player, block, item?.typeId);
+        if (paintMode === undefined) return; // 空手与其它物品都不能标记
+
+        // 线索方块与箭头方块：mark 只负责标为已解，erase 只负责标回未解
+        if (constants.ClueTags.some(clueTag => block.hasTag(clueTag))) {
+            const solved = paintMode === "mark";
+            if (this.isClueSolved(block) === solved) return; // 已经是这个状态，不重复处理
+            this.paint(
+                player,
+                block,
+                paintMode === "mark"
+                    ? { sound: "block.cartography_table.use" }
+                    : { sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 } },
+                () => this.changeClueAndArrowBlockState(block, solved),
+            );
+            return;
+        }
+
+        // 格子方块：mark 把格子方块标成标记的格子方块，erase 把标记的格子方块还原成格子方块
+        if (paintMode === "mark" && block.typeId === constants.CellBlockId) {
+            this.paint(player, block, { sound: "block.cartography_table.use" }, () => this.setCellBlockMarked(block));
+        } else if (paintMode === "erase" && block.typeId === constants.CellMarkedBlockId) {
+            this.paint(player, block, { sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 } }, () =>
+                this.setCellBlockUnmarked(block),
+            );
+        }
+    }
+
+    /** 尝试处理正被交互的方块。
+     * @returns 返回该方块在本轮交互中是否已被交互过。
+     */
+    private tryHandle(player: minecraft.Player, location: minecraft.Vector3): boolean {
+        let handled = this.handledBlocks.get(player.id);
+        if (!handled) {
+            handled = new Set<string>();
+            this.handledBlocks.set(player.id, handled);
+        }
+        const key = lib.Vector3Utils.toString(location);
+        if (handled.has(key)) return true;
+        handled.add(key);
+        return false;
+    }
+
+    /** 线索方块、箭头方块是否已被标记为已解。 */
+    private isClueSolved(block: minecraft.Block): boolean {
+        // @ts-ignore 原版补全没有考虑附加包的自定义状态
+        return block.permutation.getState("picross:solved") === true;
+    }
+
+    /** 解析铅笔、橡皮、铅笔和橡皮在本次交互中使用的填涂模式。
+     * @returns 当交互的方块不是格子方块、标记的格子方块、线索方块、箭头方块时；或不为铅笔、橡皮、铅笔与橡皮中的任意一个时返回 `undefined`。
+     */
+    private resolvePaintMode(player: minecraft.Player, block: minecraft.Block, tool: string | undefined): PaintMode | undefined {
+        // 当使用对应工具时，使用对应模式
+        if (tool === constants.PencilId) return "mark";
+        if (tool === constants.EraserId) return "erase";
+        if (tool !== constants.PencilAndEraserId) return undefined; // 空手与其它物品都不能标记
+
+        // 如果已经确定过填涂模式，则直接使用之
+        const locked = this.lockedPaintModes.get(player.id);
+        if (locked) return locked;
+
+        // 否则，由初始交互的方块的当前状态确定这一笔是标记还是取消，并同步到 lockedPaintModes 中
+        let mode: PaintMode | undefined;
+        if (block.typeId === constants.CellBlockId) mode = "mark";
+        else if (block.typeId === constants.CellMarkedBlockId) mode = "erase";
+        else if (constants.ClueTags.some(tag => block.hasTag(tag))) mode = this.isClueSolved(block) ? "erase" : "mark";
+        if (mode) this.lockedPaintModes.set(player.id, mode);
+        return mode;
+    }
+
+    /** 进行涂画操作。 */
+    private paint(player: minecraft.Player, block: minecraft.Block, feedback: lib.BroadcastOptions, apply: () => void) {
+        if (this.tryHandle(player, block.location)) return;
+
+        minecraft.system.run(() => {
+            player.playAnimation("animation.picross.tool_swing_right", { blendOutTime: 0.1 });
+            lib.PlayerUtils.broadcast({ sound: feedback.sound, soundOptions: feedback.soundOptions, location: block.location });
+            apply();
         });
     }
 
@@ -292,11 +300,9 @@ export class Level {
         if (puzzleSolved) this.finish();
     }
 
-    /** 更改线索方块或箭头方块的状态。 */
-    changeClueAndArrowBlockState(block: minecraft.Block) {
-        // @ts-ignore
-        const isSolved = block.permutation.getState("picross:solved");
-        lib.BlockUtils.setState(block, { "picross:solved": !isSolved });
+    /** 更改线索方块或箭头方块的已解状态。 */
+    changeClueAndArrowBlockState(block: minecraft.Block, solved: boolean) {
+        lib.BlockUtils.setState(block, { "picross:solved": solved });
     }
 
     /** 标记格子方块。会自动判断输入的方块是否为标准格子方块。 */
