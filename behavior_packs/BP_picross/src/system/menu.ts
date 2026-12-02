@@ -10,6 +10,7 @@ import { getCurrentTheme } from "../registry/theme";
 import { setCurrentPuzzleProvider, settings } from "./settings";
 import { progress } from "./progress";
 import { Level } from "./level";
+import { createTutorial, type TutorialLevel } from "./tutorial";
 
 /** 代表一个菜单关卡。 */
 export class Menu {
@@ -31,7 +32,7 @@ export class Menu {
     mode: constants.Mode = constants.Mode.Main;
 
     /** 当前正在运行的关卡。若当前不存在正在运行的关卡，返回`undefined`。 */
-    level: Level | undefined;
+    level: Level | TutorialLevel | undefined;
 
     /** 启动主菜单。 */
     start(page: constants.MenuPage, mode: constants.Mode = constants.Mode.Main, chapter: number = 1, selectLevel: number = 1) {
@@ -65,6 +66,18 @@ export class Menu {
         if (!levelData)
             return minecraft.world.sendMessage(`§c不合法的关卡。请确认关卡 ${this.mode}: ${this.chapter}-${level} 是否存在`);
         this.level = new Level(this, levelData, level);
+        lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
+
+        // 清除原有实体
+        lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
+        lib.EntityUtils.removeAll({ type: "picross:page" });
+    }
+
+    /** 开始教程关卡。教程永远是第 0 章。 */
+    startTutorial() {
+        const levelData = levels[this.mode][0]?.[0];
+        if (!levelData) return minecraft.world.sendMessage(`§c当前模式没有教程关卡。`);
+        this.level = createTutorial(this, this.mode, levelData);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
 
         // 清除原有实体
@@ -108,6 +121,15 @@ export class Menu {
 
                 // 退出按钮和教程按钮也在同一个类型族里，它们的 ID 不是 level_button_<数字>，解析出来不是整数
                 const level = Number(button.typeId.slice("picross:level_button_".length));
+
+                // 教程按钮：直接进入教程关卡
+                if (button.typeId === "picross:level_button_tutorial") {
+                    minecraft.system.run(() => {
+                        lib.PlayerUtils.broadcast({ sound: "random.click" });
+                        this.startTutorial();
+                    });
+                    return;
+                }
                 if (!Number.isInteger(level)) continue;
 
                 // 点击音效

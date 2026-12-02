@@ -5,9 +5,7 @@ import { AllowBreakBlock, AllowInteract, SettingsId } from "../constants";
 import { CustomForm, MessageBox } from "../lib/form";
 import { EntityUtils } from "../lib";
 import { PicrossGame } from "./picross";
-/** 游戏设置。
- * @remarks 设置中可能包含
- */
+/** 游戏设置。 */
 export class Settings {
     /** 动画设置。 */
     animation = {
@@ -29,6 +27,8 @@ export class Settings {
 }
 /** 当前使用的设置。 */
 export const settings = new Settings();
+/** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
+export const defaultAnimationSettings = new Settings().animation;
 // ===== 当前关卡 =====
 /** 当前正在进行的关卡。 */
 let currentPuzzleProvider;

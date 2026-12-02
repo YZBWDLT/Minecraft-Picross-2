@@ -496,10 +496,10 @@ export class PicrossGame {
         });
     }
     // #region - 读取
-    /** 读取一整行。 */
-    getRow(row) {
-        this.assertInBounds(row, 0);
-        return Array.from({ length: this.width }, (_, column) => cellAt(this.cells, this.index(row, column)));
+    /** 读取指定格子的当前状态。 */
+    getCellState(row, column) {
+        this.assertInBounds(row, column);
+        return cellAt(this.cells, this.index(row, column));
     }
     /**
      * 所有锁定格的坐标，按 row、column 升序排列。
@@ -538,7 +538,7 @@ export class PicrossGame {
     // #region - 判定
     /** 整盘是否完成：所有行、所有列的实心段都等于线索。 */
     isSolved() {
-        const rowsDone = this.rowClues.every((clue, row) => cluesEqual(clueFromLine(this.getRow(row)), clue));
+        const rowsDone = this.rowClues.every((clue, row) => cluesEqual(clueFromLine(this.rowStates(row)), clue));
         if (!rowsDone)
             return false;
         return this.columnClues.every((clue, column) => cluesEqual(clueFromLine(this.columnStates(column)), clue));
@@ -569,6 +569,9 @@ export class PicrossGame {
     // #region - 内部
     index(row, column) {
         return row * this.width + column;
+    }
+    rowStates(row) {
+        return Array.from({ length: this.width }, (_, column) => cellAt(this.cells, this.index(row, column)));
     }
     columnStates(column) {
         return Array.from({ length: this.height }, (_, row) => cellAt(this.cells, this.index(row, column)));

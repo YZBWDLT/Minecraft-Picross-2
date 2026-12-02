@@ -225,6 +225,34 @@ levelName.picross1Levels.1-4=§6箱子
 levelName.picross1Levels.1-5=§93D§c眼镜
 levelName.picross1Levels.1-6=§b汽车
 
-## ===== Theme Names =====
+## ===== 主题名 =====
 
 theme.goldRush=淘金热
+
+## ===== 教程消息 =====
+
+chat.tutorial.main.step1=§b嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ
+chat.tutorial.main.step2=§b请允许我们为你介绍一下「数织」的基础游戏规则！( ° ▽ ° )
+chat.tutorial.main.step3=§b例如，这是一个5x5的数织面板，里面有25个格子方块，和一些数字组成的线索。
+chat.tutorial.main.step4=§b我们要根据这些线索挖出一个独特的图案！
+chat.tutorial.main.step5=§b那这些线索是什么意思呢？我们来看最下行的5，这代表着在这一行，你要连续挖开5格！<(^_^)>
+chat.tutorial.main.step5.waiting=§b请把最下行的5格挖开。
+chat.tutorial.main.step6=§b很好！这就是§6基本规则1：每一个数字都代表它必须要连续地挖开这些格。
+chat.tutorial.main.step7=§b看到第3行的0，相信你已经理解了它的含义，它代表着这一行不应该挖开任何一个格子方块。
+chat.tutorial.main.step8=§b为了方便我们标记这里不应该挖开，我们可以用「铅笔和橡皮」进行标记！ヾ(•ω•`)o
+chat.tutorial.main.step8.waiting=§b试试把第3行标记为不可破坏的标记格子方块！§7（电脑右键，手机单击）
+chat.tutorial.main.step9=§b非常棒！你同时也可以用「铅笔和橡皮」标记一个数字已完成。
+chat.tutorial.main.step9.waiting=§b用「铅笔和橡皮」点一下第3行和第5行的线索方块吧。
+chat.tutorial.main.step10=§b很好！如果不小心误标记了，还可以再用一次「铅笔和橡皮」抹除掉错误的标记，挖错的「格子方块」也可以放回去。( •̀ ω •́ )✧
+chat.tutorial.main.step11=§b现在我们擦掉前面的更改。来看第二列的2 1，这是什么意思呢？
+chat.tutorial.main.step12=§b它代表，你要先从上到下连续挖开2格，然后再挖开1格，中间可以空出若干格。
+chat.tutorial.main.step13=§b在最长5格的情况下，2 1可以代表■■□■□、■■□□■、□■■□■三种情况（■代表挖开，□代表不挖开）。
+chat.tutorial.main.step14=§b这就是§6基本规则2：多个数字间可以包含若干个空格不挖开。
+chat.tutorial.main.step15=§b但不论如何，我们看到上面的3种可能，第二个方块是一定要挖开的：□■□□□。
+chat.tutorial.main.step15.waiting=§b所以，你可以放心地挖开这两列2 1的两个格子。试一下！
+chat.tutorial.main.step16=§b结合上面这两条基本规则，我们的§6最终任务，就是要找到符合所有行列线索的解§b！(*^▽^*)
+chat.tutorial.main.step16.waiting=§b现在请你把这道谜题解出来吧！
+chat.tutorial.main.step17=§b哇，是一个笑脸！
+chat.tutorial.main.step18=§b在后面的关卡，我们还准备了很多很多的图案。未来你会遇到更大的图案，但基本规则只有这两条。相信你可以在未来的关卡中总结出不少实用的规律！
+chat.tutorial.main.step19=§b地图也有一些可设置项，可以帮助你更好地解决这些谜题。
+chat.tutorial.main.step20=§b祝你游玩愉快！ヾ(≧▽≦*)o

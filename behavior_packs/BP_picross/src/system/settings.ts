@@ -9,7 +9,8 @@ import { PicrossGame } from "./picross";
 
 // ===== 设置 =====
 
-interface AnimationSettings {
+/** 动画设置。 */
+export interface AnimationSettings {
     /** 是否启用动画。关闭后开场直接铺盘，退场直接重置场地。 */
     enabled: boolean;
 
@@ -49,9 +50,7 @@ interface ThemeSettings {
     id: string;
 }
 
-/** 游戏设置。
- * @remarks 设置中可能包含
- */
+/** 游戏设置。 */
 export class Settings {
     /** 动画设置。 */
     animation: AnimationSettings = {
@@ -75,6 +74,9 @@ export class Settings {
 
 /** 当前使用的设置。 */
 export const settings = new Settings();
+
+/** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
+export const defaultAnimationSettings = new Settings().animation;
 
 // ===== 当前关卡 =====
 

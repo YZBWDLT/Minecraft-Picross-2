@@ -228,3 +228,31 @@ levelName.picross1Levels.1-6=§bCar
 ## ===== Theme Names =====
 
 theme.goldRush=Gold Rush
+
+## ===== Tutorial Messages =====
+
+chat.tutorial.main.step1=§bHi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ
+chat.tutorial.main.step2=§bLet us introduce you to the basic rules of Picross! ( ° ▽ ° )
+chat.tutorial.main.step3=§bFor example, this is a 5x5 Picross board with 25 cell blocks and some clues made of numbers.
+chat.tutorial.main.step4=§bWe need to dig out a unique picture based on these clues!
+chat.tutorial.main.step5=§bSo what do these clues mean? Take the 5 in the bottom row: it means you must dig out 5 cells in a row! <(^_^)>
+chat.tutorial.main.step5.waiting=§bPlease dig out the 5 cells in the bottom row.
+chat.tutorial.main.step6=§bGreat! This is §6Basic Rule 1: every number means you must dig out that many cells in a row.
+chat.tutorial.main.step7=§bSee the 0 in the 3rd row? You probably already understand it: it means no cell in this row should be dug out.
+chat.tutorial.main.step8=§bTo mark cells that should not be dug out, we can use the "Pencil and Eraser"! ヾ(•ω•`)o
+chat.tutorial.main.step8.waiting=§bTry marking the 3rd row as marked cell blocks! §7(Right-click on PC, tap on mobile)
+chat.tutorial.main.step9=§bExcellent! You can also use the "Pencil and Eraser" to mark a number as completed.
+chat.tutorial.main.step9.waiting=§bClick the clue blocks of the 3rd and 5th rows with the "Pencil and Eraser".
+chat.tutorial.main.step10=§bGreat! If you mark something by mistake, just use the "Pencil and Eraser" again to erase the wrong mark. A cell block you dug out by mistake can also be put back. ( •̀ ω •́ )✧
+chat.tutorial.main.step11=§bNow let's erase all the changes above. Take a look at the 2 1 in the 2nd column. What does it mean?
+chat.tutorial.main.step12=§bIt means you must first dig out 2 cells in a row from top to bottom, then dig out 1 more cell, with any number of empty cells in between.
+chat.tutorial.main.step13=§bIn a column of at most 5 cells, 2 1 can mean ■■□■□, ■■□□■ or □■■□■ (■ = dug out, □ = not dug out).
+chat.tutorial.main.step14=§bThis is §6Basic Rule 2: multiple numbers can be separated by any number of empty cells.
+chat.tutorial.main.step15=§bEither way, among the 3 possibilities above, the second cell must be dug out: □■□□□.
+chat.tutorial.main.step15.waiting=§bSo you can safely dig out the two cells in these two 2 1 columns. Try it!
+chat.tutorial.main.step16=§bCombining these two basic rules, our §6final goal§b is to find the solution that satisfies all row and column clues! (*^▽^*)
+chat.tutorial.main.step16.waiting=§bNow try to solve this puzzle!
+chat.tutorial.main.step17=§bWow, it's a smile!
+chat.tutorial.main.step18=§bWe have prepared many more pictures for the later levels. You will meet larger pictures in the future, but there are still only these two basic rules. We are sure you will discover plenty of useful tricks as you play!
+chat.tutorial.main.step19=§bThe map also has some options that can help you solve these puzzles.
+chat.tutorial.main.step20=§bHave fun! ヾ(≧▽≦*)o
