@@ -10,8 +10,9 @@ export class StructureUtils {
         let animationSeconds = options?.animationSeconds ? options.animationSeconds : 0;
         return minecraft.system.waitTicks(animationSeconds * 20);
     }
-    /** 创建特定 ID 的结构。 */
+    /** 创建特定 ID 的结构，当试图创建同 ID 的结构时会尝试覆盖。 */
     static add(structureId, dimension, from, to, options) {
+        this.remove(structureId);
         return minecraft.world.structureManager.createFromWorld(structureId, DimensionUtils.getDefault(dimension), from, to, options);
     }
     /** 获取特定 ID 的结构。

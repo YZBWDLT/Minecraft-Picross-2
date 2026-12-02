@@ -248,7 +248,8 @@ export class Level {
             },
             onFadeOut: () => {
                 const { page, mode, chapter } = this.menu;
-                this.menu.start(page, mode, chapter);
+                // 退出或通关后回到菜单时，默认选中刚才这一关
+                this.menu.start(page, mode, chapter, this.level);
             },
         });
     }

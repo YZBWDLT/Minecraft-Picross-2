@@ -555,14 +555,14 @@ export class PicrossGame {
     // #region - 求解
     /**
      * 由线索求出一个答案（true 表示实心）。
-     * 多解时只给出其中任意一个；无解时抛错。
+     * 多解时只给出其中任意一个；无解时返回`undefined`。
      */
     static getAnswerFromClue(puzzle) {
         const width = puzzle.columnClues.length;
         const height = puzzle.rowClues.length;
         const solution = solvePuzzle(puzzle, 1)[0];
         if (solution === undefined)
-            throw new Error("线索无解");
+            return;
         return Array.from({ length: height }, (_, row) => solution.slice(row * width, (row + 1) * width));
     }
     // #endregion

@@ -19,7 +19,7 @@ export class StructureUtils {
         return minecraft.system.waitTicks(animationSeconds * 20);
     }
 
-    /** 创建特定 ID 的结构。 */
+    /** 创建特定 ID 的结构，当试图创建同 ID 的结构时会尝试覆盖。 */
     static add(
         structureId: string,
         dimension: string | minecraft.Dimension,
@@ -27,6 +27,7 @@ export class StructureUtils {
         to: minecraft.Vector3,
         options?: minecraft.StructureCreateOptions,
     ) {
+        this.remove(structureId);
         return minecraft.world.structureManager.createFromWorld(structureId, DimensionUtils.getDefault(dimension), from, to, options);
     }
 
