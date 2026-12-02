@@ -174,6 +174,7 @@ export class Level {
                     lib.ItemUtils.inventory.set(player, 1, constants.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
                     lib.ItemUtils.inventory.set(player, 8, constants.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
+                this.setGrid();
             },
         });
     }
@@ -186,6 +187,8 @@ export class Level {
         this.boardOperable = false;
         // 标记关卡已完成
         progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
+        // 撤销辅助网格
+        this.removeGrid();
         // 播放结束音乐和动画
         lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
         LevelAnimation.playFinishAnimation(this, {
@@ -203,6 +206,8 @@ export class Level {
         this.menu.activate();
         // 禁止玩家操作面板
         this.boardOperable = false;
+        // 撤销辅助网格
+        this.removeGrid();
         // 播放结束动画，并在播放结束之后返回菜单
         LevelAnimation.playExitAnimation(this, {
             onSceneLoaded: () => {
@@ -269,5 +274,39 @@ export class Level {
     /** 玩家破坏格子方块。 */
     breakCellBlock(location) {
         this.applyChangeToGameInstance(location, picross.CellState.Filled);
+    }
+    // ===== 设置辅助网格 =====
+    /** 罗列辅助网格的所有方块。每块 5×5 的区域用一个结构方块罩住，不足 5 的部分单独用一个。 */
+    getGridTiles() {
+        const { startLocation, boardVolume } = this.boardLayout;
+        const width = boardVolume.to.x - boardVolume.from.x + 1;
+        const height = boardVolume.to.z - boardVolume.from.z + 1;
+        // 结构方块沉到格子层下方两格，边框正好从格子层的底面罩到顶面，方块本体就藏在里面
+        const y = getCurrentTheme(settings).boardCenter.y - 2;
+        const tiles = [];
+        for (let row = 0; row < height; row += 5) {
+            const tileHeight = Math.min(5, height - row);
+            for (let column = 0; column < width; column += 5) {
+                const tileWidth = Math.min(5, width - column);
+                tiles.push({
+                    structureId: `picross:grid/${tileWidth}x${tileHeight}`,
+                    location: { x: startLocation.x + column, y, z: startLocation.z + row },
+                });
+            }
+        }
+        return tiles;
+    }
+    /** 放置场景的辅助网格。 */
+    setGrid() {
+        for (const { structureId, location } of this.getGridTiles())
+            lib.StructureUtils.placeAsync(structureId, location);
+    }
+    /** 移除场景的辅助网格。 */
+    removeGrid() {
+        for (const { location } of this.getGridTiles()) {
+            if (!lib.BlockUtils.match({ id: "minecraft:structure_block", location }))
+                continue;
+            lib.BlockUtils.set({ id: "minecraft:air", location });
+        }
     }
 }
