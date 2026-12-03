@@ -31,10 +31,14 @@ export class Progress {
     }
     /** 标记某关已通关，并立刻存档。 */
     markCleared(mode, chapter, level) {
+        this.setCleared(mode, chapter, level, true);
+    }
+    /** 设置某关的通关状态，并立刻存档。 */
+    setCleared(mode, chapter, level, cleared) {
         const chapterCleared = this.cleared[mode][chapter];
         if (chapterCleared?.[level - 1] === undefined)
             return; // 防止保存到不存在的关卡
-        chapterCleared[level - 1] = true;
+        chapterCleared[level - 1] = cleared;
         this.save();
     }
     /** 把进度写进世界。 */

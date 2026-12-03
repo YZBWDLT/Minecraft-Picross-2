@@ -6,6 +6,7 @@ import { Menu } from "./system/menu";
 import { MenuPage, Mode, AllowBreakBlock, AllowInteract, SettingsId } from "./constants";
 import { theme } from "./system/theme";
 import { PicrossGame } from "./system/picross";
+import { levels } from "./registry/levels";
 minecraft.world.afterEvents.worldLoad.subscribe(() => {
     async function loadGame() {
         // 读取当前进度
@@ -60,13 +61,13 @@ function showSettings(player, puzzle) {
         mainForm.close();
         permissionForm.show();
     })
-        .button("场景切换", () => {
-        mainForm.close();
-        themeForm.show();
-    })
         .button("谜题状态检查", () => {
         mainForm.close();
         puzzleForm.show();
+    })
+        .button("设置关卡解决状态", () => {
+        mainForm.close();
+        levelSolvedForm.show();
     })
         .show();
     const permissionForm = new CustomForm(player, "破坏交互权限", "modal");
@@ -85,8 +86,6 @@ function showSettings(player, puzzle) {
         else
             player.removeTag(AllowInteract);
     }, { default: playerCanInteract });
-    const themeForm = new CustomForm(player, "场景切换", "action");
-    themeForm.button("淘金热", () => { });
     const puzzleForm = new CustomForm(player, "谜题状态检查", "action");
     if (puzzle === undefined) {
         puzzleForm.label("当前没有正在进行的关卡。");
@@ -110,4 +109,36 @@ function showSettings(player, puzzle) {
             .label(`是否存在唯一解：${unique ? "是" : "否"}`)
             .label(`本关的解：${answer === undefined ? "—" : `\n${rows.join("\n")}`}`);
     }
+    const levelSolvedForm = new CustomForm(player, "设置关卡解决状态", "action");
+    levelSolvedForm.button("主线关卡", () => {
+        levelSolvedForm.close();
+        showMainLevelChapters(player);
+    });
+}
+/** 显示主线关卡的章节列表。 */
+function showMainLevelChapters(player) {
+    const form = new CustomForm(player, "主线关卡", "action");
+    levels[Mode.Main].forEach((chapter, chapterIndex) => {
+        const name = chapterIndex === 0 ? "教程关卡" : `第 ${chapterIndex} 章`;
+        form.button(`${name}（${chapter.length} 关）`, () => {
+            form.close();
+            showChapterLevels(player, chapterIndex);
+        });
+    });
+    form.show();
+}
+/** 显示某一章的关卡，并允许逐关切换通关状态。 */
+function showChapterLevels(player, chapterIndex) {
+    const chapter = levels[Mode.Main][chapterIndex];
+    if (chapter === undefined)
+        return;
+    const name = chapterIndex === 0 ? "教程关卡" : `第 ${chapterIndex} 章`;
+    const form = new CustomForm(player, `主线关卡 · ${name}`, "modal");
+    chapter.forEach((levelData, index) => {
+        const level = index + 1;
+        form.toggle({ translate: levelData.name }, value => progress.setCleared(Mode.Main, chapterIndex, level, value), {
+            default: progress.isCleared(Mode.Main, chapterIndex, level),
+        });
+    });
+    form.show().then(reason => showMainLevelChapters(player));
 }
