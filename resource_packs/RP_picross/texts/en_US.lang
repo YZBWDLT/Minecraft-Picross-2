@@ -165,6 +165,10 @@ picross:radar_clue_block.name=Radar Clue
 picross:cell_block.name=Cell
 picross:tool.name=Tools
 
+## ===== Item Buttons =====
+
+interact.picross:quit_level=Quit Level
+
 ## ===== Level Names =====
 
 ### Tutorial

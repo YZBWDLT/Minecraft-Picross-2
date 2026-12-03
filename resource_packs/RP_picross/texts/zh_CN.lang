@@ -165,6 +165,10 @@ picross:radar_clue_block.name=雷达线索方块
 picross:cell_block.name=格子方块
 picross:tool.name=工具
 
+## ===== 物品按钮 =====
+
+interact.picross:quit_level=退出关卡
+
 ## ===== 关卡名 =====
 
 ### 教程
