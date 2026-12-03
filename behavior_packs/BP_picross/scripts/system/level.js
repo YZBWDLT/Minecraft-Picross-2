@@ -35,24 +35,13 @@ export class Level {
     name;
     /** 本关的关卡编号。 */
     level;
-    /** 本关的面板布局。 */
-    get boardLayout() {
-        return this.board.layout;
-    }
-    /** 关卡的面板是否可操作，当不可操作时会阻止玩家对面板的操作。 */
-    get boardOperable() {
-        return this.board.operable;
-    }
-    set boardOperable(value) {
-        this.board.operable = value;
-    }
     /** 清空上一阶段的时间线与事件，重新挂上本关卡需要的监听。 */
     activate() {
         // 终止所有时间线和事件
         lib.gameSystem.unsubscribeAllTimelines();
         lib.gameSystem.unsubscribeAllEvents();
         // ===== 玩家破坏方块检测 =====
-        // 只允许挖掉棋盘内的格子方块，不阻止开发者
+        // 只允许挖掉面板内的格子方块，不阻止开发者
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => this.board.handleBreak(event));
         // ===== 玩家使用物品检测 =====
         // 当玩家使用了退出物品后，离开关卡
@@ -93,7 +82,7 @@ export class Level {
             return;
         this.finished = true;
         // 禁止玩家操作面板
-        this.boardOperable = false;
+        this.board.operable = false;
         // 标记关卡已完成
         progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
         // 撤销辅助网格
@@ -113,7 +102,7 @@ export class Level {
         // 终止所有时间线和事件，重新挂上菜单的监听
         this.menu.activate();
         // 禁止玩家操作面板
-        this.boardOperable = false;
+        this.board.operable = false;
         // 撤销辅助网格
         this.board.removeGrid();
         // 播放结束动画，并在播放结束之后返回菜单

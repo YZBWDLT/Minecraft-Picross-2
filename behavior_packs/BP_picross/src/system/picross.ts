@@ -4,7 +4,7 @@
  * 设计约束：
  *   1. 不依赖 Minecraft API，也不依赖任何宿主环境（无 DOM、无 console、无计时器），只做纯数据计算。
  *   2. 便于未来照搬到中国版 ModAPI（Python 2.7）：只用枚举、类、数组、普通函数与循环。
- *   3. 只负责"盘面与线索的真相"，不关心怎么显示。
+ *   3. 只负责"面板与线索的真相"，不关心怎么显示。
  *
  * 对外只有四样东西：CellState、PuzzleDefinition / GameOptions、CellPos，以及 PicrossGame。
  */
@@ -12,7 +12,7 @@
 // #region 常量与基础类型
 
 /**
- * 单元格状态，与盘面上的四种方块一一对应。
+ * 单元格状态，与面板上的四种方块一一对应。
  *
  * 前三种由玩家操作产生，第四种 Locked 由关卡初始状态给定。
  */
@@ -30,23 +30,23 @@ export enum CellState {
 /** 一行/一列线索的表达：例如 [3, 1] 表示"连续 3 格 + 连续 1 格"。 */
 export type Clue = readonly number[];
 
-/** 盘面坐标。 */
+/** 面板坐标。 */
 export interface CellPos {
-    /** 行坐标。 */
+    /** 行坐标。左上角的格子的行坐标为`0`，向右为正方向。 */
     row: number;
 
-    /** 列坐标。 */
+    /** 列坐标。左上角的格子的列坐标为`0`，向下为正方向。 */
     column: number;
 }
 
 /**
  * 关卡定义：只含线索，不含答案。
- * 盘面尺寸不单独存储，直接由 rowClues / columnClues 的长度推导，避免"两处真相"。
+ * 面板尺寸不单独存储，直接由 rowClues / columnClues 的长度推导，避免"两处真相"。
  */
 export interface PuzzleDefinition {
-    /** 每行的线索，数组长度即盘面高度。 */
+    /** 每行的线索，数组长度即面板高度。 */
     rowClues: Clue[];
-    /** 每列的线索，数组长度即盘面宽度。 */
+    /** 每列的线索，数组长度即面板宽度。 */
     columnClues: Clue[];
 }
 
@@ -576,7 +576,7 @@ export class PicrossGame {
 
     /**
      * 所有锁定格的坐标，按 row、column 升序排列。
-     * 直接从盘面状态里扫出来，不额外维护索引，避免"两处真相"。
+     * 直接从面板状态里扫出来，不额外维护索引，避免"两处真相"。
      */
     getLockedCells(): CellPos[] {
         return this.cells.flatMap((state, index) => {

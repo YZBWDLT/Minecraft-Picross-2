@@ -38,17 +38,6 @@ export class TutorialLevel {
     name;
     /** 通关后展示的图案结构 ID。 */
     figureStructureId;
-    /** 本关的面板布局。 */
-    get boardLayout() {
-        return this.board.layout;
-    }
-    /** 面板是否可操作。播放动画时会临时关闭。 */
-    get boardOperable() {
-        return this.board.operable;
-    }
-    set boardOperable(value) {
-        this.board.operable = value;
-    }
     // ===== 步骤限制 =====
     /** 玩家可以标记何位置的格子方块。每一步开始时都会被重置为空数组。设置为`true`时代表可以任意标记格子方块。 */
     canMarkCells = [];
@@ -60,13 +49,12 @@ export class TutorialLevel {
     canMarkRowClues = [];
     /** 玩家可以标记哪列线索方块。每一步开始时都会被重置为空数组。设置为`true`时代表可以任意标记线索方块。 */
     canMarkColumnClues = [];
-    /** 交给面板使用的规则。箭头方块在教程里一律不允许标记。 */
+    /** 交给面板使用的规则。 */
     policy = {
         canBreakCell: pos => this.allows(this.canBreakCells, pos),
         canPlaceCell: pos => this.allows(this.canPlaceCells, pos),
         canMarkCell: pos => this.allows(this.canMarkCells, pos),
-        canMarkClue: (kind, index) => this.allowsIndex(kind === "row" ? this.canMarkRowClues : this.canMarkColumnClues, index),
-        canMarkFreeClue: () => false,
+        canMarkClue: (type, index) => this.allowsIndex(type === "row" ? this.canMarkRowClues : this.canMarkColumnClues, index),
     };
     /** 白名单里是否包含这个格子。 */
     allows(list, pos) {
@@ -173,7 +161,7 @@ export class TutorialLevel {
     }
     /** 播放通关动画。固定使用默认的动画时长，不受玩家设置的影响。 */
     finish() {
-        this.boardOperable = false;
+        this.board.operable = false;
         this.board.removeGrid();
         LevelAnimation.playFinishAnimation(this, {}, defaultAnimationSettings);
     }
@@ -185,7 +173,7 @@ export class TutorialLevel {
         // 终止所有时间线和事件，重新挂上菜单的监听
         this.menu.activate();
         // 禁止玩家操作面板
-        this.boardOperable = false;
+        this.board.operable = false;
         // 撤销辅助网格
         this.board.removeGrid();
         // 播放退场动画，并在播放结束之后返回菜单
@@ -209,187 +197,12 @@ export class TutorialLevel {
     isColumnCluesMarked(column) {
         return this.board.isColumnCluesMarked(column);
     }
-}
-/** 判断一行的若干格子是否都处于同一状态。 */
-function rowAll(level, row, from, to, state) {
-    for (let column = from; column <= to; column++) {
-        if (level.game.getCellState(row, column) !== state)
-            return false;
+    /** 判断一行的若干格子是否都处于同一状态。 */
+    isRowAllInSameState(row, from, to, state) {
+        for (let column = from; column <= to; column++) {
+            if (this.game.getCellState(row, column) !== state)
+                return false;
+        }
+        return true;
     }
-    return true;
-}
-/** 主线教程的全部步骤。
- * @remarks 坐标一律为 0 基：行 0~4、列 0~4。按 5×5 的「笑脸」编写。
- */
-const mainTutorialSteps = [
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step1" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step2" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step3" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step4" } });
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step5" } });
-            // 允许玩家破坏最下排
-            level.canBreakCells = [
-                { row: 4, column: 0 },
-                { row: 4, column: 1 },
-                { row: 4, column: 2 },
-                { row: 4, column: 3 },
-                { row: 4, column: 4 },
-            ];
-        },
-        wait: (level, time) => {
-            if (time === 100)
-                lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step5.waiting" } });
-            return rowAll(level, 4, 0, 4, picross.CellState.Filled);
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step6" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step7" } });
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step8" } });
-            // 允许玩家标记第 3 行（中间的空行）
-            level.canMarkCells = [
-                { row: 2, column: 0 },
-                { row: 2, column: 1 },
-                { row: 2, column: 2 },
-                { row: 2, column: 3 },
-                { row: 2, column: 4 },
-            ];
-        },
-        wait: (level, time) => {
-            if (time === 100)
-                lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step8.waiting" } });
-            return rowAll(level, 2, 0, 4, picross.CellState.Blank);
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step9" } });
-            // 允许玩家标记第 3 行和第 5 行的线索方块
-            level.canMarkRowClues = [2, 4];
-        },
-        wait: (level, time) => {
-            if (time === 100)
-                lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step9.waiting" } });
-            return level.isRowCluesMarked(2) && level.isRowCluesMarked(4);
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step10" } });
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step11" } });
-            // 把前面的更改全部擦掉，回到初始盘面
-            level.board.reset();
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step12" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step13" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step14" } });
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step15" } });
-            // 允许玩家破坏两列「2 1」的第二个方块
-            level.canBreakCells = [
-                { row: 1, column: 1 },
-                { row: 1, column: 3 },
-            ];
-        },
-        wait: (level, time) => {
-            if (time === 100)
-                lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step15.waiting" } });
-            const game = level.game;
-            return game.getCellState(1, 1) === picross.CellState.Filled && game.getCellState(1, 3) === picross.CellState.Filled;
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step16" } });
-            // 全部放开，让玩家自己解完
-            level.canBreakCells = true;
-            level.canPlaceCells = true;
-            level.canMarkCells = true;
-            level.canMarkRowClues = true;
-            level.canMarkColumnClues = true;
-        },
-        wait: (level, time) => {
-            if (time === 100)
-                lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step16.waiting" } });
-            return level.game.isSolved();
-        },
-    },
-    {
-        run: level => {
-            // 播放和普通关卡相同的通关动画（时长固定为默认值）
-            level.finish();
-        },
-        nextStepDelay: 240,
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step17" } });
-            lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step18" } });
-        },
-    },
-    {
-        run: () => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step19" } });
-        },
-    },
-    {
-        run: level => {
-            lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step20" } });
-            level.exit();
-        },
-    },
-];
-/** 创建一个教程关卡。每次进入教程都要新建一个实例，步骤定义在实例之间共享。 */
-export function createTutorial(menu, mode, data) {
-    return new TutorialLevel(menu, mode, data, mainTutorialSteps);
 }

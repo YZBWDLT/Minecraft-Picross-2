@@ -10,7 +10,8 @@ import { getCurrentTheme } from "../registry/theme";
 import { setCurrentPuzzleProvider, settings } from "./settings";
 import { progress } from "./progress";
 import { Level } from "./level";
-import { createTutorial, type TutorialLevel } from "./tutorial";
+import { TutorialLevel } from "./tutorial";
+import { tutorialSteps } from "../registry/tutorialSteps";
 
 /** 代表一个菜单关卡。 */
 export class Menu {
@@ -77,7 +78,7 @@ export class Menu {
     startTutorial() {
         const levelData = levels[this.mode][0]?.[0];
         if (!levelData) return minecraft.world.sendMessage(`§c当前模式没有教程关卡。`);
-        this.level = createTutorial(this, this.mode, levelData);
+        this.level = new TutorialLevel(this, this.mode, levelData, tutorialSteps[this.mode]);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
 
         // 清除原有实体

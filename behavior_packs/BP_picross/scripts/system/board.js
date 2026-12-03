@@ -89,23 +89,12 @@ export function getLayout(game) {
         locked,
     };
 }
-/** 格子方块的标记反馈，会播放挥笔动作。 */
-const CellFeedback = {
-    mark: { animation: true, sound: "block.cartography_table.use" },
-    erase: { animation: true, sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 } },
-};
-/** 线索方块与箭头方块的标记反馈。 */
-const ClueFeedback = {
-    mark: { sound: "block.cartography_table.use" },
-    erase: { sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 } },
-};
 /** 允许一切操作的面板规则。 */
 const OpenBoardPolicy = {
     canBreakCell: () => true,
     canPlaceCell: () => true,
     canMarkCell: () => true,
     canMarkClue: () => true,
-    canMarkFreeClue: () => true,
 };
 /** 代表一个游戏面板。负责布局、方块改写与玩家交互，不含关卡流程。 */
 export class Board {
@@ -128,51 +117,51 @@ export class Board {
     lockedPaintModes = new Map();
     // ===== 坐标换算 =====
     /** 将面板坐标换算成世界坐标。 */
-    toLocation(pos) {
+    toWorldLocation(pos) {
         const start = this.layout.startLocation;
         return { x: start.x + pos.column, y: start.y, z: start.z + pos.row };
     }
-    /** 将世界坐标换算成面板坐标。坐标为负数时代表落在棋盘外。 */
-    toCellPos(location) {
+    /** 将世界坐标换算成面板坐标。坐标为负数时代表落在面板外。 */
+    toPicrossLocation(location) {
         const start = this.layout.startLocation;
         return { row: location.z - start.z, column: location.x - start.x };
     }
-    /** 面板坐标是否落在棋盘范围内。 */
+    /** 面板坐标是否落在面板范围内。 */
     contains(pos) {
         return pos.row >= 0 && pos.row < this.game.height && pos.column >= 0 && pos.column < this.game.width;
     }
-    /** 世界坐标是否落在棋盘格子上。 */
+    /** 世界坐标是否落在面板格子上。 */
     isCellLocation(location) {
-        return location.y === this.layout.startLocation.y && this.contains(this.toCellPos(location));
+        return location.y === this.layout.startLocation.y && this.contains(this.toPicrossLocation(location));
     }
     // ===== 格子操作 =====
-    /** 挖掉一格。方块已被原版移除，这里只同步状态。 */
+    /** 挖掉格子方块。 */
     breakCell(location) {
-        const pos = this.toCellPos(location);
+        const pos = this.toPicrossLocation(location);
         if (!this.contains(pos))
             return;
         this.applyCellState(pos, picross.CellState.Filled);
     }
-    /** 复原一格。方块已被原版放置，这里只同步状态。 */
+    /** 复原格子方块。 */
     placeCell(location) {
-        const pos = this.toCellPos(location);
+        const pos = this.toPicrossLocation(location);
         if (!this.contains(pos))
             return;
         this.applyCellState(pos, picross.CellState.Unknown);
     }
-    /** 标记一格为空。 */
+    /** 标记格子方块。 */
     markCell(block) {
         if (block.typeId !== constants.CellBlockId)
             return;
         lib.BlockUtils.set({ id: constants.CellMarkedBlockId, location: block.location });
-        this.applyCellState(this.toCellPos(block.location), picross.CellState.Blank);
+        this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Blank);
     }
-    /** 取消一格的标记。 */
+    /** 取消标记格子方块。 */
     unmarkCell(block) {
         if (block.typeId !== constants.CellMarkedBlockId)
             return;
         lib.BlockUtils.set({ id: constants.CellBlockId, location: block.location });
-        this.applyCellState(this.toCellPos(block.location), picross.CellState.Unknown);
+        this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Unknown);
     }
     /** 把状态写进数织实例，并通知外部。 */
     applyCellState(pos, state) {
@@ -185,12 +174,12 @@ export class Board {
         this.onChanged?.();
     }
     // ===== 线索操作 =====
-    /** 线索方块、箭头方块是否已被标记为已解。 */
+    /** 线索方块是否已被标记为已解。 */
     isClueSolved(block) {
         // @ts-ignore 原版补全没有考虑附加包的自定义状态
         return block.permutation.getState("picross:solved") === true;
     }
-    /** 设置线索方块、箭头方块的已解状态。 */
+    /** 设置线索方块的已解状态。 */
     setClueSolved(block, solved) {
         lib.BlockUtils.setState(block, { "picross:solved": solved });
     }
@@ -233,7 +222,7 @@ export class Board {
         // 线索方块全部回到未解
         for (const { location } of [...rowClues, ...columnClues]) {
             const block = lib.BlockUtils.get(location);
-            if (block === undefined || !constants.ClueTags.some(tag => block.hasTag(tag)))
+            if (block === undefined || !block.hasTag(constants.ClueTag))
                 continue;
             this.setClueSolved(block, false);
         }
@@ -277,7 +266,7 @@ export class Board {
         }
     }
     // ===== 事件处理 =====
-    /** 处理玩家破坏方块。只有棋盘内、且规则允许的格子方块可以被挖掉。 */
+    /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
     handleBreak(event) {
         const { block, player } = event;
         event.cancel = !player.hasTag(constants.AllowBreakBlock);
@@ -286,7 +275,7 @@ export class Board {
         // 只有格子方块能挖，标记格与锁定格都不行
         if (!block.hasTag(constants.CellBlockId))
             return;
-        const pos = this.toCellPos(block.location);
+        const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos))
             return;
         if (!this.policy.canBreakCell(pos))
@@ -294,9 +283,7 @@ export class Board {
         event.cancel = false;
         minecraft.system.run(() => this.breakCell(block.location));
     }
-    /** 处理玩家与方块的交互。
-     * @remarks 默认拦下玩家的一切交互，只有「用格子方块复原」这一支会放行给原版处理。
-     */
+    /** 处理玩家与方块的交互。 */
     handleInteract(event) {
         const { player, itemStack: item, isFirstEvent, block } = event;
         // 默认拦掉一切交互，只给开发者放行
@@ -311,46 +298,46 @@ export class Board {
         // --- 1. 用格子方块复原挖错的格子 ---
         if (item?.typeId === constants.CellBlockId) {
             const placeLocation = lib.BlockUtils.getPlaceLocation(event);
-            const pos = this.toCellPos(placeLocation);
-            if (this.isCellLocation(placeLocation) && this.policy.canPlaceCell(pos) && !this.tryHandle(player, placeLocation)) {
+            const pos = this.toPicrossLocation(placeLocation);
+            if (this.isCellLocation(placeLocation) && this.policy.canPlaceCell(pos)) {
                 event.cancel = false;
                 minecraft.system.run(() => this.placeCell(placeLocation));
                 return;
             }
         }
-        // --- 2. 用道具标记格子方块、线索方块与箭头方块 ---
+        // --- 2. 用道具标记格子方块与线索方块 ---
         const paintMode = this.resolvePaintMode(player, block, item?.typeId);
         if (paintMode === undefined)
             return; // 空手与其它物品都不能标记
-        // 线索方块与箭头方块：mark 只负责标为已解，erase 只负责标回未解
-        if (constants.ClueTags.some(clueTag => block.hasTag(clueTag))) {
-            const pos = this.toCellPos(block.location);
+        // 线索方块：mark 只负责标为已解，erase 只负责标回未解
+        if (block.hasTag(constants.ClueTag)) {
+            const pos = this.toPicrossLocation(block.location);
             if (!this.canMarkClueBlock(pos))
                 return;
             const solved = paintMode === "mark";
             if (this.isClueSolved(block) === solved)
                 return; // 已经是这个状态，不重复处理
-            this.paint(player, block, ClueFeedback[paintMode], () => this.setClueSolved(block, solved));
+            this.paint(player, block, paintMode, () => this.setClueSolved(block, solved));
             return;
         }
         // 格子方块：mark 把格子方块标成标记的格子方块，erase 把标记的格子方块还原成格子方块
-        const pos = this.toCellPos(block.location);
+        const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos) || !this.policy.canMarkCell(pos))
             return;
         if (paintMode === "mark" && block.typeId === constants.CellBlockId) {
-            this.paint(player, block, CellFeedback.mark, () => this.markCell(block));
+            this.paint(player, block, paintMode, () => this.markCell(block));
         }
         else if (paintMode === "erase" && block.typeId === constants.CellMarkedBlockId) {
-            this.paint(player, block, CellFeedback.erase, () => this.unmarkCell(block));
+            this.paint(player, block, paintMode, () => this.unmarkCell(block));
         }
     }
-    /** 线索方块是否允许被标记。行线索在棋盘左侧，列线索在棋盘上方，其余位置（玩家自己摆的箭头）单算。 */
+    /** 线索方块是否允许被标记。 */
     canMarkClueBlock(pos) {
         if (pos.row >= 0 && pos.row < this.game.height && pos.column < 0)
             return this.policy.canMarkClue("row", pos.row);
         if (pos.column >= 0 && pos.column < this.game.width && pos.row < 0)
             return this.policy.canMarkClue("column", pos.column);
-        return this.policy.canMarkFreeClue(pos);
+        return false;
     }
     /** 尝试处理正被交互的方块。
      * @returns 返回该方块在本轮交互中是否已被交互过。
@@ -368,7 +355,7 @@ export class Board {
         return false;
     }
     /** 解析铅笔、橡皮、铅笔和橡皮在本次交互中使用的填涂模式。
-     * @returns 当交互的方块既不是格子方块、标记的格子方块，也不是线索方块/箭头方块时、或不为铅笔、橡皮、铅笔与橡皮中的任意一个时返回 `undefined`（不锁定）。
+     * @returns 当交互的方块既不是格子方块、标记的格子方块，也不是线索方块时、或不为铅笔、橡皮、铅笔与橡皮中的任意一个时返回 `undefined`（不锁定）。
      */
     resolvePaintMode(player, block, tool) {
         // 当使用对应工具时，使用对应模式
@@ -388,7 +375,7 @@ export class Board {
             mode = "mark";
         else if (block.typeId === constants.CellMarkedBlockId)
             mode = "erase";
-        else if (constants.ClueTags.some(tag => block.hasTag(tag)))
+        else if (block.hasTag(constants.ClueTag))
             mode = this.isClueSolved(block) ? "erase" : "mark";
         if (mode)
             this.lockedPaintModes.set(player.id, mode);
@@ -397,13 +384,13 @@ export class Board {
     /** 记录这次标记、播放视听反馈，并在下一刻真正改动方块。
      * @remarks 同一轮按住期间扫过的方块只会被处理一次。
      */
-    paint(player, block, feedback, apply) {
+    paint(player, block, mode, apply) {
         if (this.tryHandle(player, block.location))
             return;
+        const sound = mode === "mark" ? { sound: "block.cartography_table.use" } : { sound: "item.bone_meal.use", soundOptions: { pitch: 1.5 } };
         minecraft.system.run(() => {
-            if (feedback.animation)
-                player.playAnimation("animation.picross.tool_swing_right", { blendOutTime: 0.1 });
-            lib.PlayerUtils.broadcast({ sound: feedback.sound, soundOptions: feedback.soundOptions, location: block.location });
+            player.playAnimation("animation.picross.tool_swing_right", { blendOutTime: 0.1 });
+            lib.PlayerUtils.broadcast({ ...sound, location: block.location });
             apply();
         });
     }

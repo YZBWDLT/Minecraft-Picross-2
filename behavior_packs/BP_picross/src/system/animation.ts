@@ -7,15 +7,12 @@ import * as lib from "../lib";
 import * as constants from "../constants";
 import { getCurrentTheme } from "../registry/theme";
 import { settings, type AnimationSettings } from "./settings";
-import type { BoardLayout, BoardVolume } from "./board";
+import type { Board, BoardLayout, BoardVolume } from "./board";
 
-/** 播放动画所需的面板信息。`Level` 与 `TutorialLevel` 都满足它。 */
+/** 播放动画所需的面板信息。 */
 export interface AnimationTarget {
-    /** 面板布局。 */
-    readonly boardLayout: BoardLayout;
-
-    /** 面板是否可操作。动画会在合适的时机改写它。 */
-    boardOperable: boolean;
+    /** 面板。 */
+    readonly board: Board;
 
     /** 关卡名称（语言文件键名），用于结束动画的动作栏标题。 */
     readonly name: string | undefined;
@@ -100,7 +97,7 @@ export class LevelAnimation {
     /** 当动画执行失败时执行的回调。 */
     private static onFailed(level: AnimationTarget, cause: unknown) {
         minecraft.world.sendMessage(`§c关卡出错：${cause}`);
-        level.boardOperable = true;
+        level.board.operable = true;
         lib.PlayerUtils.unlockPlayers();
     }
 
@@ -224,7 +221,7 @@ export class LevelAnimation {
     private static createRenderSteps(layout: BoardLayout): (() => void)[] {
         const steps: (() => void)[] = [];
 
-        // 列线索先按层出现：从面板最上边一路扫到棋盘顶边
+        // 列线索先按层出现：从面板最上边一路扫到面板顶边
         const clueLayers = this.groupByZ(layout.columnClues);
         for (const z of [...clueLayers.keys()].sort((left, right) => left - right)) {
             const layer = clueLayers.get(z);
@@ -234,7 +231,7 @@ export class LevelAnimation {
             });
         }
 
-        // 接着逐行铺棋盘，行线索和锁定格跟着所在行一起出现
+        // 接着逐行铺面板，行线索和锁定格跟着所在行一起出现
         for (const volume of layout.boardRowVolumes) {
             steps.push(() => {
                 lib.BlockUtils.fill({ id: constants.CellBlockId, from: volume.from, to: volume.to }, {});
@@ -295,7 +292,7 @@ export class LevelAnimation {
                     for (const clue of clues) lib.BlockUtils.set({ id: "minecraft:air", location: clue.location });
                 }
 
-                // 棋盘行：把标记格和锁定格还原成普通格子，已挖开的空气保持不动
+                // 面板行：把标记格和锁定格还原成普通格子，已挖开的空气保持不动
                 if (rowRect === undefined) return;
                 for (let x = rowRect.from.x; x <= rowRect.to.x; x++) {
                     const location = { x, y: rowRect.from.y, z: rowRect.from.z };
@@ -321,7 +318,7 @@ export class LevelAnimation {
         additionalCallback?: StartAnimationAdditionalCallback,
         animation: AnimationSettings = settings.animation,
     ) {
-        const layout = level.boardLayout;
+        const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
 
         // ===== 关闭动画时 =====
@@ -336,7 +333,7 @@ export class LevelAnimation {
                     this.renderInstantly(layout);
 
                     // --- Step 3：动画结束 ---
-                    level.boardOperable = true;
+                    level.board.operable = true;
                     additionalCallback?.onFinished?.();
                 },
                 cause => {
@@ -381,7 +378,7 @@ export class LevelAnimation {
                 // --- Step 3：动画结束 ---
                 else if (time >= step3Tick) {
                     lib.PlayerUtils.unlockPlayers(players);
-                    level.boardOperable = true;
+                    level.board.operable = true;
                     additionalCallback?.onFinished?.();
                     return false;
                 }
@@ -402,7 +399,7 @@ export class LevelAnimation {
     ) {
         // ===== 变量准备 =====
 
-        const layout = level.boardLayout;
+        const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
         /** 在动作栏标题展示关卡名称。
          * @remarks 由于动作栏标题至多展示约 3 秒且不能添加空字符串以终止，故而需要使用此方法。
@@ -440,7 +437,7 @@ export class LevelAnimation {
                 // --- Step 1：动画开始 ---
                 if (time === step1Tick) {
                     additionalCallback?.onStarted?.();
-                    level.boardOperable = false;
+                    level.board.operable = false;
                     if (animationEnabled) {
                         this.setCamera(players, layout, this.getCellCenter(layout), layout.boardVolume, animation);
                         lib.PlayerUtils.lockPlayers(players);
@@ -462,7 +459,7 @@ export class LevelAnimation {
                     additionalCallback?.onFigureShowing?.();
                     // 加载通关图案
                     const structureId = level.figureStructureId;
-                    if (structureId) lib.StructureUtils.placeAsync(structureId, level.boardLayout.startLocation);
+                    if (structureId) lib.StructureUtils.placeAsync(structureId, level.board.layout.startLocation);
 
                     // 显示动作栏标题
                     players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));

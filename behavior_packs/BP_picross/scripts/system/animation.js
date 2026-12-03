@@ -12,7 +12,7 @@ export class LevelAnimation {
     /** 当动画执行失败时执行的回调。 */
     static onFailed(level, cause) {
         minecraft.world.sendMessage(`§c关卡出错：${cause}`);
-        level.boardOperable = true;
+        level.board.operable = true;
         lib.PlayerUtils.unlockPlayers();
     }
     /** 按 z 轴坐标将方块分层，同一层的会一起出现或一起消失。 */
@@ -111,7 +111,7 @@ export class LevelAnimation {
     /** 生成面板布局的渲染动画。 */
     static createRenderSteps(layout) {
         const steps = [];
-        // 列线索先按层出现：从面板最上边一路扫到棋盘顶边
+        // 列线索先按层出现：从面板最上边一路扫到面板顶边
         const clueLayers = this.groupByZ(layout.columnClues);
         for (const z of [...clueLayers.keys()].sort((left, right) => left - right)) {
             const layer = clueLayers.get(z);
@@ -122,7 +122,7 @@ export class LevelAnimation {
                     this.placeNumber(clue.location, clue.value);
             });
         }
-        // 接着逐行铺棋盘，行线索和锁定格跟着所在行一起出现
+        // 接着逐行铺面板，行线索和锁定格跟着所在行一起出现
         for (const volume of layout.boardRowVolumes) {
             steps.push(() => {
                 lib.BlockUtils.fill({ id: constants.CellBlockId, from: volume.from, to: volume.to }, {});
@@ -177,7 +177,7 @@ export class LevelAnimation {
                     for (const clue of clues)
                         lib.BlockUtils.set({ id: "minecraft:air", location: clue.location });
                 }
-                // 棋盘行：把标记格和锁定格还原成普通格子，已挖开的空气保持不动
+                // 面板行：把标记格和锁定格还原成普通格子，已挖开的空气保持不动
                 if (rowRect === undefined)
                     return;
                 for (let x = rowRect.from.x; x <= rowRect.to.x; x++) {
@@ -198,7 +198,7 @@ export class LevelAnimation {
      * @param animation 动画时长。默认使用玩家设置。
      */
     static playStartAnimation(level, additionalCallback, animation = settings.animation) {
-        const layout = level.boardLayout;
+        const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
         // ===== 关闭动画时 =====
         if (!animation.enabled) {
@@ -209,7 +209,7 @@ export class LevelAnimation {
                 additionalCallback?.onBoardAppear?.();
                 this.renderInstantly(layout);
                 // --- Step 3：动画结束 ---
-                level.boardOperable = true;
+                level.board.operable = true;
                 additionalCallback?.onFinished?.();
             }, cause => {
                 this.onFailed(level, cause);
@@ -244,7 +244,7 @@ export class LevelAnimation {
                 // --- Step 3：动画结束 ---
                 else if (time >= step3Tick) {
                     lib.PlayerUtils.unlockPlayers(players);
-                    level.boardOperable = true;
+                    level.board.operable = true;
                     additionalCallback?.onFinished?.();
                     return false;
                 }
@@ -260,7 +260,7 @@ export class LevelAnimation {
      */
     static playFinishAnimation(level, additionalCallback, animation = settings.animation) {
         // ===== 变量准备 =====
-        const layout = level.boardLayout;
+        const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
         /** 在动作栏标题展示关卡名称。
          * @remarks 由于动作栏标题至多展示约 3 秒且不能添加空字符串以终止，故而需要使用此方法。
@@ -292,7 +292,7 @@ export class LevelAnimation {
                 // --- Step 1：动画开始 ---
                 if (time === step1Tick) {
                     additionalCallback?.onStarted?.();
-                    level.boardOperable = false;
+                    level.board.operable = false;
                     if (animationEnabled) {
                         this.setCamera(players, layout, this.getCellCenter(layout), layout.boardVolume, animation);
                         lib.PlayerUtils.lockPlayers(players);
@@ -315,7 +315,7 @@ export class LevelAnimation {
                     // 加载通关图案
                     const structureId = level.figureStructureId;
                     if (structureId)
-                        lib.StructureUtils.placeAsync(structureId, level.boardLayout.startLocation);
+                        lib.StructureUtils.placeAsync(structureId, level.board.layout.startLocation);
                     // 显示动作栏标题
                     players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
                     showFigureName();

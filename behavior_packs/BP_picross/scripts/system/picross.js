@@ -4,13 +4,13 @@
  * 设计约束：
  *   1. 不依赖 Minecraft API，也不依赖任何宿主环境（无 DOM、无 console、无计时器），只做纯数据计算。
  *   2. 便于未来照搬到中国版 ModAPI（Python 2.7）：只用枚举、类、数组、普通函数与循环。
- *   3. 只负责"盘面与线索的真相"，不关心怎么显示。
+ *   3. 只负责"面板与线索的真相"，不关心怎么显示。
  *
  * 对外只有四样东西：CellState、PuzzleDefinition / GameOptions、CellPos，以及 PicrossGame。
  */
 // #region 常量与基础类型
 /**
- * 单元格状态，与盘面上的四种方块一一对应。
+ * 单元格状态，与面板上的四种方块一一对应。
  *
  * 前三种由玩家操作产生，第四种 Locked 由关卡初始状态给定。
  */
@@ -503,7 +503,7 @@ export class PicrossGame {
     }
     /**
      * 所有锁定格的坐标，按 row、column 升序排列。
-     * 直接从盘面状态里扫出来，不额外维护索引，避免"两处真相"。
+     * 直接从面板状态里扫出来，不额外维护索引，避免"两处真相"。
      */
     getLockedCells() {
         return this.cells.flatMap((state, index) => {
