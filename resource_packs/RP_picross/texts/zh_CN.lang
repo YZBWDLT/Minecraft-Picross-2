@@ -233,8 +233,12 @@ levelName.picross1Levels.1-6=§b汽车
 
 theme.goldRush=淘金热
 
-## ===== 教程消息 =====
+## ===== 消息 =====
 
+### 错误消息
+subtitle.warning.playerOutOfRange=§c你跑得太远啦！...(*￣０￣)ノ
+
+### 教程消息
 chat.tutorial.main.step1=§b嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§b请允许我们为你介绍一下「数织」的基础游戏规则！( ° ▽ ° )
 chat.tutorial.main.step3=§b例如，这是一个5x5的数织面板，里面有25个格子方块，和一些数字组成的线索。

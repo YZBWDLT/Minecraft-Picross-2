@@ -233,8 +233,12 @@ levelName.picross1Levels.1-6=§bCar
 
 theme.goldRush=Gold Rush
 
-## ===== Tutorial Messages =====
+## ===== Message =====
 
+### Warning Message
+subtitle.warning.playerOutOfRange=§cYou're too far away! ...(*-o-)/
+
+### Tutorial Message
 chat.tutorial.main.step1=§bHi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§bLet us introduce you to the basic rules of Picross! ( ° ▽ ° )
 chat.tutorial.main.step3=§bFor example, this is a 5x5 Picross board with 25 cell blocks and some clues made of numbers.

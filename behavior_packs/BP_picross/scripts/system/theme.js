@@ -12,6 +12,7 @@ export class Theme {
         this.structureId = data.structureId;
         this.structureLocation = data.structureLocation;
         this.boardCenter = data.boardCenter;
+        this.range = data.range;
     }
     /** 主题的 ID。 */
     id;
@@ -21,6 +22,8 @@ export class Theme {
     structureLocation;
     /** 整片区域的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
     boardCenter;
+    /** 允许玩家活动的范围。 */
+    range;
     // ===== 通用 =====
     /** 通过坐标偏移获取在世界中的实际位置。
      * @remarks 考虑到不同的主题的加载位置不同，面板位置也不尽相同，因此主程序中不能用一个固定的绝对坐标，而必须使用这个方法。

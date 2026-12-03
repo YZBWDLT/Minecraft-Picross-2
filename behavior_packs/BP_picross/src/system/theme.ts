@@ -19,6 +19,9 @@ export interface ThemeData {
 
     /** 面板的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
     readonly boardCenter: minecraft.Vector3;
+
+    /** 允许玩家活动的范围。 */
+    readonly range: { from: minecraft.Vector3; to: minecraft.Vector3 };
 }
 
 export class Theme {
@@ -27,6 +30,7 @@ export class Theme {
         this.structureId = data.structureId;
         this.structureLocation = data.structureLocation;
         this.boardCenter = data.boardCenter;
+        this.range = data.range;
     }
 
     /** 主题的 ID。 */
@@ -40,6 +44,9 @@ export class Theme {
 
     /** 整片区域的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
     readonly boardCenter: minecraft.Vector3;
+
+    /** 允许玩家活动的范围。 */
+    readonly range: { from: minecraft.Vector3; to: minecraft.Vector3 };
 
     // ===== 通用 =====
 

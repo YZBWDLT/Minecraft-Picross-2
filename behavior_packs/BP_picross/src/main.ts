@@ -37,6 +37,24 @@ minecraft.world.afterEvents.worldLoad.subscribe(() => {
                 return minecraft.world.sendMessage("§c你没有足够的权限使用设置！");
             showSettings(player, menu.level?.game);
         });
+
+        // 检查玩家是否出界，如果出界则将玩家传送回来
+        const range = new minecraft.BlockVolume(theme.range.from, theme.range.to);
+        minecraft.system.runInterval(() => {
+            lib.PlayerUtils.getAll().forEach(player => {
+                const playerInRange = lib.EntityUtils.isInVolume(player, range);
+                if (!playerInRange) {
+                    player.teleport(theme.getOffsetLocation(0, 1, 22), { facingLocation: theme.getOffsetLocation(0, 1, 0) });
+                    lib.PlayerUtils.notify(player, {
+                        title: "§1",
+                        subtitle: { translate: "subtitle.warning.playerOutOfRange" },
+                        titleOptions: { fadeInDuration: 0, fadeOutDuration: 20, stayDuration: 80 },
+                        sound: "mob.villager.no",
+                        soundDelay: 3,
+                    });
+                }
+            });
+        }, 20);
     }
     loadGame();
 });
