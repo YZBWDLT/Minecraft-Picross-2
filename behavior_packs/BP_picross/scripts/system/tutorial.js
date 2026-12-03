@@ -8,7 +8,7 @@ import * as picross from "./picross";
 import * as constants from "../constants";
 import { Board } from "./board";
 import { LevelAnimation } from "./animation";
-import { defaultAnimationSettings } from "./settings";
+import { defaultAnimationSettings } from "./animation";
 /** 代表一个教程关卡。 */
 export class TutorialLevel {
     constructor(menu, mode, data, steps) {

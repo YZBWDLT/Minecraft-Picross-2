@@ -5,11 +5,19 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
 import * as picross from "./picross";
-import type { LevelData } from "../registry/levels";
 import { LevelAnimation } from "./animation";
 import { progress } from "./progress";
 import type { Menu } from "./menu";
 import { Board } from "./board";
+
+/** 代表一个关卡的数据。 */
+export interface LevelData extends picross.PuzzleDefinition, picross.GameOptions {
+    /** 在最后谜题完成时展示的名称，应指定为语言文件中的键名。 */
+    name: string;
+
+    /** 游戏结束后展示的图案的结构。 */
+    figureStructureId?: string;
+}
 
 /** 代表一个普通关卡。 */
 export class Level {

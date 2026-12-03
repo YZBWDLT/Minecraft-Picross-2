@@ -70,4 +70,7 @@ export class Theme {
     }
 }
 /** 当前正在使用的主题。 */
-export let theme = Theme.getCurrent();
+export let theme;
+minecraft.world.afterEvents.worldLoad.subscribe(event => {
+    theme = Theme.getCurrent();
+});

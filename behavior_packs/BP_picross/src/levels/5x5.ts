@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 5x5 经典模式 *-*-*-*-*-*-*
 // 全部章节的 5x5 经典模式数织关卡均存储于此。
 
-import type { LevelData } from "../registry/levels";
+import type { LevelData } from "../system/level";
 
 export const angry: LevelData = {
     columnClues: [[1, 1], [2, 2], [0], [2, 2], [1, 1]],

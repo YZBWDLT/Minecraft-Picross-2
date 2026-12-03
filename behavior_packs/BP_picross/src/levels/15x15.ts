@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 15x15 经典模式 *-*-*-*-*-*-*
 // 全部章节的 15x15 经典模式数织关卡均存储于此。
 
-import type { LevelData } from "../registry/levels";
+import type { LevelData } from "../system/level";
 
 export const train: LevelData = {
     columnClues: [[1, 5], [10], [1, 1, 5], [3, 1, 4], [3, 9], [3, 6], [3, 5], [4, 4], [4, 7], [3, 8], [2, 5], [3, 4], [11], [11], [4]],

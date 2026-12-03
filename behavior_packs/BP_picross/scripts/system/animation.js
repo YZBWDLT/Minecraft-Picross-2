@@ -4,8 +4,22 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
-import { settings } from "./settings";
 import { theme } from "./theme";
+/** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
+export const defaultAnimationSettings = {
+    enabled: true,
+    playerCameraFadeInTime: 0.25,
+    playerCameraHoldTime: 0.5,
+    playerCameraFadeOutTime: 0.25,
+    showCellAnimationTime: 1,
+    holdCellTime: 2,
+    holdEraseTime: 4,
+    holdFigureTime: 8,
+    cameraMaxHeight: 35,
+    cameraMinHeight: 8,
+};
+/** 当前使用的设置。 */
+export const animationSettings = { ...defaultAnimationSettings };
 /** 关卡动画的工具集，可以通过 play*Animation 方法播放动画。 */
 export class LevelAnimation {
     // ===== 通用 =====
@@ -190,7 +204,7 @@ export class LevelAnimation {
     /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。
      * @param animation 动画时长。默认使用玩家设置。
      */
-    static playStartAnimation(level, additionalCallback, animation = settings.animation) {
+    static playStartAnimation(level, additionalCallback, animation = animationSettings) {
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
         // ===== 关闭动画时 =====
@@ -251,7 +265,7 @@ export class LevelAnimation {
     /** 播放关卡结束动画。可引入`additionalCallback`以在不同的关键帧执行函数。
      * @param animation 动画时长。默认使用玩家设置。
      */
-    static playFinishAnimation(level, additionalCallback, animation = settings.animation) {
+    static playFinishAnimation(level, additionalCallback, animation = animationSettings) {
         // ===== 变量准备 =====
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
@@ -331,7 +345,7 @@ export class LevelAnimation {
     /** 播放离场动画。
      * @param animation 动画时长。默认使用玩家设置。
      */
-    static playExitAnimation(level, additionalCallback, animation = settings.animation) {
+    static playExitAnimation(level, additionalCallback, animation = animationSettings) {
         const players = lib.PlayerUtils.getAll();
         // ===== 关闭动画时 =====
         // 直接重置场地并解锁玩家

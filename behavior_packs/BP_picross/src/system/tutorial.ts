@@ -8,10 +8,10 @@ import * as lib from "../lib";
 import * as picross from "./picross";
 import * as constants from "../constants";
 import type { Mode } from "../constants";
-import type { LevelData } from "../registry/levels";
+import type { LevelData } from "./level";
 import { Board, type BoardPolicy } from "./board";
 import { LevelAnimation } from "./animation";
-import { defaultAnimationSettings } from "./settings";
+import { defaultAnimationSettings } from "./animation";
 import type { Menu } from "./menu";
 
 /** 代表一个教程关卡的每一步。 */

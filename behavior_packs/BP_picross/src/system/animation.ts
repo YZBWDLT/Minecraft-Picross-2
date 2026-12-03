@@ -5,9 +5,60 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
-import { settings, type AnimationSettings } from "./settings";
 import type { Board, BoardLayout, BoardVolume } from "./board";
 import { theme } from "./theme";
+
+export interface AnimationSettings {
+    /** 是否启用动画。关闭后开场直接铺盘，退场直接重置场地。 */
+    enabled: boolean;
+
+    /** 玩家镜头淡入黑屏的时长。单位：秒。 */
+    playerCameraFadeInTime: number;
+
+    /** 玩家镜头持续黑屏的时长，在黑屏时会传送玩家、设置玩家的镜头在面板正上方。单位：秒。 */
+    playerCameraHoldTime: number;
+
+    /** 玩家镜头淡出黑屏的时长。单位：秒。 */
+    playerCameraFadeOutTime: number;
+
+    /** 开场与结束动画中，面板逐层显现或消除的时长。单位：秒。 */
+    showCellAnimationTime: number;
+
+    /** 开场动画中，面板显现后停留的时长。单位：秒。 */
+    holdCellTime: number;
+
+    /** 结束动画中，面板消除阶段的停留时长。单位：秒。
+     * @description 前 `showCellAnimationTime` 秒用于逐层消除，剩下的时间只是等着，
+     * 所以这个值小于 `showCellAnimationTime` 时会自动对齐后者。
+     */
+    holdEraseTime: number;
+
+    /** 结束动画中，图案显示后停留的时长。单位：秒。 */
+    holdFigureTime: number;
+
+    /** 俯视镜头的最大高度。 */
+    cameraMaxHeight: number;
+
+    /** 俯视镜头的最低高度。 */
+    cameraMinHeight: number;
+}
+
+/** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
+export const defaultAnimationSettings: AnimationSettings = {
+    enabled: true,
+    playerCameraFadeInTime: 0.25,
+    playerCameraHoldTime: 0.5,
+    playerCameraFadeOutTime: 0.25,
+    showCellAnimationTime: 1,
+    holdCellTime: 2,
+    holdEraseTime: 4,
+    holdFigureTime: 8,
+    cameraMaxHeight: 35,
+    cameraMinHeight: 8,
+};
+
+/** 当前使用的设置。 */
+export const animationSettings: AnimationSettings = { ...defaultAnimationSettings };
 
 /** 播放动画所需的面板信息。 */
 export interface AnimationTarget {
@@ -308,7 +359,7 @@ export class LevelAnimation {
     static playStartAnimation(
         level: AnimationTarget,
         additionalCallback?: StartAnimationAdditionalCallback,
-        animation: AnimationSettings = settings.animation,
+        animation: AnimationSettings = animationSettings,
     ) {
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
@@ -387,7 +438,7 @@ export class LevelAnimation {
     static playFinishAnimation(
         level: AnimationTarget,
         additionalCallback?: FinishAnimationAdditionalCallback,
-        animation: AnimationSettings = settings.animation,
+        animation: AnimationSettings = animationSettings,
     ) {
         // ===== 变量准备 =====
 
@@ -480,7 +531,7 @@ export class LevelAnimation {
     static playExitAnimation(
         level: AnimationTarget,
         additionalCallback?: ExitAnimationAdditionalCallback,
-        animation: AnimationSettings = settings.animation,
+        animation: AnimationSettings = animationSettings,
     ) {
         const players = lib.PlayerUtils.getAll();
 

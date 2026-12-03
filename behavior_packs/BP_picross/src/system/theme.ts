@@ -3,11 +3,23 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import { themes, type ThemeData } from "../registry/theme";
+import { themes } from "../registry/theme";
 import { figureArea } from "../constants";
 
 /** 默认主题的 ID。 */
 const DefaultThemeId = "goldRush";
+
+/** 表示一个数织场地的主题设定。 */
+export interface ThemeData {
+    /** 待加载的结构 ID。 */
+    readonly structureId: string;
+
+    /** 结构加载的位置。 */
+    readonly structureLocation: minecraft.Vector3;
+
+    /** 面板的中心位置。它也同时决定允许放置格子方块的高度和初始状态下放置线索方块的高度。 */
+    readonly boardCenter: minecraft.Vector3;
+}
 
 export class Theme {
     constructor(id: string, data: ThemeData) {
@@ -87,4 +99,8 @@ export class Theme {
 }
 
 /** 当前正在使用的主题。 */
-export let theme: Theme = Theme.getCurrent();
+export let theme: Theme;
+
+minecraft.world.afterEvents.worldLoad.subscribe(event => {
+    theme = Theme.getCurrent();
+});

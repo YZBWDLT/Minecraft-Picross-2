@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 10x10 经典模式 *-*-*-*-*-*-*
 // 全部章节的 10x10 经典模式数织关卡均存储于此。
 
-import type { LevelData } from "../registry/levels";
+import type { LevelData } from "../system/level";
 
 export const like: LevelData = {
     columnClues: [[7], [0], [7], [8], [10], [10], [7], [7], [6], [3]],

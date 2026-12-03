@@ -6,7 +6,6 @@ import * as lib from "../lib";
 import * as constants from "../constants";
 import * as picross from "./picross";
 import { levels } from "../registry/levels";
-import { setCurrentPuzzleProvider } from "./settings";
 import { progress } from "./progress";
 import { Level } from "./level";
 import { TutorialLevel } from "./tutorial";
@@ -16,8 +15,6 @@ import { theme } from "./theme";
 /** 代表一个菜单关卡。 */
 export class Menu {
     constructor() {
-        // 设置界面要查「当前关卡的谜题」，把取关卡的途径登记过去
-        setCurrentPuzzleProvider(() => this.level?.game);
         // 先挂监听再启动：start 里会在动作栏开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
         this.start(constants.MenuPage.ChooseLevel);
@@ -90,6 +87,7 @@ export class Menu {
     initPlayer(player: minecraft.Player) {
         player.playMusic("select_common_level", { loop: true, fade: 1 });
         lib.ItemUtils.removeItem(player);
+        player.teleport(theme.getOffsetLocation(0, 1, 22), { facingLocation: theme.getOffsetLocation(0, 1, 0) });
     }
 
     /** 清空上一阶段的时间线与事件，重新挂上主菜单需要的监听。 */
