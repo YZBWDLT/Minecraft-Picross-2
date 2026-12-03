@@ -4,8 +4,7 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
 import * as picross from "./picross";
-import { getCurrentTheme } from "../registry/theme";
-import { settings } from "./settings";
+import { theme } from "./theme";
 /** 获取一局数织游戏所对应的面板布局。 */
 export function getLayout(game) {
     const rowClues = game.rowClues;
@@ -22,7 +21,7 @@ export function getLayout(game) {
     const clueRows = Math.max(...columns.map(clue => clue.length));
     const panelWidth = width + clueColumns;
     const panelHeight = height + clueRows;
-    const center = getCurrentTheme(settings).boardCenter;
+    const center = theme.boardCenter;
     // 将面板放在正中间
     const boardX = center.x - Math.floor(panelWidth / 2) + clueColumns;
     const boardZ = center.z - Math.floor(panelHeight / 2) + clueRows;
@@ -238,7 +237,7 @@ export class Board {
         const width = boardVolume.to.x - boardVolume.from.x + 1;
         const height = boardVolume.to.z - boardVolume.from.z + 1;
         // 结构方块沉到格子层下方两格，边框正好从格子层的底面罩到顶面，方块本体就藏在里面
-        const y = getCurrentTheme(settings).boardCenter.y - 2;
+        const y = startLocation.y - 2;
         const tiles = [];
         for (let row = 0; row < height; row += 5) {
             const tileHeight = Math.min(5, height - row);

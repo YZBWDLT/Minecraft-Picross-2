@@ -3,7 +3,6 @@
 import { Player, world } from "@minecraft/server";
 import { AllowBreakBlock, AllowInteract, SettingsId } from "../constants";
 import { CustomForm, MessageBox } from "../lib/form";
-import { EntityUtils } from "../lib";
 import { PicrossGame } from "./picross";
 /** 游戏设置。 */
 export class Settings {
@@ -19,10 +18,6 @@ export class Settings {
         holdFigureTime: 8,
         cameraMaxHeight: 35,
         cameraMinHeight: 8,
-    };
-    /** 主题设置。 */
-    theme = {
-        id: "goldRush",
     };
 }
 /** 当前使用的设置。 */
@@ -45,6 +40,8 @@ world.afterEvents.itemUse.subscribe(event => {
     const { itemStack, source: player } = event;
     if (itemStack.typeId !== SettingsId)
         return;
+    if (player.name !== "YZBWDLT" && player.name !== "Andy7343")
+        return world.sendMessage("§c你没有足够的权限使用设置！");
     showSettings(player);
 });
 function showSettings(player) {
@@ -61,10 +58,6 @@ function showSettings(player) {
         .button("谜题状态检查", () => {
         mainForm.close();
         puzzleForm.show();
-    })
-        .button("页面实体切页", () => {
-        mainForm.close();
-        changePageForm.show();
     })
         .show();
     const permissionForm = new CustomForm(player, "破坏交互权限", "modal");
@@ -109,18 +102,4 @@ function showSettings(player) {
             .label(`是否存在唯一解：${unique ? "是" : "否"}`)
             .label(`本关的解：${answer === undefined ? "—" : `\n${rows.join("\n")}`}`);
     }
-    const changePageForm = new CustomForm(player, "页面实体切页", "modal");
-    changePageForm
-        .slider("Max Pages", currentPage => {
-        const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
-        pageEntities.forEach(pageEntity => {
-            pageEntity.setProperty("picross:max_page", currentPage);
-        });
-    }, 2, 10, { step: 1 })
-        .slider("Current Page", currentPage => {
-        const pageEntities = EntityUtils.get("overworld", { type: "picross:page" });
-        pageEntities.forEach(pageEntity => {
-            pageEntity.setProperty("picross:current_page", currentPage);
-        });
-    }, 1, 10, { step: 1 });
 }

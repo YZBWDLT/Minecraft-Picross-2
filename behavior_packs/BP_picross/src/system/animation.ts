@@ -5,9 +5,9 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
-import { getCurrentTheme } from "../registry/theme";
 import { settings, type AnimationSettings } from "./settings";
 import type { Board, BoardLayout, BoardVolume } from "./board";
+import { theme } from "./theme";
 
 /** 播放动画所需的面板信息。 */
 export interface AnimationTarget {
@@ -209,14 +209,6 @@ export class LevelAnimation {
 
     // ===== 场地加载 =====
 
-    /** 加载主题的场地。 */
-    private static loadScene(animationSeconds = 1) {
-        return lib.StructureUtils.placeAsync(getCurrentTheme(settings).structureId, getCurrentTheme(settings).structureLocation, {
-            animationMode: minecraft.StructureAnimationMode.Layers,
-            animationSeconds,
-        });
-    }
-
     /** 生成面板布局的渲染动画。 */
     private static createRenderSteps(layout: BoardLayout): (() => void)[] {
         const steps: (() => void)[] = [];
@@ -323,7 +315,7 @@ export class LevelAnimation {
 
         // ===== 关闭动画时 =====
         if (!animation.enabled) {
-            this.loadScene().then(
+            theme.load().then(
                 () => {
                     // --- Step 1：场地加载完毕 ---
                     additionalCallback?.onSceneLoaded?.();
@@ -364,7 +356,7 @@ export class LevelAnimation {
             try {
                 // --- Step 1：场地加载完毕 ---
                 if (time === step1Tick) {
-                    this.loadScene().then(() => additionalCallback?.onSceneLoaded?.());
+                    theme.load().then(() => additionalCallback?.onSceneLoaded?.());
                     this.setCamera(players, layout, this.getPanelCenter(layout), layout.panelVolume, animation);
                     lib.PlayerUtils.lockPlayers(players);
                 }
@@ -516,7 +508,7 @@ export class LevelAnimation {
         lib.gameSystem.subscribeTimeline("exitAnimation", time => {
             // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
             if (time === step1Tick) {
-                this.loadScene().then(() => additionalCallback?.onSceneLoaded?.());
+                theme.load().then(() => additionalCallback?.onSceneLoaded?.());
             } else if (time === step2Tick) {
                 lib.PlayerUtils.unlockPlayers(players);
                 additionalCallback?.onFadeOut?.();

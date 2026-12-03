@@ -6,12 +6,12 @@ import * as lib from "../lib";
 import * as constants from "../constants";
 import * as picross from "./picross";
 import { levels } from "../registry/levels";
-import { getCurrentTheme } from "../registry/theme";
-import { setCurrentPuzzleProvider, settings } from "./settings";
+import { setCurrentPuzzleProvider } from "./settings";
 import { progress } from "./progress";
 import { Level } from "./level";
 import { TutorialLevel } from "./tutorial";
 import { tutorialSteps } from "../registry/tutorialSteps";
+import { theme } from "./theme";
 
 /** 代表一个菜单关卡。 */
 export class Menu {
@@ -209,8 +209,6 @@ export class Menu {
         const levelData = levels[this.mode][this.chapter]?.[level - 1];
         if (levelData === undefined) return; // 这一章没有这一关，直接什么都不做
 
-        const { boardCenter } = getCurrentTheme(settings);
-
         // 先将所有按钮都改为未按下的状态
         for (let index = 1; index <= 15; index++) {
             const [button] = lib.EntityUtils.getType(`picross:level_button_${index}`);
@@ -225,18 +223,14 @@ export class Menu {
         // 在动作栏显示这一关的信息
         this.showLevelData(level);
 
-        // 用临时结构还原上一张图案覆盖的场景。
-        // 结构是在场景加载后按 20×20 的最大范围缓存的，所以要从固定位置整体还原，不能按上一张图案的位置放。
-        lib.StructureUtils.placeAsync(constants.figureArea, { x: boardCenter.x - 10, y: boardCenter.y, z: boardCenter.z - 20 });
+        // 还原上一张图案覆盖的场景
+        theme.loadFigureArea();
 
         // 图案的中心位于面板中心向 -z 方向偏移 10 格处
         const width = levelData.columnClues.length;
         const height = levelData.rowClues.length;
-        const y = boardCenter.y;
-        const startX = boardCenter.x - Math.floor(width / 2);
-        const startZ = boardCenter.z - 10 - Math.floor(height / 2);
-        const from = { x: startX, y, z: startZ };
-        const to = { x: startX + width - 1, y, z: startZ + height - 1 };
+        const from = theme.getOffsetLocation(-Math.floor(width / 2), 0, -10 - Math.floor(height / 2));
+        const to = { x: from.x + width - 1, y: from.y, z: from.z + height - 1 };
 
         const cleared = progress.isCleared(this.mode, this.chapter, level);
 
@@ -261,7 +255,7 @@ export class Menu {
             if (answerRow === undefined) continue;
             for (let column = 0; column < width; column++) {
                 if (answerRow[column] !== true) continue;
-                lib.BlockUtils.set({ id: "minecraft:air", location: { x: startX + column, y, z: startZ + row } });
+                lib.BlockUtils.set({ id: "minecraft:air", location: { x: from.x + column, y: from.y, z: from.z + row } });
             }
         }
     }
@@ -269,8 +263,6 @@ export class Menu {
     /** 摆放选关界面的 15 个关卡按钮、翻页条、退出按钮与教程按钮。 */
     placeButtons(resetPage = true) {
         const LevelButtonGrid = { columns: 5, spacing: 5, firstX: -10, firstZ: 4 };
-        const { boardCenter } = getCurrentTheme(settings);
-        const y = boardCenter.y + 1;
 
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
@@ -280,11 +272,15 @@ export class Menu {
             const index = level - 1;
             const column = index % LevelButtonGrid.columns;
             const row = Math.floor(index / LevelButtonGrid.columns);
-            const levelButtonEntity = lib.EntityUtils.add(`picross:level_button_${level}`, {
-                x: boardCenter.x + LevelButtonGrid.firstX + column * LevelButtonGrid.spacing + 0.5, // 中心化处理
-                y,
-                z: boardCenter.z + LevelButtonGrid.firstZ + row * LevelButtonGrid.spacing + 0.5,
-            });
+            const levelButtonEntity = lib.EntityUtils.add(
+                `picross:level_button_${level}`,
+                theme.getOffsetLocation(
+                    LevelButtonGrid.firstX + column * LevelButtonGrid.spacing + 0.5, // 这里加0.5做实体生成位置中心化
+                    1,
+                    LevelButtonGrid.firstZ + row * LevelButtonGrid.spacing + 0.5,
+                ),
+            );
+
             // 显示其通关状态
             levelButtonEntity.setProperty("picross:solved", progress.isCleared(this.mode, this.chapter, level));
         }
@@ -295,15 +291,16 @@ export class Menu {
             lib.EntityUtils.removeAll({ type: "picross:page" });
             const maxPage = levels[this.mode].length - 1;
             if (maxPage >= 2) {
-                const pageEntity = lib.EntityUtils.add("picross:page", { x: boardCenter.x + 0.5, y, z: boardCenter.z + 19 });
+                const pageEntity = lib.EntityUtils.add("picross:page", theme.getOffsetLocation(0.5, 1, 19));
                 pageEntity.setProperty("picross:max_page", maxPage);
                 pageEntity.setProperty("picross:current_page", this.chapter);
             }
         }
 
         // 退出与教程按钮
-        lib.EntityUtils.add("picross:level_button_quit", { x: boardCenter.x - 14.5, y, z: boardCenter.z + 1.5 });
-        lib.EntityUtils.add("picross:level_button_tutorial", { x: boardCenter.x + 15.5, y, z: boardCenter.z + 1.5 });
+
+        lib.EntityUtils.add("picross:level_button_quit", theme.getOffsetLocation(-14.5, 1, 1.5));
+        lib.EntityUtils.add("picross:level_button_tutorial", theme.getOffsetLocation(15.5, 1, 1.5));
     }
 
     /** 通过动作栏标题显示关卡信息。 */

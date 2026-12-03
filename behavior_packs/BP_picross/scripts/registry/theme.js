@@ -4,18 +4,12 @@
 // 请务必在语言文件添加对应的键名，格式为`theme.(ID)`。
 /** 所有的主题。 */
 export const themes = {
-    /** 淘金热。 */
+    /** 淘金热。
+     * @remarks 该主题作为默认值使用，若需要更改 ID，请务必更改脚本中全部涉及到此处的 ID！
+     */
     goldRush: {
         structureId: "picross:map_goldrush",
         structureLocation: { x: -31, y: -43, z: -31 },
         boardCenter: { x: 0, y: -41, z: 0 },
     },
 };
-// ===== 常用方法 =====
-/** 获取当前设置正在使用的主题设定。 */
-export function getCurrentTheme(settings) {
-    const firstThemeId = Object.keys(themes)[0];
-    if (!firstThemeId)
-        throw new Error("错误：目前不存在任何主题设定。");
-    return themes[settings.theme.id] ?? themes[firstThemeId];
-}
