@@ -15,6 +15,6 @@ export const themes: Record<string, ThemeData> = {
         structureId: "picross:map_goldrush",
         structureLocation: { x: -31, y: -43, z: -31 },
         boardCenter: { x: 0, y: -41, z: 0 },
-        range: { from: { x: -28, y: -41, z: -28 }, to: { x: 28, y: -10, z: 28 } },
+        range: { from: { x: -28, y: -41, z: -28 }, to: { x: 28, y: 30, z: 28 } },
     },
 };
