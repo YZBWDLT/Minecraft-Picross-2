@@ -48,11 +48,11 @@ export const Aries = {
     name: "levelName.Aries",
     figureStructureId: "main:5x5/Aries",
 };
-export const alpha = {
+export const letter_a = {
     columnClues: [[1], [1, 1, 1], [1, 1, 1], [3], [1]],
     rowClues: [[2], [1], [3], [1, 1], [2, 1]],
-    name: "levelName.alpha",
-    figureStructureId: "main:5x5/alpha",
+    name: "levelName.letter_a",
+    figureStructureId: "main:5x5/letter_a",
 };
 export const tree = {
     columnClues: [[2], [5], [2], [1, 1], [1, 1]],

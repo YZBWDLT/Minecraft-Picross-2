@@ -1,6 +1,6 @@
 import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/picross1Chapter1";
 import { smile } from "../levels/tutorial";
-import { angry, gear, heart, wifi, Japanese_no, bow, moon, Aries, alpha, tree, Cancer, weel, weather_vane, letter_B, bomb, } from "../levels/5x5";
+import { angry, gear, heart, wifi, Japanese_no, bow, moon, Aries, letter_a, tree, Cancer, weel, weather_vane, letter_B, bomb, } from "../levels/5x5";
 import { like, four, helicopter, alarm_clock, marigold_seedling, diary, clover, Tai_Chi, mosquito_coil, jar, wolf, lantern, elephant, die, footprint, } from "../levels/10x10";
 import { train, sunshade, master_sword, mango, snake, ikun, pine, furnace, fossil, cupcake, cucco, rose, hair_dryer, sailboat, nest, } from "../levels/15x15";
 /** 所有关卡。
@@ -30,7 +30,7 @@ export const levels = {
             mango,
             snake,
         ],
-        [bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
+        [bow, moon, Aries, letter_a, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
         [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest],
     ],
     /** 迷你游戏 - 间隔模式。 */

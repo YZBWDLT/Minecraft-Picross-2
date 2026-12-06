@@ -12,7 +12,7 @@ import {
     bow,
     moon,
     Aries,
-    alpha,
+    letter_a,
     tree,
     Cancer,
     weel,
@@ -82,7 +82,7 @@ export const levels: Record<Mode, LevelData[][]> = {
             mango,
             snake,
         ],
-        [bow, moon, Aries, alpha, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
+        [bow, moon, Aries, letter_a, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
         [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest],
     ],
 
