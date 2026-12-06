@@ -129,3 +129,38 @@ export const footprint: LevelData = {
     name: "levelName.footprint",
     figureStructureId: "main:10x10/footprint",
 };
+
+export const note: LevelData = {
+    columnClues: [[2], [4], [4], [8], [1, 1], [1, 1], [1, 1, 2], [1, 1, 4], [1, 1, 4], [8]],
+    rowClues: [[4], [3, 1], [1, 3], [4, 1], [1, 1], [1, 3], [3, 4], [4, 4], [4, 2], [2]],
+    name: "levelName.note",
+    figureStructureId: "main:10x10/note",
+};
+
+export const little_dog: LevelData = {
+    columnClues: [[2], [4], [3, 1], [1, 1, 3], [1, 1, 3, 1], [1, 1], [4, 1, 3], [1, 3, 1, 1], [3, 2, 1], [4]],
+    rowClues: [[6], [1, 1, 1], [3, 1, 1, 1], [2, 3], [1, 1], [4, 3], [1, 2], [2, 2, 1], [1, 1, 1], [7]],
+    name: "levelName.little_dog",
+    figureStructureId: "main:10x10/little_dog",
+};
+
+export const hylia_shield: LevelData = {
+    columnClues: [[5], [1, 1], [1, 1, 2, 1], [1, 1, 1, 2, 1], [4, 2], [1, 1, 1, 2, 1], [2, 1, 2, 2], [1, 2], [7], [5]],
+    rowClues: [[1, 2], [2, 1, 3], [1, 3, 2], [1, 1, 1, 1, 2], [1, 3, 2], [1, 1, 1, 2], [1, 5, 2], [1, 3, 2], [1, 2], [1, 2]],
+    name: "levelName.hylia_shield",
+    figureStructureId: "main:10x10/hylia_shield",
+};
+
+export const blinkroot: LevelData = {
+    columnClues: [[0], [3, 1], [3], [3, 2], [3, 2], [1, 4], [3, 1], [2, 2], [3], [0]],
+    rowClues: [[1, 1], [1, 1], [1, 1, 1], [1, 1, 2, 1], [1, 1, 3], [3, 1, 1], [1, 2], [3, 1], [3], [1]],
+    name: "levelName.blinkroot",
+    figureStructureId: "main:10x10/blinkroot",
+};
+
+export const toilet_paper: LevelData = {
+    columnClues: [[2, 5], [1, 3, 4], [1, 3, 4], [1, 1], [1, 1], [1], [1, 1], [1], [2, 5], [10]],
+    rowClues: [[10], [1, 2], [2, 1], [2, 1], [2, 1], [1, 2], [3, 2], [3, 2], [3, 2], [5, 1, 2]],
+    name: "levelName.toilet_paper",
+    figureStructureId: "main:10x10/toilet_paper",
+};
