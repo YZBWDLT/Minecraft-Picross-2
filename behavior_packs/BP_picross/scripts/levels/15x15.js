@@ -19,8 +19,8 @@ export const train = {
         [3, 3, 3, 3],
         [1, 1, 1, 1],
     ],
-    name: "levelName.1-11",
-    figureStructureId: "main:chapter1/train",
+    name: "levelName.train",
+    figureStructureId: "main:15x15/train",
 };
 export const sunshade = {
     columnClues: [
@@ -57,14 +57,14 @@ export const sunshade = {
         [1, 1, 1, 1, 1],
         [1, 1, 1, 1, 1],
     ],
-    name: "levelName.1-12",
-    figureStructureId: "main:chapter1/sunshade",
+    name: "levelName.sunshade",
+    figureStructureId: "main:15x15/sunshade",
 };
 export const master_sword = {
     columnClues: [[1], [2], [1], [2, 1], [1, 1, 1], [2, 8], [1, 3, 1, 1], [5, 8], [2, 9], [1, 1, 1], [2, 2], [2], [2], [2], [1]],
     rowClues: [[2], [1, 2], [4], [2], [2], [1, 2], [1, 4, 1], [3, 4], [1, 2], [1, 2], [1, 2], [1, 2], [1, 2], [13], [2, 5]],
-    name: "levelName.1-13",
-    figureStructureId: "main:chapter1/master_sword",
+    name: "levelName.master_sword",
+    figureStructureId: "main:15x15/master_sword",
 };
 export const mango = {
     columnClues: [
@@ -85,8 +85,8 @@ export const mango = {
         [0],
     ],
     rowClues: [[5, 1], [1, 5], [9, 3], [1, 1, 3], [5, 3], [1, 2], [1, 2], [2, 2], [1, 3], [2, 3], [2, 3], [2, 4], [3, 5], [9], [5]],
-    name: "levelName.1-14",
-    figureStructureId: "main:chapter1/mango",
+    name: "levelName.mango",
+    figureStructureId: "main:15x15/mango",
 };
 export const snake = {
     columnClues: [
@@ -123,8 +123,8 @@ export const snake = {
         [2, 4, 2],
         [15],
     ],
-    name: "levelName.1-15",
-    figureStructureId: "main:chapter1/snake",
+    name: "levelName.snake",
+    figureStructureId: "main:15x15/snake",
 };
 export const ikun = {
     columnClues: [
@@ -161,8 +161,8 @@ export const ikun = {
         [1, 1],
         [2],
     ],
-    name: "levelName.2-11",
-    figureStructureId: "main:chapter2/ikun",
+    name: "levelName.ikun",
+    figureStructureId: "main:15x15/ikun",
 };
 export const pine = {
     columnClues: [
@@ -183,8 +183,8 @@ export const pine = {
         [1, 1],
     ],
     rowClues: [[4], [3, 7], [13], [5, 3, 4], [3, 2, 6], [3, 5], [2], [4, 4], [2, 3, 6], [1, 9], [2, 2], [6, 1], [4], [13], [11]],
-    name: "levelName.2-12",
-    figureStructureId: "main:chapter2/pine",
+    name: "levelName.pine",
+    figureStructureId: "main:15x15/pine",
 };
 export const furnace = {
     columnClues: [
@@ -221,8 +221,8 @@ export const furnace = {
         [15],
         [0],
     ],
-    name: "levelName.2-13",
-    figureStructureId: "main:chapter2/furnace",
+    name: "levelName.furnace",
+    figureStructureId: "main:15x15/furnace",
 };
 export const fossil = {
     columnClues: [
@@ -259,8 +259,8 @@ export const fossil = {
         [2, 5],
         [15],
     ],
-    name: "levelName.2-14",
-    figureStructureId: "main:chapter2/fossil",
+    name: "levelName.fossil",
+    figureStructureId: "main:15x15/fossil",
 };
 export const cupcake = {
     columnClues: [
@@ -297,8 +297,8 @@ export const cupcake = {
         [1, 1, 1, 1, 1, 1],
         [9],
     ],
-    name: "levelName.2-15",
-    figureStructureId: "main:chapter2/cupcake",
+    name: "levelName.cupcake",
+    figureStructureId: "main:15x15/cupcake",
 };
 export const cucco = {
     columnClues: [
@@ -335,8 +335,8 @@ export const cucco = {
         [2, 1, 4],
         [8],
     ],
-    name: "levelName.3-11",
-    figureStructureId: "main:chapter3/cucco",
+    name: "levelName.cucco",
+    figureStructureId: "main:15x15/cucco",
 };
 export const rose = {
     columnClues: [
@@ -373,8 +373,8 @@ export const rose = {
         [12],
         [3, 2],
     ],
-    name: "levelName.3-12",
-    figureStructureId: "main:chapter3/rose",
+    name: "levelName.rose",
+    figureStructureId: "main:15x15/rose",
 };
 export const hair_dryer = {
     columnClues: [
@@ -411,8 +411,8 @@ export const hair_dryer = {
         [1, 2, 2, 2],
         [4, 3],
     ],
-    name: "levelName.3-13",
-    figureStructureId: "main:chapter3/hair_dryer",
+    name: "levelName.hair_dryer",
+    figureStructureId: "main:15x15/hair_dryer",
 };
 export const sailboat = {
     columnClues: [
@@ -449,8 +449,8 @@ export const sailboat = {
         [10],
         [8],
     ],
-    name: "levelName.3-14",
-    figureStructureId: "main:chapter3/sailboat",
+    name: "levelName.sailboat",
+    figureStructureId: "main:15x15/sailboat",
 };
 export const nest = {
     columnClues: [
@@ -487,6 +487,6 @@ export const nest = {
         [3, 4],
         [7],
     ],
-    name: "levelName.3-15",
-    figureStructureId: "main:chapter3/nest",
+    name: "levelName.nest",
+    figureStructureId: "main:15x15/nest",
 };
