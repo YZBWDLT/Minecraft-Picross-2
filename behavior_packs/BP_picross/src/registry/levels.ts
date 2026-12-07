@@ -36,7 +36,19 @@ import {
     elephant,
     die,
     footprint,
+    note,
+    little_dog,
+    hylia_shield,
+    blinkroot,
+    toilet_paper,
 } from "../levels/10x10";
+import {
+    steak,
+    bat,
+    green,
+    loach,
+    flying_fish,
+} from "../levels/15x10";
 import {
     train,
     sunshade,
@@ -53,7 +65,29 @@ import {
     hair_dryer,
     sailboat,
     nest,
+    chandelier,
+    N3DS,
+    hand_sanitizer,
+    treasure,
+    Tutankhamun,
+    man,
+    Chaplin,
+    miner,
+    deer,
+    toy_plane,
+    octopus_bocchi,
+    strawberry,
+    phonograph,
+    football_helmet,
+    mailbox,
 } from "../levels/15x15";
+import {
+    suicide,
+    scream,
+    roast_chicken,
+    ema,
+    revolver,
+} from "../levels/20x15";
 
 /** 所有关卡。
  * @remarks
@@ -84,6 +118,8 @@ export const levels: Record<Mode, LevelData[][]> = {
         ],
         [bow, moon, Aries, letter_a, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
         [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest],
+        [note, little_dog, hylia_shield, blinkroot, toilet_paper, steak, bat, green, loach, flying_fish, chandelier, N3DS, hand_sanitizer, treasure, Tutankhamun],
+        [man, Chaplin, miner, deer, toy_plane, octopus_bocchi, strawberry, phonograph, football_helmet, mailbox, suicide, scream, roast_chicken, ema, revolver],
     ],
 
     /** 迷你游戏 - 间隔模式。 */

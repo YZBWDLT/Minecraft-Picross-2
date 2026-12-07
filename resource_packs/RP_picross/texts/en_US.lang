@@ -173,7 +173,7 @@ interact.picross:quit_level=Quit Level
 
 ### Tutorial
 levelName.smile=Smile
-### 第 1 章
+### Chapter 1
 levelName.angry=§g§lAngry
 levelName.gear=§iGear
 levelName.heart=§c§lHeart
@@ -189,7 +189,7 @@ levelName.sunshade=§g§lSunshade
 levelName.master_sword=§bMaster §eSword
 levelName.mango=§6Mango
 levelName.snake=§7Snake
-### 第 2 章
+### Chapter 2
 levelName.bow=§6§lBow
 levelName.moon=§eMoon
 levelName.Aries=§sAries
@@ -205,7 +205,7 @@ levelName.pine=§2§lPine
 levelName.furnace=§i§oFurnace
 levelName.fossil=§7§lFossil
 levelName.cupcake=§bCupcake
-### 第 3 章
+### Chapter 3
 levelName.Cancer=§5Cancer
 levelName.weel=§6§oWeel
 levelName.weather_vane=§3Weather §bVane
@@ -221,6 +221,38 @@ levelName.rose=§c§lRose
 levelName.hair_dryer=§0Hair §4Dryer
 levelName.sailboat=§bSailboat
 levelName.nest=§2Nest
+### 第 4 章
+levelName.note=§aNote
+levelName.little_dog=§2Little Dog
+levelName.hylia_shield=§9§lHylia Shield
+levelName.blinkroot=§e§oBlinkroot
+levelName.toilet_paper=§lToilet Paper
+levelName.steak=§c§lSteak
+levelName.bat=§7Bat
+levelName.green=§aGreen
+levelName.loach=§dLoach
+levelName.flying_fish=§3Flying Fish
+levelName.chandelier=§6Chandelier
+levelName.N3DS=§c§l3DS
+levelName.hand_sanitizer=§5Hand Sanitizer
+levelName.treasure=§g§lTreasure
+levelName.Tutankhamun=§6Tutankhamun
+### 第 5 章
+levelName.man=Man! What can I say?
+levelName.Chaplin=§7Chaplin
+levelName.miner=§bMiner
+levelName.deer=§3Deer
+levelName.toy_plane=§5Toy Plane
+levelName.octopus_bocchi=§d§lOctopus Bocchi
+levelName.strawberry=§cStrawberry
+levelName.phonograph=§ePhonograph
+levelName.football_helmet=§c§lFootball Helmet
+levelName.mailbox=§2Mailbox
+levelName.suicide=Honorable Sucide!
+levelName.scream=§aScream §bDrink
+levelName.roast_chicken=§4Roast Chicken
+levelName.ema=§aEma
+levelName.revolver=§i§lRevolver
 ### Levels in Picross 1
 levelName.picross1Levels.1-1=§aCreeper
 levelName.picross1Levels.1-2=§6Power Source
