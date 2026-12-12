@@ -210,7 +210,7 @@ levelName.Cancer=§5巨蟹座
 levelName.weel=§6§o轮子
 levelName.weather_vane=§3风向§b标
 levelName.letter_B=字母'B'
-levelName.bomb=§1炸弹
+levelName.bomb=§9炸弹
 levelName.wolf=§7§l狼
 levelName.lantern=§e提灯
 levelName.elephant=§5大象
@@ -218,7 +218,7 @@ levelName.die=§a骰子
 levelName.footprint=§b脚印
 levelName.cucco=§o咕咕鸡
 levelName.rose=§c§l玫瑰花
-levelName.hair_dryer=§0吹风§4机
+levelName.hair_dryer=§7吹风§4机
 levelName.sailboat=§b帆船
 levelName.nest=§2鸟巢
 ### 第 4 章

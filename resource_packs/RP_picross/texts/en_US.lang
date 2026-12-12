@@ -210,7 +210,7 @@ levelName.Cancer=§5Cancer
 levelName.weel=§6§oWeel
 levelName.weather_vane=§3Weather §bVane
 levelName.letter_B=Letter 'B'
-levelName.bomb=§1Bomb
+levelName.bomb=§9Bomb
 levelName.wolf=§7§lWolf
 levelName.lantern=§eLantern
 levelName.elephant=§5Elephant
@@ -218,7 +218,7 @@ levelName.die=§aDie
 levelName.footprint=§bFootprint
 levelName.cucco=§oCucco
 levelName.rose=§c§lRose
-levelName.hair_dryer=§0Hair §4Dryer
+levelName.hair_dryer=§7Hair §4Dryer
 levelName.sailboat=§bSailboat
 levelName.nest=§2Nest
 ### 第 4 章
