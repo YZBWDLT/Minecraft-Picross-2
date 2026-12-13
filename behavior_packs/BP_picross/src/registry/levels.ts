@@ -76,7 +76,16 @@ import {
     mailbox,
 } from "../levels/15x15";
 import { suicide, scream, roast_chicken, ema, revolver } from "../levels/20x15";
-import { gapTestLevel1, gapTestLevel2, gapTestLevel3, gapTestLevel4, gapTestLevel5, sizeTestLevel1 } from "../levels/test";
+import {
+    ClueTestLevel1,
+    ClueTestLevel2,
+    gapTestLevel1,
+    gapTestLevel2,
+    gapTestLevel3,
+    gapTestLevel4,
+    gapTestLevel5,
+    sizeTestLevel1,
+} from "../levels/test";
 
 /** 所有关卡。
  * @remarks
@@ -175,4 +184,13 @@ export const levels: Record<Mode, LevelData[][]> = {
 };
 
 /** 所有测试关卡。这些关卡可以在开发者设置中启动，且不会记录到任何关卡数据上。 */
-export const testLevels: LevelData[] = [gapTestLevel1, gapTestLevel2, gapTestLevel3, gapTestLevel4, gapTestLevel5, sizeTestLevel1];
+export const testLevels: LevelData[] = [
+    gapTestLevel1,
+    gapTestLevel2,
+    gapTestLevel3,
+    gapTestLevel4,
+    gapTestLevel5,
+    sizeTestLevel1,
+    ClueTestLevel1,
+    ClueTestLevel2,
+];
