@@ -1,2 +1,3 @@
 
 diagnostic.disable.resourcepack.model.bone.missing=true
+diagnostic.disable.json.schema.unknown=true
