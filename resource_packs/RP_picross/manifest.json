@@ -1,10 +1,10 @@
 {
     "format_version": 2,
     "header": {
-        "name": "Minecraft Picross资源包",
-        "description": "巴豆为picross地图做准备",
+        "name": "Minecraft Picross 2",
+        "description": "Minecraft Picross 2 地图配套使用的资源包",
         "uuid": "1be28903-e073-48b9-bfd2-0278e7a10817",
-        "version": [1, 0, 1],
+        "version": [2, 0, 3],
         "min_engine_version": [1, 21, 130]
     },
     "modules": [

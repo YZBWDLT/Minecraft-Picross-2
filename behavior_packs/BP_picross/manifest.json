@@ -1,10 +1,10 @@
 {
     "format_version": 2,
     "header": {
-        "name": "Minecraft Picross行为包",
-        "description": "巴豆为picross地图做准备",
+        "name": "Minecraft Picross 2",
+        "description": "Minecraft Picross 2 地图配套使用的行为包",
         "uuid": "3cce2732-f51c-476d-92dd-75deb104479c",
-        "version": [1, 0, 1],
+        "version": [2, 0, 3],
         "min_engine_version": [1, 21, 130]
     },
     "modules": [
@@ -23,7 +23,7 @@
     "dependencies": [
         {
             "uuid": "1be28903-e073-48b9-bfd2-0278e7a10817",
-            "version": [1, 0, 1]
+            "version": [2, 0, 3]
         },
         {
             "module_name": "@minecraft/server",
