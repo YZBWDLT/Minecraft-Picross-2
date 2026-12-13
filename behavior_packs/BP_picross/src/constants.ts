@@ -88,7 +88,10 @@ export enum MenuPage {
 /** 选关菜单图案的临时区域结构 ID。该结构在地图初始化时、或切换主题时重置。
  * 当需要加载更小的图案时，可以通过加载此 ID 的结构防止残留大片空气，导致不自然的问题发生。
  */
-export const figureArea = "picross:figure_area_temp";
+export const FigureArea = "picross:figure_area_temp";
+
+/** 重置场地的临时区域结构 ID。该结构在地图初始化时、或切换主题时重置，在重置场地时加载。 */
+export const MainArea = "picross:main_area_temp";
 
 // ===== 允许使用的物品 ID =====
 

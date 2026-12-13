@@ -3,7 +3,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import { themes } from "../registry/theme";
-import { figureArea } from "../constants";
+import { FigureArea, MainArea } from "../constants";
 /** 默认主题的 ID。 */
 const DefaultThemeId = "goldRush";
 export class Theme {
@@ -33,27 +33,38 @@ export class Theme {
         return { x: x + boardCenterX, y: y + boardCenterY, z: z + boardCenterZ };
     }
     // ===== 结构 =====
-    /** 加载主题所对应的结构。 */
-    load(animationSeconds = 1) {
-        return lib.StructureUtils.placeAsync(this.structureId, this.structureLocation, {
-            animationMode: minecraft.StructureAnimationMode.Layers,
-            animationSeconds,
-        });
+    /** 重置场地区域的固定范围（45x45），按面板中心的偏移表示。 */
+    getMainAreaRange() {
+        return { from: this.getOffsetLocation(-22, -2, -22), to: this.getOffsetLocation(22, 2, 22) };
     }
     /** 临时图画区域的固定范围（20×20），按面板中心的偏移表示。 */
     getFigureAreaRange() {
         return { from: this.getOffsetLocation(-10, 0, -20), to: this.getOffsetLocation(9, 0, -1) };
     }
-    /** 加载主题结构，并保存临时图画区域的背景。 */
-    async loadAndSaveFigureArea() {
-        await this.load();
+    /** 加载完整的主题结构，并保存临时图画区域的背景。 */
+    async loadFull() {
+        // 加载完整的场地
+        await lib.StructureUtils.placeAsync(this.structureId, this.structureLocation, {
+            animationMode: minecraft.StructureAnimationMode.Layers,
+            animationSeconds: 2,
+        });
+        // 保存临时结构
         await minecraft.system.waitTicks(1);
-        const { from, to } = this.getFigureAreaRange();
-        lib.StructureUtils.add(figureArea, lib.DimensionUtils.getOverworld(), from, to, { includeEntities: false });
+        lib.StructureUtils.add(FigureArea, lib.DimensionUtils.getOverworld(), this.getFigureAreaRange().from, this.getFigureAreaRange().to, { includeEntities: false });
+        lib.StructureUtils.add(MainArea, lib.DimensionUtils.getOverworld(), this.getMainAreaRange().from, this.getMainAreaRange().to, {
+            includeEntities: false,
+        });
+    }
+    /** 加载主题所对应的结构。 */
+    load(animationSeconds = 0.5) {
+        return lib.StructureUtils.placeAsync(MainArea, this.getMainAreaRange().from, {
+            animationMode: minecraft.StructureAnimationMode.Layers,
+            animationSeconds,
+        });
     }
     /** 加载临时图画区域的背景。 */
     loadFigureArea() {
-        lib.StructureUtils.placeAsync(figureArea, this.getFigureAreaRange().from);
+        lib.StructureUtils.placeAsync(FigureArea, this.getFigureAreaRange().from);
     }
     // ===== 主题设置 =====
     /** 设置当前主题，并保存到`theme`。 */

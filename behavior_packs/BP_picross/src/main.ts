@@ -25,7 +25,7 @@ minecraft.world.afterEvents.worldLoad.subscribe(() => {
         }
 
         // 加载主题
-        await theme.loadAndSaveFigureArea();
+        await theme.loadFull();
 
         // 创建菜单
         const menu = new Menu();
