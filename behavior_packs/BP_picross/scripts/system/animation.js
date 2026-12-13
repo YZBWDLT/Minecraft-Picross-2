@@ -8,13 +8,13 @@ import { theme } from "./theme";
 /** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
 export const defaultAnimationSettings = {
     enabled: true,
-    playerCameraFadeInTime: 0.25,
-    playerCameraHoldTime: 0.5,
-    playerCameraFadeOutTime: 0.25,
-    showCellAnimationTime: 1,
-    holdCellTime: 2,
-    holdEraseTime: 4,
-    holdFigureTime: 8,
+    playerCameraFadeInTime: 5,
+    playerCameraHoldTime: 10,
+    playerCameraFadeOutTime: 5,
+    showCellAnimationTime: 20,
+    holdCellTime: 40,
+    holdEraseTime: 75,
+    holdFigureTime: 160,
     cameraMaxHeight: 35,
     cameraMinHeight: 8,
 };
@@ -108,9 +108,9 @@ export class LevelAnimation {
     /** 对玩家的镜头进行淡入淡出操作。 */
     static fadeCamera(players, animation) {
         const fadeTime = {
-            fadeInTime: animation.playerCameraFadeInTime,
-            holdTime: animation.playerCameraHoldTime,
-            fadeOutTime: animation.playerCameraFadeOutTime,
+            fadeInTime: animation.playerCameraFadeInTime / 20,
+            holdTime: animation.playerCameraHoldTime / 20,
+            fadeOutTime: animation.playerCameraFadeOutTime / 20,
         };
         players.forEach(player => player.camera.fade({ fadeTime }));
     }
@@ -229,13 +229,13 @@ export class LevelAnimation {
         }
         // ===== 开启动画时 =====
         /** Step 1：黑屏淡入的时间点。 */
-        const step1Tick = animation.playerCameraFadeInTime * 20;
+        const step1Tick = animation.playerCameraFadeInTime;
         /** Step 2：黑屏淡出的时间点（step1 + hold + fadeout）。 */
-        const step2Tick = step1Tick + (animation.playerCameraHoldTime + animation.playerCameraFadeOutTime) * 20;
+        const step2Tick = step1Tick + animation.playerCameraHoldTime + animation.playerCameraFadeOutTime;
         /** 加载面板所需的时间。 */
-        const boardTicks = animation.showCellAnimationTime * 20;
+        const boardTicks = animation.showCellAnimationTime;
         /** Step 3：加载完毕的时间点（step2 + showCell）。 */
-        const step3Tick = step2Tick + boardTicks + animation.holdCellTime * 20;
+        const step3Tick = step2Tick + boardTicks + animation.holdCellTime;
         this.fadeCamera(players, animation);
         lib.gameSystem.unsubscribeTimeline("startAnimation");
         lib.gameSystem.subscribeTimeline("startAnimation", time => {
@@ -277,20 +277,20 @@ export class LevelAnimation {
          */
         const showFigureName = () => {
             lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
-                if (time > (animation.holdFigureTime - 3) * 20)
+                if (time > animation.holdFigureTime - 60)
                     return false;
                 players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
             });
         };
         const animationEnabled = animation.enabled;
         /** Step 1：动画开始，黑屏淡入的时间点。关闭动画时在首刻执行。 */
-        const step1Tick = animation.playerCameraFadeInTime * 20;
+        const step1Tick = animation.playerCameraFadeInTime;
         /** Step 2：擦除数字的时间点（step1 + hold + fadeout）。关闭动画时在首刻执行。 */
-        const step2Tick = step1Tick + (animation.playerCameraHoldTime + animation.playerCameraFadeOutTime) * 20;
+        const step2Tick = step1Tick + animation.playerCameraHoldTime + animation.playerCameraFadeOutTime;
         /** Step 3：显示图案的时间点（step2 + holdErase）。 */
-        const step3Tick = step2Tick + animation.holdEraseTime * 20;
+        const step3Tick = step2Tick + animation.holdEraseTime;
         /** Step 4：结束的时间点（step3 + holdFigure）。 */
-        const step4Tick = step3Tick + animation.holdFigureTime * 20;
+        const step4Tick = step3Tick + animation.holdFigureTime;
         // ===== 播放动画 =====
         // 相机黑屏
         if (animationEnabled)
@@ -312,7 +312,7 @@ export class LevelAnimation {
                 if (time === step2Tick) {
                     additionalCallback?.onBoardErase?.();
                     if (animationEnabled) {
-                        this.runSteps(level, this.createEraseSteps(layout), animation.showCellAnimationTime * 20); // 以和显示面板同样的速度擦除数字
+                        this.runSteps(level, this.createEraseSteps(layout), animation.showCellAnimationTime); // 以和显示面板同样的速度擦除数字
                     }
                     else {
                         for (const step of this.createEraseSteps(layout))
@@ -360,9 +360,9 @@ export class LevelAnimation {
         }
         // ===== 开启动画时 =====
         // 初始化变量
-        const step1Tick = animation.playerCameraFadeInTime * 20;
-        const step2Tick = step1Tick + animation.playerCameraHoldTime * 20;
-        const step3Tick = step2Tick + animation.playerCameraFadeOutTime * 20;
+        const step1Tick = animation.playerCameraFadeInTime;
+        const step2Tick = step1Tick + animation.playerCameraHoldTime;
+        const step3Tick = step2Tick + animation.playerCameraFadeOutTime;
         // 开始时，锁定玩家并黑屏淡入
         lib.PlayerUtils.lockPlayers(players);
         this.fadeCamera(players, animation);
