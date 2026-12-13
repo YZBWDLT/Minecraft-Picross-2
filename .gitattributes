@@ -1,1 +1,2 @@
-behavior_packs/BP_picross/scripts/*/*.js linguist-generated=true
+# scripts/ 下全部是 TypeScript 的编译产物，不计入 GitHub 的语言统计
+behavior_packs/BP_picross/scripts/** linguist-generated=true linguist-detectable=false
