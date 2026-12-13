@@ -6,7 +6,8 @@ import { Menu } from "./system/menu";
 import { MenuPage, Mode, AllowBreakBlock, AllowInteract, SettingsId } from "./constants";
 import { theme } from "./system/theme";
 import { PicrossGame } from "./system/picross";
-import { levels } from "./registry/levels";
+import { Level } from "./system/level";
+import { levels, testLevels } from "./registry/levels";
 minecraft.world.afterEvents.worldLoad.subscribe(() => {
     async function loadGame() {
         // 读取当前进度
@@ -32,7 +33,7 @@ minecraft.world.afterEvents.worldLoad.subscribe(() => {
                 return;
             if (player.name !== "YZBWDLT" && player.name !== "Andy7343")
                 return minecraft.world.sendMessage("§c你没有足够的权限使用设置！");
-            showSettings(player, menu.level?.game);
+            showSettings(player, menu);
         });
         // 检查玩家是否出界，如果出界则将玩家传送回来
         const range = new minecraft.BlockVolume(theme.range.from, theme.range.to);
@@ -54,7 +55,8 @@ minecraft.world.afterEvents.worldLoad.subscribe(() => {
     }
     loadGame();
 });
-function showSettings(player, puzzle) {
+function showSettings(player, menu) {
+    const puzzle = menu.level?.game;
     const mainForm = new CustomForm(player, "开发者设置", "action");
     mainForm
         .button("破坏交互权限", () => {
@@ -68,6 +70,10 @@ function showSettings(player, puzzle) {
         .button("设置关卡解决状态", () => {
         mainForm.close();
         levelSolvedForm.show();
+    })
+        .button("打开测试关卡", () => {
+        mainForm.close();
+        testLevelForm.show();
     })
         .show();
     const permissionForm = new CustomForm(player, "破坏交互权限", "modal");
@@ -114,6 +120,20 @@ function showSettings(player, puzzle) {
         levelSolvedForm.close();
         showMainLevelChapters(player);
     });
+    const testLevelForm = new CustomForm(player, "打开测试关卡", "action");
+    for (const data of testLevels) {
+        testLevelForm.button(data.name, () => {
+            testLevelForm.close();
+            startTestLevel(menu, data);
+        });
+    }
+}
+/** 启动一个测试关卡。关卡号使用 0，通关时不会写进正常关卡的进度。 */
+function startTestLevel(menu, data) {
+    menu.level = new Level(menu, data, 0);
+    lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
+    lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
+    lib.EntityUtils.removeAll({ type: "picross:page" });
 }
 /** 显示主线关卡的章节列表。 */
 function showMainLevelChapters(player) {

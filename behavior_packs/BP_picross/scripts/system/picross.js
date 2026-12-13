@@ -6,6 +6,13 @@
  *   2. 便于未来照搬到中国版 ModAPI（Python 2.7）：只用枚举、类、数组、普通函数与循环。
  *   3. 只负责"面板与线索的真相"，不关心怎么显示。
  *
+ * 线索的两种写法：
+ *   - 普通线索：数字，约束"涂满几格"。`[3, 1]` 表示连续 3 格 + 连续 1 格。
+ *   - 间隔线索：`"gN"`，约束"空几格"。`[3, "g1", 1]` 表示 3 格实心、恰好 1 格空、1 格实心。
+ *   两者按位置交替解释，可以任意混用：
+ *     - 相邻两个同类线索之间：隐含"至少 1 格"的相反类型；
+ *     - 相邻两个异类线索之间：无缝衔接。
+ *
  * 对外只有四样东西：CellState、PuzzleDefinition / GameOptions、CellPos，以及 PicrossGame。
  */
 // #region 常量与基础类型
@@ -25,6 +32,116 @@ export var CellState;
     /** 锁定标记：对应锁定标记格子方块。初始就有，玩家无法修改。 */
     CellState["Locked"] = "locked";
 })(CellState || (CellState = {}));
+/** 把整行简写展开成逐项列表；本身就是列表时原样返回。 */
+function normalizeClueInput(clue) {
+    return "gap" in clue ? clue.gap.map(length => `g${length}`) : clue;
+}
+/** 把线索展开成"涂/空"原子序列，不处理隐含段和边缘。 */
+function expandClue(clue, gapFromBorder) {
+    const atoms = [];
+    const pushGap = (length) => {
+        if (!Number.isInteger(length))
+            throw new Error(`间隔线索必须是整数，收到：${length}`);
+        if (length < 0)
+            throw new Error(`间隔线索不能是负数，收到：${length}`);
+        if (length === 0 && !gapFromBorder) {
+            throw new Error(`"g0" 只在 gapFromBorder 为 true 时有意义，收到：g0`);
+        }
+        atoms.push({ kind: "gap", length });
+    };
+    clue.forEach(item => {
+        if (typeof item === "number") {
+            if (!Number.isInteger(item))
+                throw new Error(`线索必须是整数，收到：${item}`);
+            if (item < 0)
+                throw new Error(`线索不能是负数，收到：${item}`);
+            // 普通线索里的 0 表示"没有这一段"
+            if (item === 0)
+                return;
+            atoms.push({ kind: "fill", length: item });
+            return;
+        }
+        const matched = /^g(\d+)$/.exec(item);
+        if (matched === null)
+            throw new Error(`无法识别的线索：${JSON.stringify(item)}`);
+        pushGap(Number(matched[1]));
+    });
+    return atoms;
+}
+/**
+ * 编译线索：插入隐含段、补齐两端自由段。
+ * 返回的序列已经是"首尾各带一个自由段"的完整骨架，DP 里不再需要额外的边缘分支。
+ */
+function compileClue(clue, gapFromBorder) {
+    const atoms = expandClue(clue, gapFromBorder);
+    if (atoms.length === 0)
+        return [];
+    const segments = [];
+    atoms.forEach((atom, index) => {
+        const previous = atoms[index - 1];
+        // 同类相邻：中间至少隔 1 格相反类型
+        if (previous !== undefined && previous.kind === atom.kind) {
+            segments.push({ kind: atom.kind === "fill" ? "gap" : "fill", length: 1, exact: false });
+        }
+        segments.push({ kind: atom.kind, length: atom.length, exact: true });
+    });
+    const first = segments[0];
+    const last = segments[segments.length - 1];
+    if (first !== undefined && last !== undefined) {
+        // 首段是实心：前面只能是空（长度任意）；首段是空：前面只能是实心
+        if (first.kind === "fill") {
+            segments.unshift({ kind: "gap", length: 0, exact: false });
+        }
+        else {
+            // 从边缘起算时，前导实心被钉死为 0 格
+            segments.unshift({ kind: "fill", length: 0, exact: gapFromBorder });
+        }
+        if (last.kind === "fill") {
+            segments.push({ kind: "gap", length: 0, exact: false });
+        }
+        else {
+            segments.push({ kind: "fill", length: 0, exact: gapFromBorder });
+        }
+    }
+    return segments;
+}
+/** 线索至少需要多长（各段的固定长度之和）。 */
+function segmentMinLength(segments) {
+    return segments.reduce((sum, segment) => sum + segment.length, 0);
+}
+/** 深拷贝并冻结一份线索，供实例内部保存（整行简写会就地展开）。 */
+function cloneClue(clue) {
+    return Object.freeze([...normalizeClueInput(clue)]);
+}
+/** 校验关卡结构，返回问题列表（空数组表示没问题）。只查结构，不查是否有解。 */
+function validatePuzzle(puzzle) {
+    const problems = [];
+    const width = puzzle.columnClues.length;
+    const height = puzzle.rowClues.length;
+    if (width === 0)
+        problems.push("columnClues 不能为空");
+    if (height === 0)
+        problems.push("rowClues 不能为空");
+    const gapFromBorder = puzzle.gapFromBorder === true;
+    const check = (clues, length, label) => {
+        clues.forEach((clueInput, index) => {
+            let segments;
+            try {
+                segments = compileClue(normalizeClueInput(clueInput), gapFromBorder);
+            }
+            catch (error) {
+                problems.push(`第 ${index} ${label}线索非法：${String(error)}`);
+                return;
+            }
+            const needed = segmentMinLength(segments);
+            if (needed > length)
+                problems.push(`第 ${index} ${label}线索至少要 ${needed} 格，放不进长度 ${length}`);
+        });
+    };
+    check(puzzle.rowClues, width, "行");
+    check(puzzle.columnClues, height, "列");
+    return problems;
+}
 // #endregion
 // #region 内部小工具
 /** 安全读取单元格，越界或脏值一律按 Unknown 处理。 */
@@ -57,88 +174,12 @@ function numberAt(values, index) {
 function flagAt(flags, index) {
     return flags[index] === 1;
 }
-/**
- * 规范化线索：去掉 0、校验非负整数。返回新数组，不修改入参。
- */
-function normalizeClue(clue) {
-    const result = [];
-    clue.forEach(value => {
-        if (!Number.isInteger(value))
-            throw new Error(`线索必须是整数，收到：${value}`);
-        if (value < 0)
-            throw new Error(`线索不能是负数，收到：${value}`);
-        // 0 代表"没有线索"，等价于空数组
-        if (value === 0)
-            return;
-        result.push(value);
-    });
-    return result;
-}
-/** 从一行单元格状态生成线索（连续实心段长度）。 */
-function clueFromLine(line) {
-    const clue = [];
-    let run = 0;
-    line.forEach(state => {
-        if (state === CellState.Filled) {
-            run++;
-        }
-        else if (run > 0) {
-            clue.push(run);
-            run = 0;
-        }
-    });
-    if (run > 0)
-        clue.push(run);
-    return clue;
-}
-/** 两个线索是否完全相同。 */
-function cluesEqual(a, b) {
-    if (a.length !== b.length)
-        return false;
-    return a.every((value, index) => value === b[index]);
-}
-/** 线索在给定长度的行里是否放得下（段与段之间至少留一格）。 */
-function clueFits(clue, length) {
-    if (clue.length === 0)
-        return length >= 0;
-    const total = clue.reduce((sum, value) => sum + value, 0);
-    return total + clue.length - 1 <= length;
-}
-/** 校验关卡结构，返回问题列表（空数组表示没问题）。只查结构，不查是否有解。 */
-function validatePuzzle(puzzle) {
-    const problems = [];
-    const width = puzzle.columnClues.length;
-    const height = puzzle.rowClues.length;
-    if (width === 0)
-        problems.push("columnClues 不能为空");
-    if (height === 0)
-        problems.push("rowClues 不能为空");
-    const check = (clues, length, label) => {
-        clues.forEach((clue, index) => {
-            let runs;
-            try {
-                runs = normalizeClue(clue);
-            }
-            catch (error) {
-                problems.push(`第 ${index} ${label}线索非法：${String(error)}`);
-                return;
-            }
-            if (!clueFits(runs, length))
-                problems.push(`第 ${index} ${label}线索在长度 ${length} 里放不下`);
-        });
-    };
-    check(puzzle.rowClues, width, "行");
-    check(puzzle.columnClues, height, "列");
-    return problems;
-}
 /** 推导一行：返回必然涂、必然空的格子。不会修改入参数组。 */
-function analyzeLine(line, clue) {
+function analyzeLine(line, segments) {
     const length = line.length;
-    const runs = normalizeClue(clue);
-    const runCount = runs.length;
     const empty = { contradiction: true, forcedFilled: [], forcedBlank: [] };
-    // 本行没有任何线索：整行必须为空。
-    if (runCount === 0) {
+    // 空线索：整行必须为空
+    if (segments.length === 0) {
         if (line.some(state => state === CellState.Filled))
             return empty;
         const forcedBlank = line.flatMap((state, i) => (state === CellState.Unknown ? [i] : []));
@@ -146,57 +187,56 @@ function analyzeLine(line, clue) {
     }
     if (length === 0)
         return empty;
-    // 预处理：空格前缀、后缀是否还残留实心格
-    const blankPrefix = line.reduce((prefix, state) => {
-        const last = numberAt(prefix, prefix.length - 1);
-        prefix.push(last + (isBlank(state) ? 1 : 0));
-        return prefix;
-    }, [0]);
-    const noFilledFrom = new Uint8Array(length + 1);
-    noFilledFrom[length] = 1;
-    for (let i = length - 1; i >= 0; i--) {
-        const clear = cellAt(line, i) !== CellState.Filled && flagAt(noFilledFrom, i + 1);
-        noFilledFrom[i] = clear ? 1 : 0;
-    }
-    // 从 start 开始放长度为 runLength 的段是否合法（段内不能有已标记的空格）
-    const canPlace = (start, runLength) => {
-        if (runLength <= 0 || start < 0 || start + runLength > length)
+    const segCount = segments.length;
+    const stride = segCount + 1;
+    // 前缀和：到第 i 格（不含）为止的"已知空"与"已涂"数量
+    const blankPrefix = [0];
+    const filledPrefix = [0];
+    line.forEach(state => {
+        blankPrefix.push(numberAt(blankPrefix, blankPrefix.length - 1) + (isBlank(state) ? 1 : 0));
+        filledPrefix.push(numberAt(filledPrefix, filledPrefix.length - 1) + (state === CellState.Filled ? 1 : 0));
+    });
+    /** [start, end) 能否整体当作 kind 类型（含"还没填"的格子）。 */
+    const canPlace = (start, end, kind) => {
+        if (start < 0 || end > length || start > end)
             return false;
-        const blanks = numberAt(blankPrefix, start + runLength) - numberAt(blankPrefix, start);
-        return blanks === 0;
+        const blocked = kind === "fill"
+            ? numberAt(blankPrefix, end) - numberAt(blankPrefix, start)
+            : numberAt(filledPrefix, end) - numberAt(filledPrefix, start);
+        return blocked === 0;
     };
-    const stride = runCount + 1;
+    // 从每一格起，连续能当作"实心"或"空"的最大长度
+    const fillReach = new Uint16Array(length + 1);
+    const gapReach = new Uint16Array(length + 1);
+    for (let i = length - 1; i >= 0; i--) {
+        const state = cellAt(line, i);
+        fillReach[i] = isBlank(state) ? 0 : (fillReach[i + 1] ?? 0) + 1;
+        gapReach[i] = state === CellState.Filled ? 0 : (gapReach[i + 1] ?? 0) + 1;
+    }
+    const maxReach = (start, kind) => kind === "fill" ? (fillReach[start] ?? 0) : (gapReach[start] ?? 0);
     // feasible：从后往前
     const feasible = new Uint8Array((length + 1) * stride);
     for (let i = length; i >= 0; i--) {
-        for (let k = runCount; k >= 0; k--) {
+        for (let k = segCount; k >= 0; k--) {
             const offset = i * stride + k;
-            if (i === length) {
-                // 已走到末尾，只有"段也放完了"才算成功
-                feasible[offset] = k === runCount ? 1 : 0;
+            if (k === segCount) {
+                // 段全部放完，必须正好停在末尾
+                feasible[offset] = i === length ? 1 : 0;
                 continue;
             }
-            if (k === runCount) {
-                // 段放完了，剩下的格必须都不是实心
-                feasible[offset] = flagAt(noFilledFrom, i) ? 1 : 0;
-                continue;
-            }
+            const segment = segments[k];
+            const minLength = segment.length;
+            const limit = segment.exact ? segment.length : maxReach(i, segment.kind);
             let ok = false;
-            // 选择 1：本格留空
-            if (cellAt(line, i) !== CellState.Filled && flagAt(feasible, (i + 1) * stride + k))
-                ok = true;
-            // 选择 2：本格作为第 k 段的起点
-            if (!ok) {
-                const runLength = numberAt(runs, k);
-                if (canPlace(i, runLength)) {
-                    const next = i + runLength;
-                    if (next === length) {
-                        ok = flagAt(feasible, length * stride + (k + 1));
-                    }
-                    else if (cellAt(line, next) !== CellState.Filled) {
-                        // 段后至少留一个空格作分隔
-                        ok = flagAt(feasible, (next + 1) * stride + (k + 1));
-                    }
+            for (let size = minLength; size <= limit; size++) {
+                const end = i + size;
+                if (end > length)
+                    break;
+                if (!canPlace(i, end, segment.kind))
+                    break;
+                if (flagAt(feasible, end * stride + (k + 1))) {
+                    ok = true;
+                    break;
                 }
             }
             feasible[offset] = ok ? 1 : 0;
@@ -207,67 +247,50 @@ function analyzeLine(line, clue) {
     // from：从前往后
     const from = new Uint8Array((length + 1) * stride);
     from[0] = 1;
-    for (let i = 0; i < length; i++) {
-        for (let k = 0; k <= runCount; k++) {
+    for (let i = 0; i <= length; i++) {
+        for (let k = 0; k < segCount; k++) {
             if (!flagAt(from, i * stride + k))
                 continue;
-            if (cellAt(line, i) !== CellState.Filled)
-                from[(i + 1) * stride + k] = 1;
-            if (k < runCount) {
-                const runLength = numberAt(runs, k);
-                if (canPlace(i, runLength)) {
-                    const next = i + runLength;
-                    if (next === length) {
-                        from[length * stride + (k + 1)] = 1;
-                    }
-                    else if (cellAt(line, next) !== CellState.Filled) {
-                        from[(next + 1) * stride + (k + 1)] = 1;
-                    }
-                }
+            const segment = segments[k];
+            const minLength = segment.length;
+            const limit = segment.exact ? segment.length : maxReach(i, segment.kind);
+            for (let size = minLength; size <= limit; size++) {
+                const end = i + size;
+                if (end > length)
+                    break;
+                if (!canPlace(i, end, segment.kind))
+                    break;
+                from[end * stride + (k + 1)] = 1;
             }
         }
     }
     // 统计：某格能否被涂 / 能否为空
     const canFilled = new Uint8Array(length);
     const canBlank = new Uint8Array(length);
-    // 情形 A：作为某一段的组成部分（必然被涂），
-    //         以及作为"段与段之间的分隔空格"（必然为空）。
-    //         注意：分隔格不在 DP 的决策点上，必须单独补进来，否则会被漏判成"必涂"。
-    for (let i = 0; i < length; i++) {
-        for (let k = 0; k < runCount; k++) {
-            if (!flagAt(from, i * stride + k))
+    for (let start = 0; start <= length; start++) {
+        for (let k = 0; k < segCount; k++) {
+            if (!flagAt(from, start * stride + k))
                 continue;
-            const runLength = numberAt(runs, k);
-            if (!canPlace(i, runLength))
-                continue;
-            const end = i + runLength;
-            if (end === length) {
-                if (!flagAt(feasible, length * stride + (k + 1)))
+            const segment = segments[k];
+            const minLength = segment.length;
+            const limit = segment.exact ? segment.length : maxReach(start, segment.kind);
+            for (let size = minLength; size <= limit; size++) {
+                const end = start + size;
+                if (end > length)
+                    break;
+                if (!canPlace(start, end, segment.kind))
+                    break;
+                if (!flagAt(feasible, end * stride + (k + 1)))
                     continue;
+                for (let c = start; c < end; c++) {
+                    if (segment.kind === "fill")
+                        canFilled[c] = 1;
+                    else
+                        canBlank[c] = 1;
+                }
             }
-            else {
-                // 段后必须留一个空格，那一格不能已经是实心
-                if (cellAt(line, end) === CellState.Filled)
-                    continue;
-                if (!flagAt(feasible, (end + 1) * stride + (k + 1)))
-                    continue;
-                canBlank[end] = 1;
-            }
-            for (let c = i; c < end; c++)
-                canFilled[c] = 1;
         }
     }
-    // 情形 B：作为自由决策点上的空格
-    line.forEach((state, i) => {
-        if (state === CellState.Filled)
-            return;
-        for (let k = 0; k <= runCount; k++) {
-            if (flagAt(from, i * stride + k) && flagAt(feasible, (i + 1) * stride + k)) {
-                canBlank[i] = 1;
-                break;
-            }
-        }
-    });
     // 结论：只对"目前未知"的格子下判断
     const forcedFilled = [];
     const forcedBlank = [];
@@ -293,55 +316,53 @@ function analyzeLine(line, clue) {
 // 所以必须先用传播把空格填掉大半，否则会退化。
 /** 求解节点上限，防止病态线索（大量多解）把脚本卡死。 */
 const SOLVE_NODE_LIMIT = 5000;
-/** 枚举一行所有满足线索的候选模式（true 表示实心）。 */
-function enumerateLinePatterns(line, clue) {
+/** 枚举一行所有满足线索骨架的候选模式（true 表示实心）。 */
+function enumerateLinePatterns(line, segments) {
     const length = line.length;
-    const runs = normalizeClue(clue);
     const patterns = [];
     const current = new Array(length).fill(false);
-    const walk = (runIndex, start) => {
-        // 所有段都放完了，剩下的格子必须能全部为空
-        if (runIndex === runs.length) {
-            for (let i = start; i < length; i++) {
-                if (line[i] === CellState.Filled)
-                    return;
-            }
-            for (let i = start; i < length; i++)
-                current[i] = false;
+    if (segments.length === 0) {
+        if (!line.some(state => state === CellState.Filled))
             patterns.push(current.slice());
+        return patterns;
+    }
+    const fillReach = new Uint16Array(length + 1);
+    const gapReach = new Uint16Array(length + 1);
+    for (let i = length - 1; i >= 0; i--) {
+        const state = cellAt(line, i);
+        fillReach[i] = isBlank(state) ? 0 : (fillReach[i + 1] ?? 0) + 1;
+        gapReach[i] = state === CellState.Filled ? 0 : (gapReach[i + 1] ?? 0) + 1;
+    }
+    const canPlace = (start, end, kind) => {
+        for (let i = start; i < end; i++) {
+            const state = cellAt(line, i);
+            if (kind === "fill" ? isBlank(state) : state === CellState.Filled)
+                return false;
+        }
+        return true;
+    };
+    const walk = (start, k) => {
+        if (k === segments.length) {
+            if (start === length)
+                patterns.push(current.slice());
             return;
         }
-        const runLength = runs[runIndex] ?? 0;
-        // 本段加上后续各段（含分隔）至少还要占多少格
-        let needed = runLength;
-        for (let k = runIndex + 1; k < runs.length; k++)
-            needed += (runs[k] ?? 0) + 1;
-        const lastStart = length - needed;
-        for (let begin = start; begin <= lastStart; begin++) {
-            // begin 之前的格都要留空，碰到实心格就不能再往后挪了
-            if (begin > start && line[begin - 1] === CellState.Filled)
-                return;
-            // 段内不能有已标记为空的格子
-            let blocked = false;
-            for (let i = begin; i < begin + runLength; i++) {
-                if (isBlank(cellAt(line, i))) {
-                    blocked = true;
-                    break;
-                }
-            }
-            if (blocked)
-                continue;
-            // 段后至少要留一格分隔，那一格不能已经是实心
-            const after = begin + runLength;
-            if (after < length && line[after] === CellState.Filled)
-                continue;
-            for (let i = start; i < begin; i++)
-                current[i] = false;
-            for (let i = begin; i < after; i++)
-                current[i] = true;
-            if (after < length)
-                current[after] = false;
-            walk(runIndex + 1, after + 1 < length ? after + 1 : length);
+        const segment = segments[k];
+        const minLength = segment.length;
+        const limit = segment.exact
+            ? segment.length
+            : segment.kind === "fill"
+                ? (fillReach[start] ?? 0)
+                : (gapReach[start] ?? 0);
+        for (let size = minLength; size <= limit; size++) {
+            const end = start + size;
+            if (end > length)
+                break;
+            if (!canPlace(start, end, segment.kind))
+                break;
+            for (let i = start; i < end; i++)
+                current[i] = segment.kind === "fill";
+            walk(end, k + 1);
         }
     };
     walk(0, 0);
@@ -356,8 +377,9 @@ function solvePuzzle(puzzle, maxSolutions) {
     const height = puzzle.rowClues.length;
     if (width === 0 || height === 0)
         return [];
-    const rowClues = puzzle.rowClues.map(normalizeClue);
-    const columnClues = puzzle.columnClues.map(normalizeClue);
+    const gapFromBorder = puzzle.gapFromBorder === true;
+    const rowSegments = puzzle.rowClues.map(clue => compileClue(normalizeClueInput(clue), gapFromBorder));
+    const columnSegments = puzzle.columnClues.map(clue => compileClue(normalizeClueInput(clue), gapFromBorder));
     const total = width * height;
     const cells = new Array(total).fill(CellState.Unknown);
     const solutions = [];
@@ -380,7 +402,7 @@ function solvePuzzle(puzzle, maxSolutions) {
                     continue;
                 dirtyRows[row] = 0;
                 working = true;
-                const analysis = analyzeLine(rowStates(row), rowClues[row] ?? []);
+                const analysis = analyzeLine(rowStates(row), rowSegments[row] ?? []);
                 if (analysis.contradiction)
                     return false;
                 for (const column of analysis.forcedFilled) {
@@ -403,7 +425,7 @@ function solvePuzzle(puzzle, maxSolutions) {
                     continue;
                 dirtyColumns[column] = 0;
                 working = true;
-                const analysis = analyzeLine(columnStates(column), columnClues[column] ?? []);
+                const analysis = analyzeLine(columnStates(column), columnSegments[column] ?? []);
                 if (analysis.contradiction)
                     return false;
                 for (const row of analysis.forcedFilled) {
@@ -454,7 +476,7 @@ function solvePuzzle(puzzle, maxSolutions) {
             restore(snapshot);
             return;
         }
-        for (const pattern of enumerateLinePatterns(rowStates(bestRow), rowClues[bestRow] ?? [])) {
+        for (const pattern of enumerateLinePatterns(rowStates(bestRow), rowSegments[bestRow] ?? [])) {
             for (let column = 0; column < width; column++) {
                 cells[bestRow * width + column] = pattern[column] === true ? CellState.Filled : CellState.Blank;
             }
@@ -480,15 +502,22 @@ export class PicrossGame {
     rowClues;
     /** 数织游戏的全部列线索。 */
     columnClues;
+    /** 间隔线索是否必须从面板边缘起算。 */
+    gapFromBorder;
     cells;
+    rowSegments;
+    columnSegments;
     constructor(puzzle, options) {
         const problems = validatePuzzle(puzzle);
         if (problems.length > 0)
             throw new Error(`谜题定义有误：${problems.join("；")}`);
         this.width = puzzle.columnClues.length;
         this.height = puzzle.rowClues.length;
-        this.rowClues = Object.freeze(puzzle.rowClues.map(clue => Object.freeze(normalizeClue(clue))));
-        this.columnClues = Object.freeze(puzzle.columnClues.map(clue => Object.freeze(normalizeClue(clue))));
+        this.gapFromBorder = puzzle.gapFromBorder === true;
+        this.rowClues = Object.freeze(puzzle.rowClues.map(cloneClue));
+        this.columnClues = Object.freeze(puzzle.columnClues.map(cloneClue));
+        this.rowSegments = Object.freeze(this.rowClues.map(clue => Object.freeze(compileClue(clue, this.gapFromBorder))));
+        this.columnSegments = Object.freeze(this.columnClues.map(clue => Object.freeze(compileClue(clue, this.gapFromBorder))));
         this.cells = new Array(this.width * this.height).fill(CellState.Unknown);
         options?.locked?.forEach(position => {
             this.assertInBounds(position.row, position.column);
@@ -536,20 +565,24 @@ export class PicrossGame {
     }
     // #endregion
     // #region - 判定
-    /** 整盘是否完成：所有行、所有列的实心段都等于线索。 */
+    /** 整盘是否完成：所有行、所有列的实心布局都满足各自的线索。 */
     isSolved() {
-        const rowsDone = this.rowClues.every((clue, row) => cluesEqual(clueFromLine(this.rowStates(row)), clue));
+        const rowsDone = this.rowSegments.every((segments, row) => this.lineSatisfied(this.rowStates(row), segments));
         if (!rowsDone)
             return false;
-        return this.columnClues.every((clue, column) => cluesEqual(clueFromLine(this.columnStates(column)), clue));
+        return this.columnSegments.every((segments, column) => this.lineSatisfied(this.columnStates(column), segments));
+    }
+    /** 把还没处理的格子视为空，再问"这行还满不满足线索"。 */
+    lineSatisfied(states, segments) {
+        const resolved = states.map(state => (state === CellState.Filled ? CellState.Filled : CellState.Blank));
+        return !analyzeLine(resolved, segments).contradiction;
     }
     /**
      * 当前线索是否有唯一解。
      * 找到第二个解就立刻返回 false，不必搜完整个解空间。
      */
     hasUniqueSolution() {
-        const puzzle = { rowClues: [...this.rowClues], columnClues: [...this.columnClues] };
-        return solvePuzzle(puzzle, 2).length === 1;
+        return solvePuzzle(this.toPuzzle(), 2).length === 1;
     }
     // #endregion
     // #region - 求解
@@ -567,6 +600,13 @@ export class PicrossGame {
     }
     // #endregion
     // #region - 内部
+    toPuzzle() {
+        return {
+            rowClues: [...this.rowClues],
+            columnClues: [...this.columnClues],
+            gapFromBorder: this.gapFromBorder,
+        };
+    }
     index(row, column) {
         return row * this.width + column;
     }

@@ -2,9 +2,10 @@ import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/pi
 import { smile } from "../levels/tutorial";
 import { angry, gear, heart, wifi, Japanese_no, bow, moon, Aries, letter_a, tree, Cancer, weel, weather_vane, letter_B, bomb, } from "../levels/5x5";
 import { like, four, helicopter, alarm_clock, marigold_seedling, diary, clover, Tai_Chi, mosquito_coil, jar, wolf, lantern, elephant, die, footprint, note, little_dog, hylia_shield, blinkroot, toilet_paper, } from "../levels/10x10";
-import { steak, bat, green, loach, flying_fish, } from "../levels/15x10";
+import { steak, bat, green, loach, flying_fish } from "../levels/15x10";
 import { train, sunshade, master_sword, mango, snake, ikun, pine, furnace, fossil, cupcake, cucco, rose, hair_dryer, sailboat, nest, chandelier, N3DS, hand_sanitizer, treasure, Tutankhamun, man, Chaplin, miner, deer, toy_plane, octopus_bocchi, strawberry, phonograph, football_helmet, mailbox, } from "../levels/15x15";
-import { suicide, scream, roast_chicken, ema, revolver, } from "../levels/20x15";
+import { suicide, scream, roast_chicken, ema, revolver } from "../levels/20x15";
+import { gapTestLevel1, gapTestLevel2, gapTestLevel3, gapTestLevel4, gapTestLevel5, sizeTestLevel1 } from "../levels/test";
 /** 所有关卡。
  * @remarks
  * 该注册表是一个`LevelData[][]`的形式。
@@ -34,8 +35,40 @@ export const levels = {
         ],
         [bow, moon, Aries, letter_a, tree, diary, clover, Tai_Chi, mosquito_coil, jar, ikun, pine, furnace, fossil, cupcake],
         [Cancer, weel, weather_vane, letter_B, bomb, wolf, lantern, elephant, die, footprint, cucco, rose, hair_dryer, sailboat, nest],
-        [note, little_dog, hylia_shield, blinkroot, toilet_paper, steak, bat, green, loach, flying_fish, chandelier, N3DS, hand_sanitizer, treasure, Tutankhamun],
-        [man, Chaplin, miner, deer, toy_plane, octopus_bocchi, strawberry, phonograph, football_helmet, mailbox, suicide, scream, roast_chicken, ema, revolver],
+        [
+            note,
+            little_dog,
+            hylia_shield,
+            blinkroot,
+            toilet_paper,
+            steak,
+            bat,
+            green,
+            loach,
+            flying_fish,
+            chandelier,
+            N3DS,
+            hand_sanitizer,
+            treasure,
+            Tutankhamun,
+        ],
+        [
+            man,
+            Chaplin,
+            miner,
+            deer,
+            toy_plane,
+            octopus_bocchi,
+            strawberry,
+            phonograph,
+            football_helmet,
+            mailbox,
+            suicide,
+            scream,
+            roast_chicken,
+            ema,
+            revolver,
+        ],
     ],
     /** 迷你游戏 - 间隔模式。 */
     gap: [],
@@ -59,3 +92,5 @@ export const levels = {
     /** 1 代打乱模式。 */
     picross1Shuffle: [],
 };
+/** 所有测试关卡。这些关卡可以在开发者设置中启动，且不会记录到任何关卡数据上。 */
+export const testLevels = [gapTestLevel1, gapTestLevel2, gapTestLevel3, gapTestLevel4, gapTestLevel5, sizeTestLevel1];

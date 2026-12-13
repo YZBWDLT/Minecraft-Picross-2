@@ -6,6 +6,7 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as constants from "../constants";
 import type { Board, BoardLayout, BoardVolume } from "./board";
+import type { ClueItem } from "./picross";
 import { theme } from "./theme";
 
 export interface AnimationSettings {
@@ -301,12 +302,16 @@ export class LevelAnimation {
     }
 
     /** 在面板上放一个线索方块。朝向统一为北。 */
-    private static placeNumber(location: minecraft.Vector3, value: number) {
-        // 如果越界，直接终止
-        if (!Number.isInteger(value) || value < 0 || value > 30) return;
+    private static placeNumber(location: minecraft.Vector3, value: ClueItem) {
+        // 间隔线索写成 `g<数字>`，对应间隔线索方块
+        const matched = typeof value === "string" ? /^g(\d+)$/.exec(value) : null;
+        const number = typeof value === "string" ? (matched === null ? NaN : Number(matched[1])) : value;
 
-        const numberBlockPrefix = "picross:clue_block_";
-        lib.BlockUtils.set({ id: `${numberBlockPrefix}${value}`, location, states: { "minecraft:cardinal_direction": "north" } });
+        // 如果越界，直接终止
+        if (!Number.isInteger(number) || number < 0 || number > 30) return;
+
+        const blockPrefix = matched === null ? "picross:clue_block_" : "picross:gap_clue_block_";
+        lib.BlockUtils.set({ id: `${blockPrefix}${number}`, location, states: { "minecraft:cardinal_direction": "north" } });
     }
 
     // ===== 场地擦除 =====
