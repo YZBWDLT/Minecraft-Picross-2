@@ -90,6 +90,18 @@ export enum MenuPage {
  */
 export const figureArea = "picross:figure_area_temp";
 
+// ===== 允许使用的物品 ID =====
+
+/** 允许使用的物品 ID。 */
+export const AllowedItems = [
+    "picross:cell_block",
+    "picross:pencil",
+    "picross:eraser",
+    "picross:pencil_and_eraser",
+    "picross:quit",
+    "picross:settings",
+];
+
 // ===== 开发者标签 =====
 
 /** 开发者标签：允许破坏方块。 */

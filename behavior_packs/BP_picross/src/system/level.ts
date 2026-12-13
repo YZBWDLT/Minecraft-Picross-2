@@ -59,18 +59,22 @@ export class Level {
         lib.gameSystem.unsubscribeAllTimelines();
         lib.gameSystem.unsubscribeAllEvents();
 
+        // ===== 玩家使用物品检测 =====
+        // 阻止玩家使用除规定外的物品，不阻止开发者
+        lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
+            event.cancel = !event.source.hasTag(constants.AllowInteract);
+            if (constants.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
+            if (event.itemStack.typeId === constants.QuitLevelId)
+                minecraft.system.run(() => {
+                    this.exit();
+                });
+        });
+
         // ===== 玩家破坏方块检测 =====
         // 只允许挖掉面板内的格子方块，不阻止开发者
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event =>
             this.board.handleBreak(event),
         );
-
-        // ===== 玩家使用物品检测 =====
-        // 当玩家使用了退出物品后，离开关卡
-        lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.afterEvents.itemUse, event => {
-            const { itemStack } = event;
-            if (itemStack.typeId === constants.QuitLevelId) this.exit();
-        });
 
         // ===== 玩家与方块交互检测 =====
         lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
@@ -118,6 +122,9 @@ export class Level {
 
         // 撤销辅助网格
         this.board.removeGrid();
+
+        // 移除玩家的所有物品
+        lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
 
         // 播放结束音乐和动画
         LevelAnimation.playFinishAnimation(this, {

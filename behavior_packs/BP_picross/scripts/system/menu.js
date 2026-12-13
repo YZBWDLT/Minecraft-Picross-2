@@ -78,6 +78,13 @@ export class Menu {
         // ===== 终止所有时间线和事件 =====
         lib.gameSystem.unsubscribeAllTimelines();
         lib.gameSystem.unsubscribeAllEvents();
+        // ===== 玩家使用物品检测 =====
+        // 阻止玩家使用除规定外的物品，不阻止开发者
+        lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
+            event.cancel = !event.source.hasTag(constants.AllowInteract);
+            if (constants.AllowedItems.includes(event.itemStack.typeId))
+                event.cancel = false;
+        });
         // ===== 玩家破坏方块检测 =====
         // 阻止玩家破坏一切方块，不阻止开发者
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => {
