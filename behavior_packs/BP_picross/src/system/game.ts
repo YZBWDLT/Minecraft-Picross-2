@@ -8,7 +8,7 @@ import { ThemeManager } from "./theme";
 import { AllowBreakBlock, AllowInteract, MenuPage, Mode, SettingsId } from "./common";
 import { Menu } from "./menu";
 import { PicrossGame } from "./picross";
-import { levels, testLevels } from "../registry/levels";
+import { levels, testLevels } from "../registry/level";
 import { Level, type LevelData } from "./level";
 
 // #region 临时代码

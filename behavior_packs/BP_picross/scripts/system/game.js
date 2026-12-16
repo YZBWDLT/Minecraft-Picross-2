@@ -7,7 +7,7 @@ import { ThemeManager } from "./theme";
 import { AllowBreakBlock, AllowInteract, MenuPage, Mode, SettingsId } from "./common";
 import { Menu } from "./menu";
 import { PicrossGame } from "./picross";
-import { levels, testLevels } from "../registry/levels";
+import { levels, testLevels } from "../registry/level";
 import { Level } from "./level";
 // #region 临时代码
 /** 代表一个 Minecraft Picross 2 的游戏核心，管理游戏内的所有事宜。 */

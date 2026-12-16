@@ -5,7 +5,7 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as common from "./common";
 import * as picross from "./picross";
-import { levels } from "../registry/levels";
+import { levels } from "../registry/level";
 import { Level } from "./level";
 import { TutorialLevel } from "./tutorial";
 import { tutorialSteps } from "../registry/tutorialSteps";

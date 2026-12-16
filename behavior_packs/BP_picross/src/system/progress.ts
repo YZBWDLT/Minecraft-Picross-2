@@ -3,7 +3,7 @@
 
 import { world } from "@minecraft/server";
 import type { Mode } from "./common";
-import { levels } from "../registry/levels";
+import { levels } from "../registry/level";
 import type { MinecraftPicrossGame } from "./game";
 
 /** 从关卡注册表派生一份全未通关的默认进度表。 */

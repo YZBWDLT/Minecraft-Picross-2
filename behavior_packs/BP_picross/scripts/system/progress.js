@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 进度 *-*-*-*-*-*-*
 // 记录地图当前的进度，并负责把它存进世界、从世界读回来。
 import { world } from "@minecraft/server";
-import { levels } from "../registry/levels";
+import { levels } from "../registry/level";
 /** 从关卡注册表派生一份全未通关的默认进度表。 */
 function createProgress() {
     const result = {};
