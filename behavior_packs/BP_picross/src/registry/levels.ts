@@ -1,5 +1,5 @@
 import type { LevelData } from "../system/level";
-import type { Mode } from "../constants";
+import type { Mode } from "../system/common";
 
 import { car, chest, creeper, glasses, letterG, powerSource } from "../levels/picross1Chapter1";
 import { smile } from "../levels/tutorial";

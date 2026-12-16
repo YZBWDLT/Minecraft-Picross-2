@@ -3,7 +3,7 @@
 
 import * as lib from "../lib";
 import * as picross from "../system/picross";
-import type { Mode } from "../constants";
+import type { Mode } from "../system/common";
 import type { TutorialLevelStep } from "../system/tutorial";
 
 /** 主线教程的全部步骤。 */

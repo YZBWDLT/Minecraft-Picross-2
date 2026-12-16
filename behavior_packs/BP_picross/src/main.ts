@@ -3,7 +3,7 @@ import * as lib from "./lib";
 import { CustomForm, MessageBox } from "./lib/form";
 import { progress } from "./system/progress";
 import { Menu } from "./system/menu";
-import { MenuPage, Mode, AllowBreakBlock, AllowInteract, SettingsId } from "./constants";
+import { MenuPage, Mode, AllowBreakBlock, AllowInteract, SettingsId } from "./system/common";
 import { theme } from "./system/theme";
 import { PicrossGame } from "./system/picross";
 import { Level, type LevelData } from "./system/level";

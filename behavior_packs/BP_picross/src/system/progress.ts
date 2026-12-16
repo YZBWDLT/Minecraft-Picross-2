@@ -2,7 +2,7 @@
 // 记录地图当前的进度，并负责把它存进世界、从世界读回来。
 
 import { world } from "@minecraft/server";
-import type { Mode } from "../constants";
+import type { Mode } from "./common";
 import { levels } from "../registry/levels";
 
 /** 从关卡注册表派生一份全未通关的默认进度表。 */

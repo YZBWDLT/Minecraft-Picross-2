@@ -3,7 +3,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
 import { levels } from "../registry/levels";
 import { progress } from "./progress";
@@ -17,23 +17,23 @@ export class Menu {
     constructor() {
         // 先挂监听再启动：start 里会在动作栏开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
-        this.start(constants.MenuPage.ChooseLevel);
+        this.start(common.MenuPage.ChooseLevel);
     }
 
     /** 当前所处的页面。 */
-    page: constants.MenuPage = constants.MenuPage.MainMenu;
+    page: common.MenuPage = common.MenuPage.MainMenu;
 
     /** 当前页面所开启的章节。 */
     chapter: number = 1;
 
     /** 该选关页面所对应的模式。 */
-    mode: constants.Mode = constants.Mode.Main;
+    mode: common.Mode = common.Mode.Main;
 
     /** 当前正在运行的关卡。若当前不存在正在运行的关卡，返回`undefined`。 */
     level: Level | TutorialLevel | undefined;
 
     /** 启动主菜单。 */
-    start(page: constants.MenuPage, mode: constants.Mode = constants.Mode.Main, chapter: number = 1, selectLevel: number = 1) {
+    start(page: common.MenuPage, mode: common.Mode = common.Mode.Main, chapter: number = 1, selectLevel: number = 1) {
         // 设置当前未开启任何关卡
         this.level = void 0;
 
@@ -99,20 +99,20 @@ export class Menu {
         // ===== 玩家使用物品检测 =====
         // 阻止玩家使用除规定外的物品，不阻止开发者
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
-            event.cancel = !event.source.hasTag(constants.AllowInteract);
-            if (constants.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
+            event.cancel = !event.source.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
         });
 
         // ===== 玩家破坏方块检测 =====
         // 阻止玩家破坏一切方块，不阻止开发者
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowBreakBlock);
+            event.cancel = !event.player.hasTag(common.AllowBreakBlock);
         });
 
         // ===== 玩家与方块交互检测 =====
         // 阻止玩家的一切交互，不阻止开发者
         lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowInteract);
+            event.cancel = !event.player.hasTag(common.AllowInteract);
             if (!event.isFirstEvent) return;
 
             // --- 玩家与关卡按钮交互 ---
@@ -247,7 +247,7 @@ export class Menu {
         }
 
         // 其余情况先铺满格子方块
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from, to });
+        lib.BlockUtils.fill({ id: common.CellBlockId, from, to });
 
         // 未通关：铺满格子方块即可，到此为止
         if (!cleared) return;

@@ -6,8 +6,8 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as picross from "./picross";
-import * as constants from "../constants";
-import type { Mode } from "../constants";
+import * as common from "./common";
+import type { Mode } from "./common";
 import type { LevelData } from "./level";
 import { Board, type BoardPolicy } from "./board";
 import { LevelAnimation } from "./animation";
@@ -139,7 +139,7 @@ export class TutorialLevel {
 
         // ===== 玩家使用物品检测 =====
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.afterEvents.itemUse, event => {
-            if (event.itemStack.typeId === constants.QuitLevelId) this.exit();
+            if (event.itemStack.typeId === common.QuitLevelId) this.exit();
         });
 
         // ===== 玩家与方块交互检测 =====
@@ -158,9 +158,9 @@ export class TutorialLevel {
             onFinished: () => {
                 // 给予玩家道具，并放上辅助网格
                 lib.PlayerUtils.getAll().forEach(player => {
-                    lib.ItemUtils.inventory.set(player, 0, constants.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 1, constants.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 8, constants.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
                 this.board.setGrid();
 
