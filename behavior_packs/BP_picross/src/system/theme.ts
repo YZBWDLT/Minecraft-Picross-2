@@ -4,7 +4,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import { themes } from "../registry/theme";
-import { FigureArea, MainArea } from "../constants";
+import { FigureArea, MainArea } from "./common";
 
 /** 默认主题的 ID。 */
 const DefaultThemeId = "goldRush";

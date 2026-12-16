@@ -3,7 +3,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
 import { LevelAnimation } from "./animation";
 import { progress } from "./progress";
@@ -62,9 +62,9 @@ export class Level {
         // ===== 玩家使用物品检测 =====
         // 阻止玩家使用除规定外的物品，不阻止开发者
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
-            event.cancel = !event.source.hasTag(constants.AllowInteract);
-            if (constants.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
-            if (event.itemStack.typeId === constants.QuitLevelId)
+            event.cancel = !event.source.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
+            if (event.itemStack.typeId === common.QuitLevelId)
                 minecraft.system.run(() => {
                     this.exit();
                 });
@@ -100,9 +100,9 @@ export class Level {
             onFinished: () => {
                 // 给予玩家物品
                 lib.PlayerUtils.getAll().forEach(player => {
-                    lib.ItemUtils.inventory.set(player, 0, constants.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 1, constants.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 8, constants.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
                 this.board.setGrid();
             },

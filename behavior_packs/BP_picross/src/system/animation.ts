@@ -4,7 +4,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import type { Board, BoardLayout, BoardVolume } from "./board";
 import type { ClueItem } from "./picross";
 import { theme } from "./theme";
@@ -278,12 +278,12 @@ export class LevelAnimation {
         // 接着逐行铺面板，行线索和锁定格跟着所在行一起出现
         for (const volume of layout.boardRowVolumes) {
             steps.push(() => {
-                lib.BlockUtils.fill({ id: constants.CellBlockId, from: volume.from, to: volume.to }, {});
+                lib.BlockUtils.fill({ id: common.CellBlockId, from: volume.from, to: volume.to }, {});
                 for (const clue of layout.rowClues) {
                     if (clue.row === volume.row) this.placeNumber(clue.location, clue.value);
                 }
                 for (const location of layout.locked) {
-                    if (location.z === volume.from.z) lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+                    if (location.z === volume.from.z) lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
                 }
             });
         }
@@ -293,12 +293,12 @@ export class LevelAnimation {
 
     /** 立刻渲染完成面板布局。 */
     private static renderInstantly(layout: BoardLayout) {
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {});
+        lib.BlockUtils.fill({ id: common.CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {});
 
         for (const clue of layout.rowClues) this.placeNumber(clue.location, clue.value);
         for (const clue of layout.columnClues) this.placeNumber(clue.location, clue.value);
 
-        for (const location of layout.locked) lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+        for (const location of layout.locked) lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
     }
 
     /** 在面板上放一个线索方块。朝向统一为北。 */
@@ -346,8 +346,8 @@ export class LevelAnimation {
                     const location = { x, y: rowRect.from.y, z: rowRect.from.z };
                     const block = lib.BlockUtils.get(location);
                     if (block === undefined) continue;
-                    if (block.typeId === constants.CellMarkedBlockId || block.typeId === constants.CellLockedBlockId) {
-                        lib.BlockUtils.set({ location, id: constants.CellBlockId });
+                    if (block.typeId === common.CellMarkedBlockId || block.typeId === common.CellLockedBlockId) {
+                        lib.BlockUtils.set({ location, id: common.CellBlockId });
                     }
                 }
             });

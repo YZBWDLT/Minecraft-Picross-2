@@ -3,7 +3,7 @@
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
 import { theme } from "./theme";
 
@@ -234,15 +234,15 @@ export class Board {
 
     /** 标记格子方块。 */
     markCell(block: minecraft.Block) {
-        if (block.typeId !== constants.CellBlockId) return;
-        lib.BlockUtils.set({ id: constants.CellMarkedBlockId, location: block.location });
+        if (block.typeId !== common.CellBlockId) return;
+        lib.BlockUtils.set({ id: common.CellMarkedBlockId, location: block.location });
         this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Blank);
     }
 
     /** 取消标记格子方块。 */
     unmarkCell(block: minecraft.Block) {
-        if (block.typeId !== constants.CellMarkedBlockId) return;
-        lib.BlockUtils.set({ id: constants.CellBlockId, location: block.location });
+        if (block.typeId !== common.CellMarkedBlockId) return;
+        lib.BlockUtils.set({ id: common.CellBlockId, location: block.location });
         this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Unknown);
     }
 
@@ -297,8 +297,8 @@ export class Board {
         const { boardVolume, rowClues, columnClues, locked } = this.layout;
 
         // 格子区整片重铺，挖掉的、标记过的一并复原
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from: boardVolume.from, to: boardVolume.to });
-        for (const location of locked) lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+        lib.BlockUtils.fill({ id: common.CellBlockId, from: boardVolume.from, to: boardVolume.to });
+        for (const location of locked) lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
 
         // 数织状态：锁定格不受影响
         for (let row = 0; row < this.game.height; row++) {
@@ -308,7 +308,7 @@ export class Board {
         // 线索方块全部回到未解
         for (const { location } of [...rowClues, ...columnClues]) {
             const block = lib.BlockUtils.get(location);
-            if (block === undefined || !block.hasTag(constants.ClueTag)) continue;
+            if (block === undefined || !block.hasTag(common.ClueTag)) continue;
             this.setClueSolved(block, false);
         }
 
@@ -361,11 +361,11 @@ export class Board {
     /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
     handleBreak(event: minecraft.PlayerBreakBlockBeforeEvent) {
         const { block, player } = event;
-        event.cancel = !player.hasTag(constants.AllowBreakBlock);
+        event.cancel = !player.hasTag(common.AllowBreakBlock);
         if (!this.operable) return;
 
         // 只有格子方块能挖，标记格与锁定格都不行
-        if (!block.hasTag(constants.CellBlockId)) return;
+        if (!block.hasTag(common.CellBlockId)) return;
         const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos)) return;
         if (!this.policy.canBreakCell(pos)) return;
@@ -379,7 +379,7 @@ export class Board {
         const { player, itemStack: item, isFirstEvent, block } = event;
 
         // 默认拦掉一切交互，只给开发者放行
-        event.cancel = !player.hasTag(constants.AllowInteract);
+        event.cancel = !player.hasTag(common.AllowInteract);
         if (!this.operable) return;
 
         // 新一轮交互开始，清掉上一轮记下的方块与本轮锁定的模式
@@ -389,7 +389,7 @@ export class Board {
         }
 
         // --- 1. 用格子方块复原挖错的格子 ---
-        if (item?.typeId === constants.CellBlockId) {
+        if (item?.typeId === common.CellBlockId) {
             const placeLocation = lib.BlockUtils.getPlaceLocation(event);
             const pos = this.toPicrossLocation(placeLocation);
             if (this.isCellLocation(placeLocation) && this.policy.canPlaceCell(pos)) {
@@ -404,7 +404,7 @@ export class Board {
         if (paintMode === undefined) return; // 空手与其它物品都不能标记
 
         // 线索方块：mark 只负责标为已解，erase 只负责标回未解
-        if (block.hasTag(constants.ClueTag)) {
+        if (block.hasTag(common.ClueTag)) {
             const pos = this.toPicrossLocation(block.location);
             if (!this.canMarkClueBlock(pos)) return;
 
@@ -417,9 +417,9 @@ export class Board {
         // 格子方块：mark 把格子方块标成标记的格子方块，erase 把标记的格子方块还原成格子方块
         const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos) || !this.policy.canMarkCell(pos)) return;
-        if (paintMode === "mark" && block.typeId === constants.CellBlockId) {
+        if (paintMode === "mark" && block.typeId === common.CellBlockId) {
             this.paint(player, block, paintMode, () => this.markCell(block));
-        } else if (paintMode === "erase" && block.typeId === constants.CellMarkedBlockId) {
+        } else if (paintMode === "erase" && block.typeId === common.CellMarkedBlockId) {
             this.paint(player, block, paintMode, () => this.unmarkCell(block));
         }
     }
@@ -451,9 +451,9 @@ export class Board {
      */
     private resolvePaintMode(player: minecraft.Player, block: minecraft.Block, tool: string | undefined): PaintMode | undefined {
         // 当使用对应工具时，使用对应模式
-        if (tool === constants.PencilId) return "mark";
-        if (tool === constants.EraserId) return "erase";
-        if (tool !== constants.PencilAndEraserId) return undefined; // 空手与其它物品都不能标记
+        if (tool === common.PencilId) return "mark";
+        if (tool === common.EraserId) return "erase";
+        if (tool !== common.PencilAndEraserId) return undefined; // 空手与其它物品都不能标记
 
         // 如果已经确定过填涂模式，则直接使用之
         const locked = this.lockedPaintModes.get(player.id);
@@ -461,9 +461,9 @@ export class Board {
 
         // 否则，由初始交互的方块的当前状态确定这一笔是标记还是取消，并同步到 lockedPaintModes 中
         let mode: PaintMode | undefined;
-        if (block.typeId === constants.CellBlockId) mode = "mark";
-        else if (block.typeId === constants.CellMarkedBlockId) mode = "erase";
-        else if (block.hasTag(constants.ClueTag)) mode = this.isClueSolved(block) ? "erase" : "mark";
+        if (block.typeId === common.CellBlockId) mode = "mark";
+        else if (block.typeId === common.CellMarkedBlockId) mode = "erase";
+        else if (block.hasTag(common.ClueTag)) mode = this.isClueSolved(block) ? "erase" : "mark";
         if (mode) this.lockedPaintModes.set(player.id, mode);
         return mode;
     }
