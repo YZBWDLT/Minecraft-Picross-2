@@ -7,7 +7,7 @@
         },
         "tutorial": {
             "category": "music",
-            "sounds": [{ "name": "sounds/tutorial", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/tutorial", "volume": 1.5 }]
         },
         "select_common_level": {
             "category": "music",
@@ -27,7 +27,7 @@
         },
         "finish": {
             "category": "music",
-            "sounds": [{ "name": "sounds/finish", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/finish", "volume": 1.4 }]
         },
         "show_picture": {
             "category": "music",
@@ -39,19 +39,19 @@
         },
         "finish_mosaic": {
             "category": "music",
-            "sounds": [{ "name": "sounds/finish_mosaic", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/finish_mosaic", "volume": 0.9 }]
         },
         "unlock_music": {
             "category": "music",
-            "sounds": [{ "name": "sounds/unlock_music", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/unlock_music", "volume": 0.8 }]
         },
         "unlock_background": {
             "category": "music",
-            "sounds": [{ "name": "sounds/unlock_background", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/unlock_background", "volume": 0.8 }]
         },
         "finish_all": {
             "category": "music",
-            "sounds": [{ "name": "sounds/finish_all", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/finish_all", "volume": 1.1 }]
         },
         "game_1": {
             "category": "music",
@@ -63,7 +63,7 @@
         },
         "game_3": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_3", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_3", "volume": 1.1 }]
         },
         "game_4": {
             "category": "music",
@@ -79,51 +79,51 @@
         },
         "game_7": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_7", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_7", "volume": 1.1 }]
         },
         "game_8": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_8", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_8", "volume": 1.1 }]
         },
         "game_9": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_9", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_9", "volume": 0.7 }]
         },
         "game_10": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_10", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_10", "volume": 0.4 }]
         },
         "game_11": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_11", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_11", "volume": 0.4 }]
         },
         "game_12": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_12", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_12", "volume": 0.4 }]
         },
         "game_13": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_13", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_13", "volume": 0.8 }]
         },
         "game_14": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_14", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_14", "volume": 0.4 }]
         },
         "game_15": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_15", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_15", "volume": 0.4 }]
         },
         "game_16": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_16", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_16", "volume": 0.4 }]
         },
         "game_17": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_17", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_17", "volume": 0.8 }]
         },
         "game_18": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_18", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/game_18", "volume": 0.7 }]
         }
     }
 }
