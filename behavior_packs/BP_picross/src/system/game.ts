@@ -4,7 +4,7 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import { Progress } from "./progress";
-import { Theme, ThemeManager } from "./theme";
+import { ThemeManager } from "./theme";
 import { AllowBreakBlock, AllowInteract, MenuPage, Mode, SettingsId } from "./common";
 import { Menu } from "./menu";
 import { PicrossGame } from "./picross";

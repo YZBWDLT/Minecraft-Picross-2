@@ -22,8 +22,8 @@ function mergeChapter(saved, defaults) {
 /** 地图当前的进度，以及它的存取。 */
 export class Progress {
     constructor(game) {
-        this.load();
         this.game = game;
+        this.load();
     }
     /** 所属的游戏实例。 */
     game;
