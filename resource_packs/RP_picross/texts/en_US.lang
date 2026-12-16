@@ -253,6 +253,22 @@ levelName.scream=§aScream §bDrink
 levelName.roast_chicken=§4Roast Chicken
 levelName.ema=§aEma
 levelName.revolver=§i§lRevolver
+### 第 6 章
+levelName.runner_zhang=§6I still miss you~
+levelName.slot_machine=§e§oSlot Machine
+levelName.lighthouse=§3Lighthouse
+levelName.hot_air_balloon=§4§lHot Air Balloon
+levelName.corn=§gCorn
+levelName.angry_bird=§cAngry Bird
+levelName.news=§sNews
+levelName.tiger=§6Tiger
+levelName.music_box=§uMusic box
+levelName.paper_windmill=§bPaper Windmill
+levelName.crazy_dave=§a§oWabibabo
+levelName.panda=Panda
+levelName.US_Capitol=§iUS Capitol Congress Building
+levelName.magic_lamp=§dAladdin and His Wonderful Lamp
+levelName.chameleon=§aCha§bmel§ceon
 ### Levels in Picross 1
 levelName.picross1Levels.1-1=§aCreeper
 levelName.picross1Levels.1-2=§6Power Source

@@ -74,8 +74,19 @@ import {
     phonograph,
     football_helmet,
     mailbox,
+    runner_zhang,
+    slot_machine,
+    lighthouse,
+    hot_air_balloon,
+    corn,
+    angry_bird,
+    news,
+    tiger,
+    music_box,
+    paper_windmill,
 } from "../levels/15x15";
 import { suicide, scream, roast_chicken, ema, revolver } from "../levels/20x15";
+import { crazy_dave, panda, US_Capitol, magic_lamp, chameleon } from "../levels/20x20";
 import {
     ClueTestLevel1,
     ClueTestLevel2,
@@ -149,6 +160,23 @@ export const levels: Record<Mode, LevelData[][]> = {
             roast_chicken,
             ema,
             revolver,
+        ],
+        [
+            runner_zhang,
+            slot_machine,
+            lighthouse,
+            hot_air_balloon,
+            corn,
+            angry_bird,
+            news,
+            tiger,
+            music_box,
+            paper_windmill,
+            crazy_dave,
+            panda,
+            US_Capitol,
+            magic_lamp,
+            chameleon,
         ],
     ],
 

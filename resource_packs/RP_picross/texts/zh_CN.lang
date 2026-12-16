@@ -253,6 +253,22 @@ levelName.scream=§a尖叫§b饮料
 levelName.roast_chicken=§4烤鸡
 levelName.ema=§a绘马
 levelName.revolver=§i§l左轮手枪
+### 第 6 章
+levelName.runner_zhang=§6咱们就练起来！
+levelName.slot_machine=§e§o老虎机
+levelName.lighthouse=§3灯塔
+levelName.hot_air_balloon=§4§l热气球
+levelName.corn=§g玉米
+levelName.angry_bird=§c愤怒的小鸟
+levelName.news=§s新闻
+levelName.tiger=§6老虎
+levelName.music_box=§u八音盒
+levelName.paper_windmill=§b纸风车
+levelName.crazy_dave=§a§o疯狂戴夫
+levelName.panda=熊猫
+levelName.US_Capitol=§i国会大厦
+levelName.magic_lamp=§d阿拉丁神灯
+levelName.chameleon=§a变§b色§c龙
 ### Picross 1 的关卡
 levelName.picross1Levels.1-1=§a苦力怕
 levelName.picross1Levels.1-2=§6电源
