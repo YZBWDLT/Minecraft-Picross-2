@@ -21,6 +21,13 @@ function mergeChapter(saved, defaults) {
 }
 /** 地图当前的进度，以及它的存取。 */
 export class Progress {
+    constructor(game) {
+        this.load();
+        this.game = game;
+    }
+    /** 所属的游戏实例。 */
+    game;
+    // #region - 通关记录
     /** 各模式的章节进度表，形状与 levels 严格对应。
      * @remarks 第 1 层是章节，第 2 层是章节内的关卡，索引均从 0 起。
      */
@@ -41,6 +48,8 @@ export class Progress {
         chapterCleared[level - 1] = cleared;
         this.save();
     }
+    // #endregion
+    // #region - 存储
     /** 把进度写进世界。 */
     save() {
         world.setDynamicProperty("picross:progress", JSON.stringify(this.cleared));
@@ -62,5 +71,3 @@ export class Progress {
         }
     }
 }
-/** 当前进度。 */
-export const progress = new Progress();

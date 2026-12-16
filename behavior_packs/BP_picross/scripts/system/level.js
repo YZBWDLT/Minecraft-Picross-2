@@ -2,19 +2,19 @@
 // 游戏关卡本身的定义：关卡流程（开场、结束、退场）与进度。面板操作交给 Board。
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
 import { LevelAnimation } from "./animation";
-import { progress } from "./progress";
 import { Board } from "./board";
 /** 代表一个普通关卡。 */
 export class Level {
-    constructor(menu, data, level) {
+    constructor(game, menu, data, level) {
+        this.game = game;
         this.menu = menu;
-        this.game = new picross.PicrossGame(data, data);
-        this.board = new Board(this.game);
+        this.puzzle = new picross.PicrossGame(data, data);
+        this.board = new Board(game, this.puzzle);
         this.board.onChanged = () => {
-            if (this.game.isSolved())
+            if (this.puzzle.isSolved())
                 this.finish();
         };
         this.figureStructureId = data.figureStructureId;
@@ -23,10 +23,12 @@ export class Level {
         this.activate();
         this.start();
     }
+    /** 所属的游戏实例。 */
+    game;
     /** 该关卡对应的选关界面。 */
     menu;
     /** 代表本关使用的数织实例。 */
-    game;
+    puzzle;
     /** 本关的面板。 */
     board;
     /** 通关后展示的图案结构 ID。 */
@@ -43,10 +45,10 @@ export class Level {
         // ===== 玩家使用物品检测 =====
         // 阻止玩家使用除规定外的物品，不阻止开发者
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
-            event.cancel = !event.source.hasTag(constants.AllowInteract);
-            if (constants.AllowedItems.includes(event.itemStack.typeId))
+            event.cancel = !event.source.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(event.itemStack.typeId))
                 event.cancel = false;
-            if (event.itemStack.typeId === constants.QuitLevelId)
+            if (event.itemStack.typeId === common.QuitLevelId)
                 minecraft.system.run(() => {
                     this.exit();
                 });
@@ -72,9 +74,9 @@ export class Level {
             onFinished: () => {
                 // 给予玩家物品
                 lib.PlayerUtils.getAll().forEach(player => {
-                    lib.ItemUtils.inventory.set(player, 0, constants.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 1, constants.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 8, constants.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
                 this.board.setGrid();
             },
@@ -88,7 +90,7 @@ export class Level {
         // 禁止玩家操作面板
         this.board.operable = false;
         // 标记关卡已完成
-        progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
+        this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
         // 撤销辅助网格
         this.board.removeGrid();
         // 移除玩家的所有物品

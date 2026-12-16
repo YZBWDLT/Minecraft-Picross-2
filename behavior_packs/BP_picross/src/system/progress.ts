@@ -4,6 +4,7 @@
 import { world } from "@minecraft/server";
 import type { Mode } from "./common";
 import { levels } from "../registry/levels";
+import type { MinecraftPicrossGame } from "./game";
 
 /** 从关卡注册表派生一份全未通关的默认进度表。 */
 function createProgress(): Record<Mode, boolean[][]> {
@@ -26,6 +27,16 @@ function mergeChapter(saved: readonly boolean[] | undefined, defaults: readonly 
 
 /** 地图当前的进度，以及它的存取。 */
 export class Progress {
+    constructor(game: MinecraftPicrossGame) {
+        this.load();
+        this.game = game;
+    }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
+    // #region - 通关记录
+
     /** 各模式的章节进度表，形状与 levels 严格对应。
      * @remarks 第 1 层是章节，第 2 层是章节内的关卡，索引均从 0 起。
      */
@@ -49,6 +60,9 @@ export class Progress {
         this.save();
     }
 
+    // #endregion
+    // #region - 存储
+
     /** 把进度写进世界。 */
     save(): void {
         world.setDynamicProperty("picross:progress", JSON.stringify(this.cleared));
@@ -70,7 +84,6 @@ export class Progress {
             this.cleared[mode] = this.cleared[mode].map((chapter, index) => mergeChapter(saved[mode]?.[index], chapter));
         }
     }
-}
 
-/** 当前进度。 */
-export const progress = new Progress();
+    // #endregion
+}

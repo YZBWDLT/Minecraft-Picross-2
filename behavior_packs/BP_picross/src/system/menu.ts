@@ -6,19 +6,22 @@ import * as lib from "../lib";
 import * as common from "./common";
 import * as picross from "./picross";
 import { levels } from "../registry/levels";
-import { progress } from "./progress";
 import { Level } from "./level";
 import { TutorialLevel } from "./tutorial";
 import { tutorialSteps } from "../registry/tutorialSteps";
-import { theme } from "./theme";
+import type { MinecraftPicrossGame } from "./game";
 
 /** 代表一个菜单关卡。 */
 export class Menu {
-    constructor() {
+    constructor(game: MinecraftPicrossGame) {
+        this.game = game;
         // 先挂监听再启动：start 里会在动作栏开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
         this.start(common.MenuPage.ChooseLevel);
     }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
 
     /** 当前所处的页面。 */
     page: common.MenuPage = common.MenuPage.MainMenu;
@@ -63,7 +66,7 @@ export class Menu {
         const levelData = levels[this.mode][this.chapter]?.[level - 1];
         if (!levelData)
             return minecraft.world.sendMessage(`§c不合法的关卡。请确认关卡 ${this.mode}: ${this.chapter}-${level} 是否存在`);
-        this.level = new Level(this, levelData, level);
+        this.level = new Level(this.game, this, levelData, level);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
 
         // 清除原有实体
@@ -75,7 +78,7 @@ export class Menu {
     startTutorial() {
         const levelData = levels[this.mode][0]?.[0];
         if (!levelData) return minecraft.world.sendMessage(`§c当前模式没有教程关卡。`);
-        this.level = new TutorialLevel(this, this.mode, levelData, tutorialSteps[this.mode]);
+        this.level = new TutorialLevel(this.game, this, this.mode, levelData, tutorialSteps[this.mode]);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
 
         // 清除原有实体
@@ -87,6 +90,7 @@ export class Menu {
     initPlayer(player: minecraft.Player) {
         player.playMusic("select_common_level", { loop: true, fade: 1 });
         lib.ItemUtils.removeItem(player);
+        const theme = this.game.themeManager.current;
         player.teleport(theme.getOffsetLocation(0, 1, 22), { facingLocation: theme.getOffsetLocation(0, 1, 0) });
     }
 
@@ -229,15 +233,15 @@ export class Menu {
         this.showLevelData(level);
 
         // 还原上一张图案覆盖的场景
-        theme.loadFigureArea();
+        this.game.themeManager.current.loadFigureArea();
 
         // 图案的中心位于面板中心向 -z 方向偏移 10 格处
         const width = levelData.columnClues.length;
         const height = levelData.rowClues.length;
-        const from = theme.getOffsetLocation(-Math.floor(width / 2), 0, -10 - Math.floor(height / 2));
+        const from = this.game.themeManager.current.getOffsetLocation(-Math.floor(width / 2), 0, -10 - Math.floor(height / 2));
         const to = { x: from.x + width - 1, y: from.y, z: from.z + height - 1 };
 
-        const cleared = progress.isCleared(this.mode, this.chapter, level);
+        const cleared = this.game.progress.isCleared(this.mode, this.chapter, level);
 
         // 已通关且有图案结构：直接加载这关的图案
         const structureId = levelData.figureStructureId;
@@ -268,6 +272,7 @@ export class Menu {
     /** 摆放选关界面的 15 个关卡按钮、翻页条、退出按钮与教程按钮。 */
     placeButtons(resetPage = true) {
         const LevelButtonGrid = { columns: 5, spacing: 5, firstX: -10, firstZ: 4 };
+        const theme = this.game.themeManager.current;
 
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
@@ -287,7 +292,7 @@ export class Menu {
             );
 
             // 显示其通关状态
-            levelButtonEntity.setProperty("picross:solved", progress.isCleared(this.mode, this.chapter, level));
+            levelButtonEntity.setProperty("picross:solved", this.game.progress.isCleared(this.mode, this.chapter, level));
         }
 
         // 翻页条
@@ -303,7 +308,6 @@ export class Menu {
         }
 
         // 退出与教程按钮
-
         lib.EntityUtils.add("picross:level_button_quit", theme.getOffsetLocation(-14.5, 1, 1.5));
         lib.EntityUtils.add("picross:level_button_tutorial", theme.getOffsetLocation(15.5, 1, 1.5));
     }
@@ -316,7 +320,7 @@ export class Menu {
         const width = levelData.columnClues.length;
         const height = levelData.rowClues.length;
         // 未通关的关卡不剧透名字
-        const name = progress.isCleared(this.mode, this.chapter, level) ? { translate: levelData.name } : { text: "???" };
+        const name = this.game.progress.isCleared(this.mode, this.chapter, level) ? { translate: levelData.name } : { text: "???" };
         const message = {
             rawtext: [{ text: `${this.chapter}-${level} | ` }, name, { text: ` §r(${width}x${height})` }],
         };

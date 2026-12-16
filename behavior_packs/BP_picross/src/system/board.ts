@@ -5,7 +5,7 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as common from "./common";
 import * as picross from "./picross";
-import { theme } from "./theme";
+import type { MinecraftPicrossGame } from "./game";
 
 /** 关卡的面板布局。 */
 export interface BoardLayout {
@@ -81,9 +81,17 @@ const OpenBoardPolicy: BoardPolicy = {
 
 /** 代表一个游戏面板。负责布局、方块改写与玩家交互，不含关卡流程。 */
 export class Board {
-    constructor(readonly game: picross.PicrossGame) {
-        this.layout = Board.getLayout(game);
+    constructor(game: MinecraftPicrossGame, puzzle: picross.PicrossGame) {
+        this.game = game;
+        this.puzzle = puzzle;
+        this.layout = Board.getLayout(game, puzzle);
     }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
+    /** 本面板对应的数织实例。 */
+    readonly puzzle: picross.PicrossGame;
 
     /** 面板的布局。 */
     readonly layout: BoardLayout;
@@ -105,9 +113,9 @@ export class Board {
 
     // ===== 面板布局 =====
 
-    static getLayout(game: picross.PicrossGame): BoardLayout {
-        const rowClues = game.rowClues;
-        const columnClues = game.columnClues;
+    static getLayout(game: MinecraftPicrossGame, puzzle: picross.PicrossGame): BoardLayout {
+        const rowClues = puzzle.rowClues;
+        const columnClues = puzzle.columnClues;
         const height = rowClues.length;
         const width = columnClues.length;
         if (height === 0 || width === 0) throw new Error("面板尺寸为 0，无法放置面板");
@@ -122,7 +130,7 @@ export class Board {
 
         const panelWidth = width + clueColumns;
         const panelHeight = height + clueRows;
-        const center = theme.boardCenter;
+        const center = game.themeManager.current.boardCenter;
 
         // 将面板放在正中间
         const boardX = center.x - Math.floor(panelWidth / 2) + clueColumns;
@@ -171,7 +179,7 @@ export class Board {
         }
 
         // 锁定格直接由行列坐标换算
-        const locked = game.getLockedCells().map(position => ({
+        const locked = puzzle.getLockedCells().map(position => ({
             x: position.column + boardX,
             y: cellY,
             z: position.row + boardZ,
@@ -208,7 +216,7 @@ export class Board {
 
     /** 面板坐标是否落在面板范围内。 */
     contains(pos: picross.CellPos): boolean {
-        return pos.row >= 0 && pos.row < this.game.height && pos.column >= 0 && pos.column < this.game.width;
+        return pos.row >= 0 && pos.row < this.puzzle.height && pos.column >= 0 && pos.column < this.puzzle.width;
     }
 
     /** 世界坐标是否落在面板格子上。 */
@@ -248,9 +256,9 @@ export class Board {
 
     /** 把状态写进数织实例，并通知外部。 */
     private applyCellState(pos: picross.CellPos, state: picross.CellState) {
-        if (state === picross.CellState.Blank) this.game.markBlank(pos.row, pos.column);
-        else if (state === picross.CellState.Filled) this.game.markFilled(pos.row, pos.column);
-        else this.game.markUnknown(pos.row, pos.column);
+        if (state === picross.CellState.Blank) this.puzzle.markBlank(pos.row, pos.column);
+        else if (state === picross.CellState.Filled) this.puzzle.markFilled(pos.row, pos.column);
+        else this.puzzle.markUnknown(pos.row, pos.column);
         this.onChanged?.();
     }
 
@@ -301,8 +309,8 @@ export class Board {
         for (const location of locked) lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
 
         // 数织状态：锁定格不受影响
-        for (let row = 0; row < this.game.height; row++) {
-            for (let column = 0; column < this.game.width; column++) this.game.markUnknown(row, column);
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) this.puzzle.markUnknown(row, column);
         }
 
         // 线索方块全部回到未解
@@ -426,8 +434,8 @@ export class Board {
 
     /** 线索方块是否允许被标记。 */
     private canMarkClueBlock(pos: picross.CellPos): boolean {
-        if (pos.row >= 0 && pos.row < this.game.height && pos.column < 0) return this.policy.canMarkClue("row", pos.row);
-        if (pos.column >= 0 && pos.column < this.game.width && pos.row < 0) return this.policy.canMarkClue("column", pos.column);
+        if (pos.row >= 0 && pos.row < this.puzzle.height && pos.column < 0) return this.policy.canMarkClue("row", pos.row);
+        if (pos.column >= 0 && pos.column < this.puzzle.width && pos.row < 0) return this.policy.canMarkClue("column", pos.column);
         return false;
     }
 

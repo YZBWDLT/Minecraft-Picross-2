@@ -125,8 +125,8 @@ const mainTutorialSteps: TutorialLevelStep[] = [
         wait: (level, time) => {
             if (time === 100)
                 lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step15.waiting" } });
-            const game = level.game;
-            return game.getCellState(1, 1) === picross.CellState.Filled && game.getCellState(1, 3) === picross.CellState.Filled;
+            const puzzle = level.puzzle;
+            return puzzle.getCellState(1, 1) === picross.CellState.Filled && puzzle.getCellState(1, 3) === picross.CellState.Filled;
         },
     },
     {
@@ -142,7 +142,7 @@ const mainTutorialSteps: TutorialLevelStep[] = [
         wait: (level, time) => {
             if (time === 100)
                 lib.PlayerUtils.broadcast({ sound: "random.pop", message: { translate: "chat.tutorial.main.step16.waiting" } });
-            return level.game.isSolved();
+            return level.puzzle.isSolved();
         },
     },
     {

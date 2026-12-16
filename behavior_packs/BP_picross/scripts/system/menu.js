@@ -2,31 +2,32 @@
 // 主菜单界面与选关界面。作为广义上的“关卡”，它负责摆放选关实体并启动具体的关卡。
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
 import { levels } from "../registry/levels";
-import { progress } from "./progress";
 import { Level } from "./level";
 import { TutorialLevel } from "./tutorial";
 import { tutorialSteps } from "../registry/tutorialSteps";
-import { theme } from "./theme";
 /** 代表一个菜单关卡。 */
 export class Menu {
-    constructor() {
+    constructor(game) {
+        this.game = game;
         // 先挂监听再启动：start 里会在动作栏开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
-        this.start(constants.MenuPage.ChooseLevel);
+        this.start(common.MenuPage.ChooseLevel);
     }
+    /** 所属的游戏实例。 */
+    game;
     /** 当前所处的页面。 */
-    page = constants.MenuPage.MainMenu;
+    page = common.MenuPage.MainMenu;
     /** 当前页面所开启的章节。 */
     chapter = 1;
     /** 该选关页面所对应的模式。 */
-    mode = constants.Mode.Main;
+    mode = common.Mode.Main;
     /** 当前正在运行的关卡。若当前不存在正在运行的关卡，返回`undefined`。 */
     level;
     /** 启动主菜单。 */
-    start(page, mode = constants.Mode.Main, chapter = 1, selectLevel = 1) {
+    start(page, mode = common.Mode.Main, chapter = 1, selectLevel = 1) {
         // 设置当前未开启任何关卡
         this.level = void 0;
         // 设置菜单状态
@@ -50,7 +51,7 @@ export class Menu {
         const levelData = levels[this.mode][this.chapter]?.[level - 1];
         if (!levelData)
             return minecraft.world.sendMessage(`§c不合法的关卡。请确认关卡 ${this.mode}: ${this.chapter}-${level} 是否存在`);
-        this.level = new Level(this, levelData, level);
+        this.level = new Level(this.game, this, levelData, level);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
@@ -61,7 +62,7 @@ export class Menu {
         const levelData = levels[this.mode][0]?.[0];
         if (!levelData)
             return minecraft.world.sendMessage(`§c当前模式没有教程关卡。`);
-        this.level = new TutorialLevel(this, this.mode, levelData, tutorialSteps[this.mode]);
+        this.level = new TutorialLevel(this.game, this, this.mode, levelData, tutorialSteps[this.mode]);
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
@@ -71,6 +72,7 @@ export class Menu {
     initPlayer(player) {
         player.playMusic("select_common_level", { loop: true, fade: 1 });
         lib.ItemUtils.removeItem(player);
+        const theme = this.game.themeManager.current;
         player.teleport(theme.getOffsetLocation(0, 1, 22), { facingLocation: theme.getOffsetLocation(0, 1, 0) });
     }
     /** 清空上一阶段的时间线与事件，重新挂上主菜单需要的监听。 */
@@ -81,19 +83,19 @@ export class Menu {
         // ===== 玩家使用物品检测 =====
         // 阻止玩家使用除规定外的物品，不阻止开发者
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
-            event.cancel = !event.source.hasTag(constants.AllowInteract);
-            if (constants.AllowedItems.includes(event.itemStack.typeId))
+            event.cancel = !event.source.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(event.itemStack.typeId))
                 event.cancel = false;
         });
         // ===== 玩家破坏方块检测 =====
         // 阻止玩家破坏一切方块，不阻止开发者
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowBreakBlock);
+            event.cancel = !event.player.hasTag(common.AllowBreakBlock);
         });
         // ===== 玩家与方块交互检测 =====
         // 阻止玩家的一切交互，不阻止开发者
         lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => {
-            event.cancel = !event.player.hasTag(constants.AllowInteract);
+            event.cancel = !event.player.hasTag(common.AllowInteract);
             if (!event.isFirstEvent)
                 return;
             // --- 玩家与关卡按钮交互 ---
@@ -202,13 +204,13 @@ export class Menu {
         // 在动作栏显示这一关的信息
         this.showLevelData(level);
         // 还原上一张图案覆盖的场景
-        theme.loadFigureArea();
+        this.game.themeManager.current.loadFigureArea();
         // 图案的中心位于面板中心向 -z 方向偏移 10 格处
         const width = levelData.columnClues.length;
         const height = levelData.rowClues.length;
-        const from = theme.getOffsetLocation(-Math.floor(width / 2), 0, -10 - Math.floor(height / 2));
+        const from = this.game.themeManager.current.getOffsetLocation(-Math.floor(width / 2), 0, -10 - Math.floor(height / 2));
         const to = { x: from.x + width - 1, y: from.y, z: from.z + height - 1 };
-        const cleared = progress.isCleared(this.mode, this.chapter, level);
+        const cleared = this.game.progress.isCleared(this.mode, this.chapter, level);
         // 已通关且有图案结构：直接加载这关的图案
         const structureId = levelData.figureStructureId;
         if (cleared && structureId !== undefined) {
@@ -216,7 +218,7 @@ export class Menu {
             return;
         }
         // 其余情况先铺满格子方块
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from, to });
+        lib.BlockUtils.fill({ id: common.CellBlockId, from, to });
         // 未通关：铺满格子方块即可，到此为止
         if (!cleared)
             return;
@@ -238,6 +240,7 @@ export class Menu {
     /** 摆放选关界面的 15 个关卡按钮、翻页条、退出按钮与教程按钮。 */
     placeButtons(resetPage = true) {
         const LevelButtonGrid = { columns: 5, spacing: 5, firstX: -10, firstZ: 4 };
+        const theme = this.game.themeManager.current;
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
         // 关卡实体
@@ -248,7 +251,7 @@ export class Menu {
             const levelButtonEntity = lib.EntityUtils.add(`picross:level_button_${level}`, theme.getOffsetLocation(LevelButtonGrid.firstX + column * LevelButtonGrid.spacing + 0.5, // 这里加0.5做实体生成位置中心化
             1, LevelButtonGrid.firstZ + row * LevelButtonGrid.spacing + 0.5));
             // 显示其通关状态
-            levelButtonEntity.setProperty("picross:solved", progress.isCleared(this.mode, this.chapter, level));
+            levelButtonEntity.setProperty("picross:solved", this.game.progress.isCleared(this.mode, this.chapter, level));
         }
         // 翻页条
         // 教程永远是第 0 章，不单独占一页，所以页数 = 章节数 - 1；只有 1 页时不需要翻页
@@ -273,7 +276,7 @@ export class Menu {
         const width = levelData.columnClues.length;
         const height = levelData.rowClues.length;
         // 未通关的关卡不剧透名字
-        const name = progress.isCleared(this.mode, this.chapter, level) ? { translate: levelData.name } : { text: "???" };
+        const name = this.game.progress.isCleared(this.mode, this.chapter, level) ? { translate: levelData.name } : { text: "???" };
         const message = {
             rawtext: [{ text: `${this.chapter}-${level} | ` }, name, { text: ` §r(${width}x${height})` }],
         };

@@ -13,6 +13,7 @@ import { Board, type BoardPolicy } from "./board";
 import { LevelAnimation } from "./animation";
 import { defaultAnimationSettings } from "./animation";
 import type { Menu } from "./menu";
+import type { MinecraftPicrossGame } from "./game";
 
 /** 代表一个教程关卡的每一步。 */
 export interface TutorialLevelStep {
@@ -33,20 +34,24 @@ export interface TutorialLevelStep {
 
 /** 代表一个教程关卡。 */
 export class TutorialLevel {
-    constructor(menu: Menu, mode: Mode, data: LevelData, steps: readonly TutorialLevelStep[]) {
+    constructor(game: MinecraftPicrossGame, menu: Menu, mode: Mode, data: LevelData, steps: readonly TutorialLevelStep[]) {
+        this.game = game;
         this.menu = menu;
         this.mode = mode;
         this.steps = steps;
         this.name = data.name;
         this.figureStructureId = data.figureStructureId;
-        this.game = new picross.PicrossGame(data, data);
-        this.board = new Board(this.game);
+        this.puzzle = new picross.PicrossGame(data, data);
+        this.board = new Board(game, this.puzzle);
         this.board.policy = this.policy;
 
         // 先挂监听再启动：start 里会开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
         this.start();
     }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
 
     /** 该教程对应的选关界面。 */
     readonly menu: Menu;
@@ -58,7 +63,7 @@ export class TutorialLevel {
     readonly steps: readonly TutorialLevelStep[];
 
     /** 代表本关使用的数织实例。 */
-    readonly game: picross.PicrossGame;
+    readonly puzzle: picross.PicrossGame;
 
     /** 本关的面板。 */
     readonly board: Board;
@@ -265,7 +270,7 @@ export class TutorialLevel {
     /** 判断一行的若干格子是否都处于同一状态。 */
     isRowAllInSameState(row: number, from: number, to: number, state: picross.CellState): boolean {
         for (let column = from; column <= to; column++) {
-            if (this.game.getCellState(row, column) !== state) return false;
+            if (this.puzzle.getCellState(row, column) !== state) return false;
         }
         return true;
     }

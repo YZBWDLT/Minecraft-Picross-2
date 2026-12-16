@@ -2,9 +2,8 @@
 // 面板的几何定义、布局计算与面板操作。
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
+import * as common from "./common";
 import * as picross from "./picross";
-import { theme } from "./theme";
 /** 允许一切操作的面板规则。 */
 const OpenBoardPolicy = {
     canBreakCell: () => true,
@@ -14,11 +13,15 @@ const OpenBoardPolicy = {
 };
 /** 代表一个游戏面板。负责布局、方块改写与玩家交互，不含关卡流程。 */
 export class Board {
-    game;
-    constructor(game) {
+    constructor(game, puzzle) {
         this.game = game;
-        this.layout = Board.getLayout(game);
+        this.puzzle = puzzle;
+        this.layout = Board.getLayout(game, puzzle);
     }
+    /** 所属的游戏实例。 */
+    game;
+    /** 本面板对应的数织实例。 */
+    puzzle;
     /** 面板的布局。 */
     layout;
     /** 面板是否可操作。播放动画时会临时关闭。 */
@@ -32,9 +35,9 @@ export class Board {
     /** 每位玩家本轮按住期间锁定的填涂模式，只有「铅笔和橡皮」会用到。 */
     lockedPaintModes = new Map();
     // ===== 面板布局 =====
-    static getLayout(game) {
-        const rowClues = game.rowClues;
-        const columnClues = game.columnClues;
+    static getLayout(game, puzzle) {
+        const rowClues = puzzle.rowClues;
+        const columnClues = puzzle.columnClues;
         const height = rowClues.length;
         const width = columnClues.length;
         if (height === 0 || width === 0)
@@ -47,7 +50,7 @@ export class Board {
         const clueRows = Math.max(...columns.map(clue => clue.length));
         const panelWidth = width + clueColumns;
         const panelHeight = height + clueRows;
-        const center = theme.boardCenter;
+        const center = game.themeManager.current.boardCenter;
         // 将面板放在正中间
         const boardX = center.x - Math.floor(panelWidth / 2) + clueColumns;
         const boardZ = center.z - Math.floor(panelHeight / 2) + clueRows;
@@ -95,7 +98,7 @@ export class Board {
             }
         }
         // 锁定格直接由行列坐标换算
-        const locked = game.getLockedCells().map(position => ({
+        const locked = puzzle.getLockedCells().map(position => ({
             x: position.column + boardX,
             y: cellY,
             z: position.row + boardZ,
@@ -127,7 +130,7 @@ export class Board {
     }
     /** 面板坐标是否落在面板范围内。 */
     contains(pos) {
-        return pos.row >= 0 && pos.row < this.game.height && pos.column >= 0 && pos.column < this.game.width;
+        return pos.row >= 0 && pos.row < this.puzzle.height && pos.column >= 0 && pos.column < this.puzzle.width;
     }
     /** 世界坐标是否落在面板格子上。 */
     isCellLocation(location) {
@@ -150,26 +153,26 @@ export class Board {
     }
     /** 标记格子方块。 */
     markCell(block) {
-        if (block.typeId !== constants.CellBlockId)
+        if (block.typeId !== common.CellBlockId)
             return;
-        lib.BlockUtils.set({ id: constants.CellMarkedBlockId, location: block.location });
+        lib.BlockUtils.set({ id: common.CellMarkedBlockId, location: block.location });
         this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Blank);
     }
     /** 取消标记格子方块。 */
     unmarkCell(block) {
-        if (block.typeId !== constants.CellMarkedBlockId)
+        if (block.typeId !== common.CellMarkedBlockId)
             return;
-        lib.BlockUtils.set({ id: constants.CellBlockId, location: block.location });
+        lib.BlockUtils.set({ id: common.CellBlockId, location: block.location });
         this.applyCellState(this.toPicrossLocation(block.location), picross.CellState.Unknown);
     }
     /** 把状态写进数织实例，并通知外部。 */
     applyCellState(pos, state) {
         if (state === picross.CellState.Blank)
-            this.game.markBlank(pos.row, pos.column);
+            this.puzzle.markBlank(pos.row, pos.column);
         else if (state === picross.CellState.Filled)
-            this.game.markFilled(pos.row, pos.column);
+            this.puzzle.markFilled(pos.row, pos.column);
         else
-            this.game.markUnknown(pos.row, pos.column);
+            this.puzzle.markUnknown(pos.row, pos.column);
         this.onChanged?.();
     }
     // ===== 线索操作 =====
@@ -210,18 +213,18 @@ export class Board {
     reset() {
         const { boardVolume, rowClues, columnClues, locked } = this.layout;
         // 格子区整片重铺，挖掉的、标记过的一并复原
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from: boardVolume.from, to: boardVolume.to });
+        lib.BlockUtils.fill({ id: common.CellBlockId, from: boardVolume.from, to: boardVolume.to });
         for (const location of locked)
-            lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+            lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
         // 数织状态：锁定格不受影响
-        for (let row = 0; row < this.game.height; row++) {
-            for (let column = 0; column < this.game.width; column++)
-                this.game.markUnknown(row, column);
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++)
+                this.puzzle.markUnknown(row, column);
         }
         // 线索方块全部回到未解
         for (const { location } of [...rowClues, ...columnClues]) {
             const block = lib.BlockUtils.get(location);
-            if (block === undefined || !block.hasTag(constants.ClueTag))
+            if (block === undefined || !block.hasTag(common.ClueTag))
                 continue;
             this.setClueSolved(block, false);
         }
@@ -268,11 +271,11 @@ export class Board {
     /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
     handleBreak(event) {
         const { block, player } = event;
-        event.cancel = !player.hasTag(constants.AllowBreakBlock);
+        event.cancel = !player.hasTag(common.AllowBreakBlock);
         if (!this.operable)
             return;
         // 只有格子方块能挖，标记格与锁定格都不行
-        if (!block.hasTag(constants.CellBlockId))
+        if (!block.hasTag(common.CellBlockId))
             return;
         const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos))
@@ -286,7 +289,7 @@ export class Board {
     handleInteract(event) {
         const { player, itemStack: item, isFirstEvent, block } = event;
         // 默认拦掉一切交互，只给开发者放行
-        event.cancel = !player.hasTag(constants.AllowInteract);
+        event.cancel = !player.hasTag(common.AllowInteract);
         if (!this.operable)
             return;
         // 新一轮交互开始，清掉上一轮记下的方块与本轮锁定的模式
@@ -295,7 +298,7 @@ export class Board {
             this.lockedPaintModes.delete(player.id);
         }
         // --- 1. 用格子方块复原挖错的格子 ---
-        if (item?.typeId === constants.CellBlockId) {
+        if (item?.typeId === common.CellBlockId) {
             const placeLocation = lib.BlockUtils.getPlaceLocation(event);
             const pos = this.toPicrossLocation(placeLocation);
             if (this.isCellLocation(placeLocation) && this.policy.canPlaceCell(pos)) {
@@ -309,7 +312,7 @@ export class Board {
         if (paintMode === undefined)
             return; // 空手与其它物品都不能标记
         // 线索方块：mark 只负责标为已解，erase 只负责标回未解
-        if (block.hasTag(constants.ClueTag)) {
+        if (block.hasTag(common.ClueTag)) {
             const pos = this.toPicrossLocation(block.location);
             if (!this.canMarkClueBlock(pos))
                 return;
@@ -323,18 +326,18 @@ export class Board {
         const pos = this.toPicrossLocation(block.location);
         if (!this.contains(pos) || !this.policy.canMarkCell(pos))
             return;
-        if (paintMode === "mark" && block.typeId === constants.CellBlockId) {
+        if (paintMode === "mark" && block.typeId === common.CellBlockId) {
             this.paint(player, block, paintMode, () => this.markCell(block));
         }
-        else if (paintMode === "erase" && block.typeId === constants.CellMarkedBlockId) {
+        else if (paintMode === "erase" && block.typeId === common.CellMarkedBlockId) {
             this.paint(player, block, paintMode, () => this.unmarkCell(block));
         }
     }
     /** 线索方块是否允许被标记。 */
     canMarkClueBlock(pos) {
-        if (pos.row >= 0 && pos.row < this.game.height && pos.column < 0)
+        if (pos.row >= 0 && pos.row < this.puzzle.height && pos.column < 0)
             return this.policy.canMarkClue("row", pos.row);
-        if (pos.column >= 0 && pos.column < this.game.width && pos.row < 0)
+        if (pos.column >= 0 && pos.column < this.puzzle.width && pos.row < 0)
             return this.policy.canMarkClue("column", pos.column);
         return false;
     }
@@ -358,11 +361,11 @@ export class Board {
      */
     resolvePaintMode(player, block, tool) {
         // 当使用对应工具时，使用对应模式
-        if (tool === constants.PencilId)
+        if (tool === common.PencilId)
             return "mark";
-        if (tool === constants.EraserId)
+        if (tool === common.EraserId)
             return "erase";
-        if (tool !== constants.PencilAndEraserId)
+        if (tool !== common.PencilAndEraserId)
             return undefined; // 空手与其它物品都不能标记
         // 如果已经确定过填涂模式，则直接使用之
         const locked = this.lockedPaintModes.get(player.id);
@@ -370,11 +373,11 @@ export class Board {
             return locked;
         // 否则，由初始交互的方块的当前状态确定这一笔是标记还是取消，并同步到 lockedPaintModes 中
         let mode;
-        if (block.typeId === constants.CellBlockId)
+        if (block.typeId === common.CellBlockId)
             mode = "mark";
-        else if (block.typeId === constants.CellMarkedBlockId)
+        else if (block.typeId === common.CellMarkedBlockId)
             mode = "erase";
-        else if (block.hasTag(constants.ClueTag))
+        else if (block.hasTag(common.ClueTag))
             mode = this.isClueSolved(block) ? "erase" : "mark";
         if (mode)
             this.lockedPaintModes.set(player.id, mode);

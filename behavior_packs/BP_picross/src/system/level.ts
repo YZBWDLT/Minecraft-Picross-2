@@ -6,9 +6,9 @@ import * as lib from "../lib";
 import * as common from "./common";
 import * as picross from "./picross";
 import { LevelAnimation } from "./animation";
-import { progress } from "./progress";
 import type { Menu } from "./menu";
 import { Board } from "./board";
+import type { MinecraftPicrossGame } from "./game";
 
 /** 代表一个关卡的数据。 */
 export interface LevelData extends picross.PuzzleDefinition, picross.GameOptions {
@@ -21,12 +21,13 @@ export interface LevelData extends picross.PuzzleDefinition, picross.GameOptions
 
 /** 代表一个普通关卡。 */
 export class Level {
-    constructor(menu: Menu, data: LevelData, level: number) {
+    constructor(game: MinecraftPicrossGame, menu: Menu, data: LevelData, level: number) {
+        this.game = game;
         this.menu = menu;
-        this.game = new picross.PicrossGame(data, data);
-        this.board = new Board(this.game);
+        this.puzzle = new picross.PicrossGame(data, data);
+        this.board = new Board(game, this.puzzle);
         this.board.onChanged = () => {
-            if (this.game.isSolved()) this.finish();
+            if (this.puzzle.isSolved()) this.finish();
         };
         this.figureStructureId = data.figureStructureId;
         this.name = data.name;
@@ -35,11 +36,14 @@ export class Level {
         this.start();
     }
 
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
     /** 该关卡对应的选关界面。 */
     readonly menu: Menu;
 
     /** 代表本关使用的数织实例。 */
-    readonly game: picross.PicrossGame;
+    readonly puzzle: picross.PicrossGame;
 
     /** 本关的面板。 */
     readonly board: Board;
@@ -118,7 +122,7 @@ export class Level {
         this.board.operable = false;
 
         // 标记关卡已完成
-        progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
+        this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
 
         // 撤销辅助网格
         this.board.removeGrid();

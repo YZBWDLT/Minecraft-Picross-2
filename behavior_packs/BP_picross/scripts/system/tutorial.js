@@ -5,25 +5,28 @@
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as picross from "./picross";
-import * as constants from "../constants";
+import * as common from "./common";
 import { Board } from "./board";
 import { LevelAnimation } from "./animation";
 import { defaultAnimationSettings } from "./animation";
 /** 代表一个教程关卡。 */
 export class TutorialLevel {
-    constructor(menu, mode, data, steps) {
+    constructor(game, menu, mode, data, steps) {
+        this.game = game;
         this.menu = menu;
         this.mode = mode;
         this.steps = steps;
         this.name = data.name;
         this.figureStructureId = data.figureStructureId;
-        this.game = new picross.PicrossGame(data, data);
-        this.board = new Board(this.game);
+        this.puzzle = new picross.PicrossGame(data, data);
+        this.board = new Board(game, this.puzzle);
         this.board.policy = this.policy;
         // 先挂监听再启动：start 里会开一条时间线，晚于 activate 才不会被它清掉
         this.activate();
         this.start();
     }
+    /** 所属的游戏实例。 */
+    game;
     /** 该教程对应的选关界面。 */
     menu;
     /** 该教程所属的模式。 */
@@ -31,7 +34,7 @@ export class TutorialLevel {
     /** 教程关卡的全部步骤。 */
     steps;
     /** 代表本关使用的数织实例。 */
-    game;
+    puzzle;
     /** 本关的面板。 */
     board;
     /** 本关的名称，应指定为语言文件键名。 */
@@ -91,7 +94,7 @@ export class TutorialLevel {
         lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => this.board.handleBreak(event));
         // ===== 玩家使用物品检测 =====
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.afterEvents.itemUse, event => {
-            if (event.itemStack.typeId === constants.QuitLevelId)
+            if (event.itemStack.typeId === common.QuitLevelId)
                 this.exit();
         });
         // ===== 玩家与方块交互检测 =====
@@ -107,9 +110,9 @@ export class TutorialLevel {
             onFinished: () => {
                 // 给予玩家道具，并放上辅助网格
                 lib.PlayerUtils.getAll().forEach(player => {
-                    lib.ItemUtils.inventory.set(player, 0, constants.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 1, constants.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 8, constants.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
+                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
                 this.board.setGrid();
                 // 面板已经就绪，开始第 1 步
@@ -200,7 +203,7 @@ export class TutorialLevel {
     /** 判断一行的若干格子是否都处于同一状态。 */
     isRowAllInSameState(row, from, to, state) {
         for (let column = from; column <= to; column++) {
-            if (this.game.getCellState(row, column) !== state)
+            if (this.puzzle.getCellState(row, column) !== state)
                 return false;
         }
         return true;

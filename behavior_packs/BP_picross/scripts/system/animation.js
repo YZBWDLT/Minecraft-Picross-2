@@ -3,8 +3,7 @@
 // 可以通过 LevelAnimation 的 play*Animation 方法以播放动画。
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
-import * as constants from "../constants";
-import { theme } from "./theme";
+import * as common from "./common";
 /** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
 export const defaultAnimationSettings = {
     enabled: true,
@@ -20,9 +19,11 @@ export const defaultAnimationSettings = {
 };
 /** 当前使用的设置。 */
 export const animationSettings = { ...defaultAnimationSettings };
+// #endregion
+// #region 动画
 /** 关卡动画的工具集，可以通过 play*Animation 方法播放动画。 */
 export class LevelAnimation {
-    // ===== 通用 =====
+    // #region - 通用
     /** 当动画执行失败时执行的回调。 */
     static onFailed(level, cause) {
         minecraft.world.sendMessage(`§c关卡出错：${cause}`);
@@ -114,7 +115,8 @@ export class LevelAnimation {
         };
         players.forEach(player => player.camera.fade({ fadeTime }));
     }
-    // ===== 场地加载 =====
+    // #endregion
+    // #region - 场地加载
     /** 生成面板布局的渲染动画。 */
     static createRenderSteps(layout) {
         const steps = [];
@@ -132,14 +134,14 @@ export class LevelAnimation {
         // 接着逐行铺面板，行线索和锁定格跟着所在行一起出现
         for (const volume of layout.boardRowVolumes) {
             steps.push(() => {
-                lib.BlockUtils.fill({ id: constants.CellBlockId, from: volume.from, to: volume.to }, {});
+                lib.BlockUtils.fill({ id: common.CellBlockId, from: volume.from, to: volume.to }, {});
                 for (const clue of layout.rowClues) {
                     if (clue.row === volume.row)
                         this.placeNumber(clue.location, clue.value);
                 }
                 for (const location of layout.locked) {
                     if (location.z === volume.from.z)
-                        lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+                        lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
                 }
             });
         }
@@ -147,13 +149,13 @@ export class LevelAnimation {
     }
     /** 立刻渲染完成面板布局。 */
     static renderInstantly(layout) {
-        lib.BlockUtils.fill({ id: constants.CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {});
+        lib.BlockUtils.fill({ id: common.CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {});
         for (const clue of layout.rowClues)
             this.placeNumber(clue.location, clue.value);
         for (const clue of layout.columnClues)
             this.placeNumber(clue.location, clue.value);
         for (const location of layout.locked)
-            lib.BlockUtils.set({ id: constants.CellLockedBlockId, location });
+            lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
     }
     /** 在面板上放一个线索方块。朝向统一为北。 */
     static placeNumber(location, value) {
@@ -166,7 +168,8 @@ export class LevelAnimation {
         const blockPrefix = matched === null ? "picross:clue_block_" : "picross:gap_clue_block_";
         lib.BlockUtils.set({ id: `${blockPrefix}${number}`, location, states: { "minecraft:cardinal_direction": "north" } });
     }
-    // ===== 场地擦除 =====
+    // #endregion
+    // #region - 场地擦除
     /** 生成面板布局的擦除动画。 */
     static createEraseSteps(layout) {
         const steps = [];
@@ -195,21 +198,23 @@ export class LevelAnimation {
                     const block = lib.BlockUtils.get(location);
                     if (block === undefined)
                         continue;
-                    if (block.typeId === constants.CellMarkedBlockId || block.typeId === constants.CellLockedBlockId) {
-                        lib.BlockUtils.set({ location, id: constants.CellBlockId });
+                    if (block.typeId === common.CellMarkedBlockId || block.typeId === common.CellLockedBlockId) {
+                        lib.BlockUtils.set({ location, id: common.CellBlockId });
                     }
                 }
             });
         }
         return steps;
     }
-    // ===== 播放动画 =====
+    // #endregion
+    // #region - 播放动画
     /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。
      * @param animation 动画时长。默认使用玩家设置。
      */
     static playStartAnimation(level, additionalCallback, animation = animationSettings) {
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
+        const theme = level.game.themeManager.current;
         // ===== 关闭动画时 =====
         if (!animation.enabled) {
             theme.load().then(() => {
@@ -370,7 +375,7 @@ export class LevelAnimation {
         lib.gameSystem.subscribeTimeline("exitAnimation", time => {
             // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
             if (time === step1Tick) {
-                theme.load().then(() => additionalCallback?.onSceneLoaded?.());
+                level.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
             }
             else if (time === step2Tick) {
                 lib.PlayerUtils.unlockPlayers(players);
@@ -383,3 +388,4 @@ export class LevelAnimation {
         });
     }
 }
+// #endregion

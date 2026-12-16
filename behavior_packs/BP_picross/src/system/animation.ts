@@ -7,7 +7,9 @@ import * as lib from "../lib";
 import * as common from "./common";
 import type { Board, BoardLayout, BoardVolume } from "./board";
 import type { ClueItem } from "./picross";
-import { theme } from "./theme";
+import type { MinecraftPicrossGame } from "./game";
+
+// #region 动画设置
 
 export interface AnimationSettings {
     /** 是否启用动画。关闭后开场直接铺盘，退场直接重置场地。 */
@@ -61,8 +63,14 @@ export const defaultAnimationSettings: AnimationSettings = {
 /** 当前使用的设置。 */
 export const animationSettings: AnimationSettings = { ...defaultAnimationSettings };
 
+// #endregion
+// #region 动画类型定义
+
 /** 播放动画所需的面板信息。 */
 export interface AnimationTarget {
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
     /** 面板。 */
     readonly board: Board;
 
@@ -142,9 +150,12 @@ interface ExitAnimationAdditionalCallback {
     onFinished?: () => void;
 }
 
+// #endregion
+// #region 动画
+
 /** 关卡动画的工具集，可以通过 play*Animation 方法播放动画。 */
 export class LevelAnimation {
-    // ===== 通用 =====
+    // #region - 通用
 
     /** 当动画执行失败时执行的回调。 */
     private static onFailed(level: AnimationTarget, cause: unknown) {
@@ -259,7 +270,8 @@ export class LevelAnimation {
         players.forEach(player => player.camera.fade({ fadeTime }));
     }
 
-    // ===== 场地加载 =====
+    // #endregion
+    // #region - 场地加载
 
     /** 生成面板布局的渲染动画。 */
     private static createRenderSteps(layout: BoardLayout): (() => void)[] {
@@ -314,7 +326,8 @@ export class LevelAnimation {
         lib.BlockUtils.set({ id: `${blockPrefix}${number}`, location, states: { "minecraft:cardinal_direction": "north" } });
     }
 
-    // ===== 场地擦除 =====
+    // #endregion
+    // #region - 场地擦除
 
     /** 生成面板布局的擦除动画。 */
     private static createEraseSteps(layout: BoardLayout) {
@@ -356,7 +369,8 @@ export class LevelAnimation {
         return steps;
     }
 
-    // ===== 播放动画 =====
+    // #endregion
+    // #region - 播放动画
 
     /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。
      * @param animation 动画时长。默认使用玩家设置。
@@ -368,6 +382,7 @@ export class LevelAnimation {
     ) {
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
+        const theme = level.game.themeManager.current;
 
         // ===== 关闭动画时 =====
         if (!animation.enabled) {
@@ -564,7 +579,7 @@ export class LevelAnimation {
         lib.gameSystem.subscribeTimeline("exitAnimation", time => {
             // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
             if (time === step1Tick) {
-                theme.load().then(() => additionalCallback?.onSceneLoaded?.());
+                level.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
             } else if (time === step2Tick) {
                 lib.PlayerUtils.unlockPlayers(players);
                 additionalCallback?.onFadeOut?.();
@@ -574,4 +589,8 @@ export class LevelAnimation {
             }
         });
     }
+
+    // #endregion
 }
+
+// #endregion

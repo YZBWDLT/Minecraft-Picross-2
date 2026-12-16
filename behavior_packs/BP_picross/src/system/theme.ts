@@ -5,9 +5,9 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import { themes } from "../registry/theme";
 import { FigureArea, MainArea } from "./common";
+import type { MinecraftPicrossGame } from "./game";
 
-/** 默认主题的 ID。 */
-const DefaultThemeId = "goldRush";
+// #region 主题
 
 /** 表示一个数织场地的主题设定。 */
 export interface ThemeData {
@@ -25,13 +25,17 @@ export interface ThemeData {
 }
 
 export class Theme {
-    constructor(id: string, data: ThemeData) {
+    constructor(game: MinecraftPicrossGame, id: string, data: ThemeData) {
         this.id = id;
         this.structureId = data.structureId;
         this.structureLocation = data.structureLocation;
         this.boardCenter = data.boardCenter;
         this.range = data.range;
+        this.game = game;
     }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
 
     /** 主题的 ID。 */
     readonly id: string;
@@ -48,7 +52,7 @@ export class Theme {
     /** 允许玩家活动的范围。 */
     readonly range: { from: minecraft.Vector3; to: minecraft.Vector3 };
 
-    // ===== 通用 =====
+    // #region - 通用
 
     /** 通过坐标偏移获取在世界中的实际位置。
      * @remarks 考虑到不同的主题的加载位置不同，面板位置也不尽相同，因此主程序中不能用一个固定的绝对坐标，而必须使用这个方法。
@@ -58,7 +62,8 @@ export class Theme {
         return { x: x + boardCenterX, y: y + boardCenterY, z: z + boardCenterZ };
     }
 
-    // ===== 结构 =====
+    // #endregion
+    // #region - 结构
 
     /** 重置场地区域的固定范围（45x45），按面板中心的偏移表示。 */
     private getMainAreaRange() {
@@ -105,28 +110,50 @@ export class Theme {
         lib.StructureUtils.placeAsync(FigureArea, this.getFigureAreaRange().from);
     }
 
-    // ===== 主题设置 =====
-
-    /** 设置当前主题，并保存到`theme`。 */
-    static setCurrent(themeId: string): void {
-        const data = themes[themeId];
-        if (data === undefined) return; // 如果给定主题不存在，则继续使用当前主题
-        minecraft.world.setDynamicProperty("picross:themeId", themeId);
-        theme = new Theme(themeId, data);
-    }
-
-    /** 获取当前正在使用的主题。 */
-    static getCurrent(): Theme {
-        const savedId = minecraft.world.getDynamicProperty("picross:themeId") as string | undefined;
-        // 未设定过主题、或设定过的主题已不存在时，使用默认主题
-        const id = savedId !== undefined && themes[savedId] !== undefined ? savedId : DefaultThemeId;
-        return new Theme(id, themes[id] as ThemeData);
-    }
+    // #endregion
 }
 
-/** 当前正在使用的主题。 */
-export let theme: Theme;
+// #endregion
+// #region 主题管理器
 
-minecraft.world.afterEvents.worldLoad.subscribe(event => {
-    theme = Theme.getCurrent();
-});
+/** 默认主题的 ID。 */
+const DefaultThemeId = "goldRush";
+
+/** 代表一个主题管理器，用于管理所有的主题。 */
+export class ThemeManager {
+    constructor(game: MinecraftPicrossGame) {
+        this.game = game;
+        Object.entries(themes).forEach(([themeId, themeData]) => {
+            this.allThemes.set(themeId, new Theme(game, themeId, themeData));
+        });
+
+        // 加载已保存的主题
+        this.current = this.set((minecraft.world.getDynamicProperty("picross:themeId") as string | undefined) ?? DefaultThemeId);
+    }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
+    /** 当前正在应用的主题。 */
+    current: Theme;
+
+    // #region - 主题列表
+
+    /** 所有的主题。 */
+    private readonly allThemes: Map<string, Theme> = new Map();
+
+    /** 获取特定 ID 的主题，若 ID 无效则回退到默认值。 */
+    get(id: string): Theme {
+        return this.allThemes.get(id) ?? (this.allThemes.get(DefaultThemeId) as Theme);
+    }
+
+    /** 设置当前使用的主题，并保存到游戏实例。 */
+    set(id: string): Theme {
+        const theme = this.get(id);
+        this.current = theme;
+        // 保存到世界属性
+        minecraft.world.setDynamicProperty("picross:themeId", theme.id);
+        return theme;
+    }
+    // #endregion
+}
