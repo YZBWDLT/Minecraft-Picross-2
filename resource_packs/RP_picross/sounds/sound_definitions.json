@@ -19,7 +19,7 @@
         },
         "select_mosaic_level": {
             "category": "music",
-            "sounds": [{ "name": "sounds/select_mosaic_level", "volume": 1.0 }]
+            "sounds": [{ "name": "sounds/select_mosaic_level", "volume": 0.9 }]
         },
         "select_custom_level": {
             "category": "music",
@@ -27,7 +27,7 @@
         },
         "finish": {
             "category": "music",
-            "sounds": [{ "name": "sounds/finish", "volume": 1.4 }]
+            "sounds": [{ "name": "sounds/finish", "volume": 1.5 }]
         },
         "show_picture": {
             "category": "music",
@@ -87,15 +87,15 @@
         },
         "game_9": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_9", "volume": 0.7 }]
+            "sounds": [{ "name": "sounds/game_9", "volume": 0.8 }]
         },
         "game_10": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_10", "volume": 0.4 }]
+            "sounds": [{ "name": "sounds/game_10", "volume": 0.5 }]
         },
         "game_11": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_11", "volume": 0.4 }]
+            "sounds": [{ "name": "sounds/game_11", "volume": 0.5 }]
         },
         "game_12": {
             "category": "music",
@@ -103,7 +103,7 @@
         },
         "game_13": {
             "category": "music",
-            "sounds": [{ "name": "sounds/game_13", "volume": 0.8 }]
+            "sounds": [{ "name": "sounds/game_13", "volume": 0.7 }]
         },
         "game_14": {
             "category": "music",
