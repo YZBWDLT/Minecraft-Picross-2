@@ -3,7 +3,7 @@
 
 import { world } from "@minecraft/server";
 import type { Mode } from "./common";
-import { levels } from "../registry/levels";
+import { levels } from "../registry/level";
 import type { MinecraftPicrossGame } from "./game";
 
 /** 从关卡注册表派生一份全未通关的默认进度表。 */
@@ -28,8 +28,8 @@ function mergeChapter(saved: readonly boolean[] | undefined, defaults: readonly 
 /** 地图当前的进度，以及它的存取。 */
 export class Progress {
     constructor(game: MinecraftPicrossGame) {
-        this.load();
         this.game = game;
+        this.load();
     }
 
     /** 所属的游戏实例。 */
