@@ -158,9 +158,9 @@ export class Level {
                 lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
             },
             onFadeOut: () => {
-                const { page, mode, chapter } = this.menu;
+                const { mode, chapter } = this.menu;
                 // 退出或通关后回到菜单时，默认选中刚才这一关
-                this.menu.start(page, mode, chapter, this.level);
+                this.menu.start(mode, chapter, this.level);
             },
         });
     }

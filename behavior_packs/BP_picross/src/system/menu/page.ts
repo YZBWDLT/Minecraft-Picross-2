@@ -31,7 +31,7 @@ export interface MenuPageDefinition {
 /** 主菜单页面描述。 */
 export interface MenuPageDescription {
     /** 主菜单页面归属的页面类型。 */
-    readonly page: common.MenuPage;
+    readonly type: common.MenuPageType;
 }
 
 /** 主菜单页面组件。 */
@@ -475,11 +475,11 @@ export class MenuPageManager {
             if (page === currentPage) return;
 
             minecraft.system.run(() => {
+                this.pageSelectorEntity?.setProperty("picross:current_page", page);
                 PlayerUtils.broadcast({ sound: "random.click" });
                 pageSelector.onClick({ page, maxPage }, this.menu, this.game);
                 this.gridButtonSelected = 1;
                 this.place(this.definition, false, false);
-                this.pageSelectorEntity?.setProperty("picross:current_page", this.menu.chapter);
             });
         });
     }

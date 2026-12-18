@@ -1,0 +1,12 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:mosaic_button",
+            "render_controllers": ["controller.render.default"],
+            "materials": { "default": "entity_alphatest" },
+            "geometry": { "default": "geometry.button" },
+            "textures": { "default": "textures/entity/button_mosaic" }
+        }
+    }
+}

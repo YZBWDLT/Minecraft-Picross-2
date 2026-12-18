@@ -295,11 +295,11 @@ export class MenuPageManager {
             if (page === currentPage)
                 return;
             minecraft.system.run(() => {
+                this.pageSelectorEntity?.setProperty("picross:current_page", page);
                 PlayerUtils.broadcast({ sound: "random.click" });
                 pageSelector.onClick({ page, maxPage }, this.menu, this.game);
                 this.gridButtonSelected = 1;
                 this.place(this.definition, false, false);
-                this.pageSelectorEntity?.setProperty("picross:current_page", this.menu.chapter);
             });
         });
     }

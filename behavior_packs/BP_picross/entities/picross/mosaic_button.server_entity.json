@@ -1,0 +1,20 @@
+{
+    "format_version": "1.21.130",
+    "minecraft:entity": {
+        "description": {
+            "identifier": "picross:mosaic_button",
+            "is_spawnable": false,
+            "is_summonable": true
+        },
+        "components": {
+            "minecraft:collision_box": { "height": 0, "width": 0 },
+            "minecraft:physics": {},
+            "minecraft:damage_sensor": {
+                "triggers": [{ "cause": "all", "deals_damage": "no" }]
+            },
+            "minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
+            "minecraft:type_family": { "family": ["picross:button"] }
+        },
+        "events": {}
+    }
+}

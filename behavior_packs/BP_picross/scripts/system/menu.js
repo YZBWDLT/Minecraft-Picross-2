@@ -15,26 +15,22 @@ export class Menu {
     constructor(game) {
         this.game = game;
         this.pageManager = new MenuPageManager(game, this);
-        // 先挂监听再启动：start 里会在动作栏开一条时间线，晚于 activate 才不会被它清掉
-        this.activate();
-        this.start(common.MenuPage.ChooseLevel);
     }
     /** 所属的游戏实例。 */
     game;
-    /** 当前所处的页面。 */
-    page = common.MenuPage.MainMenu;
     /** 当前页面所开启的章节。 */
     chapter = 1;
     /** 该选关页面所对应的模式。 */
     mode = common.Mode.Main;
     /** 当前正在运行的关卡。若当前不存在正在运行的关卡，返回`undefined`。 */
     level;
+    /** 主菜单页面管理器，可以管理主菜单的页面。 */
+    pageManager;
     /** 启动主菜单。 */
-    start(page, mode = common.Mode.Main, chapter = 1, selectLevel = 1) {
+    start(mode = common.Mode.Main, chapter = 1, selectLevel = 1) {
         // 设置当前未开启任何关卡
         this.level = void 0;
         // 设置菜单状态
-        this.page = page;
         this.mode = mode;
         this.chapter = chapter;
         // 播放音乐并移除玩家的物品
@@ -103,8 +99,5 @@ export class Menu {
             this.initPlayer(player);
         });
     }
-    // ===== 菜单页面 =====
-    /** 主菜单页面管理器，可以管理主菜单的页面。 */
-    pageManager;
 }
 // #endregion

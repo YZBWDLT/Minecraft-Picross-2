@@ -44,19 +44,20 @@ export var Mode;
     Mode["Picross1Shuffle"] = "picross1Shuffle";
 })(Mode || (Mode = {}));
 // ===== 主菜单页面定义 =====
-export var MenuPage;
-(function (MenuPage) {
+/** 菜单页面类型。 */
+export var MenuPageType;
+(function (MenuPageType) {
     /** 主菜单。 */
-    MenuPage["MainMenu"] = "mainMenu";
+    MenuPageType["MainMenu"] = "mainMenu";
     /** 选关页面。 */
-    MenuPage["ChooseLevel"] = "chooseLevel";
+    MenuPageType["ChooseLevel"] = "chooseLevel";
     /** 自定义关卡。 */
-    MenuPage["CustomLevel"] = "customLevel";
+    MenuPageType["CustomLevel"] = "customLevel";
     /** 设置。 */
-    MenuPage["Settings"] = "settings";
+    MenuPageType["Settings"] = "settings";
     /** 主题。 */
-    MenuPage["Theme"] = "theme";
-})(MenuPage || (MenuPage = {}));
+    MenuPageType["Theme"] = "theme";
+})(MenuPageType || (MenuPageType = {}));
 // ===== 结构 ID =====
 /** 选关菜单图案的临时区域结构 ID。该结构在地图初始化时、或切换主题时重置。
  * 当需要加载更小的图案时，可以通过加载此 ID 的结构防止残留大片空气，导致不自然的问题发生。

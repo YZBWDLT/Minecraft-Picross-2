@@ -248,9 +248,9 @@ export class TutorialLevel {
                 lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
             },
             onFadeOut: () => {
-                const { page, mode, chapter } = this.menu;
+                const { mode, chapter } = this.menu;
                 // 回到菜单时停在本章，默认选中第 1 关
-                this.menu.start(page, mode, chapter, 1);
+                this.menu.start(mode, chapter, 1);
             },
         });
     }

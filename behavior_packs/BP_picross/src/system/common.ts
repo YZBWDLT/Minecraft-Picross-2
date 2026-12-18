@@ -66,7 +66,8 @@ export enum Mode {
 
 // ===== 主菜单页面定义 =====
 
-export enum MenuPage {
+/** 菜单页面类型。 */
+export enum MenuPageType {
     /** 主菜单。 */
     MainMenu = "mainMenu",
 

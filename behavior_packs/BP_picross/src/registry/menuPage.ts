@@ -2,14 +2,14 @@
 // 注册所有的主菜单页面信息。
 
 import { world } from "@minecraft/server";
-import { MenuPage } from "../system/common";
+import { MenuPageType } from "../system/common";
 import type { MenuPageDefinition } from "../system/menu/page";
 import { levels } from "./level";
 
 /** 选择普通关卡使用的主菜单。 */
 export const chooseNormalLevelMenu: MenuPageDefinition = {
     description: {
-        page: MenuPage.ChooseLevel,
+        type: MenuPageType.ChooseLevel,
     },
     components: {
         actionbar: {
@@ -91,6 +91,41 @@ export const chooseNormalLevelMenu: MenuPageDefinition = {
         onPlaced: menu => {
             // 将已选中的网格设置为按下状态
             menu.pageManager.setGridButtonClicked();
+        },
+    },
+};
+
+export const mainMenu: MenuPageDefinition = {
+    description: {
+        type: MenuPageType.MainMenu,
+    },
+    components: {},
+};
+
+export const testMenu: MenuPageDefinition = {
+    description: {
+        type: MenuPageType.MainMenu,
+    },
+    components: {
+        buttonGrid: {
+            buttonCount: 15,
+            gridFrom: [-10, 0],
+            gridSize: [20, 10],
+            onClick: (result, menu, game) => {
+                const { index, isPressed, isSolved } = result;
+                world.sendMessage(`index = ${index}, isPressed = ${isPressed}, isSolved = ${isSolved}, `);
+            },
+            solvedCondition: () => {},
+        },
+        pageSelector: {
+            location: [0, 19.0],
+            maxPage: () => {
+                return 3;
+            },
+            onClick: result => {
+                const { page, maxPage } = result;
+                world.sendMessage(`page = ${page}, maxPage = ${maxPage}`);
+            },
         },
     },
 };

@@ -5,11 +5,12 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import { Progress } from "./progress";
 import { ThemeManager } from "./theme";
-import { AllowBreakBlock, AllowInteract, MenuPage, Mode, SettingsId } from "./common";
+import { AllowBreakBlock, AllowInteract, Mode, SettingsId } from "./common";
 import { Menu } from "./menu";
 import { PicrossGame } from "./picross";
 import { levels, testLevels } from "../registry/level";
 import { Level, type LevelData } from "./level";
+import { chooseNormalLevelMenu, testMenu } from "../registry/menuPage";
 
 // #region 临时代码
 
@@ -18,6 +19,7 @@ export class MinecraftPicrossGame {
     constructor() {
         this.progress = new Progress(this);
         this.themeManager = new ThemeManager(this);
+        this.menu = new Menu(this);
         this.loadGame();
     }
 
@@ -37,6 +39,9 @@ export class MinecraftPicrossGame {
     /** 当前游戏的进度。 */
     readonly progress: Progress;
 
+    /** 当前游戏使用的主菜单。 */
+    readonly menu: Menu;
+
     // #region - 启动游戏
 
     /** 启动游戏。 */
@@ -54,10 +59,9 @@ export class MinecraftPicrossGame {
         const theme = this.themeManager.current;
         await theme.loadFull();
 
-        // 创建菜单
-        const menu = new Menu(this);
-
-        menu.start(MenuPage.ChooseLevel, Mode.Main, 1);
+        // 启动菜单
+        this.menu.activate();
+        this.menu.start(Mode.Main, 1);
 
         // 监听一个玩家使用物品的设置
         minecraft.world.afterEvents.itemUse.subscribe(event => {
@@ -65,7 +69,7 @@ export class MinecraftPicrossGame {
             if (itemStack.typeId !== SettingsId) return;
             if (player.name !== "YZBWDLT" && player.name !== "Andy7343")
                 return minecraft.world.sendMessage("§c你没有足够的权限使用设置！");
-            showSettings(player, menu);
+            showSettings(player, this);
         });
 
         // 检查玩家是否出界，如果出界则将玩家传送回来
@@ -95,7 +99,8 @@ export class MinecraftPicrossGame {
 // #endregion
 // #region 临时代码
 
-function showSettings(player: minecraft.Player, menu: Menu) {
+function showSettings(player: minecraft.Player, game: MinecraftPicrossGame) {
+    const menu = game.menu;
     const puzzle = menu.level?.puzzle;
 
     const mainForm = new lib.CustomForm(player, "开发者设置", "action");
@@ -115,6 +120,10 @@ function showSettings(player: minecraft.Player, menu: Menu) {
         .button("打开测试关卡", () => {
             mainForm.close();
             testLevelForm.show();
+        })
+        .button("打开测试菜单", () => {
+            mainForm.close();
+            testMenuForm.show();
         })
         .show();
 
@@ -174,6 +183,15 @@ function showSettings(player: minecraft.Player, menu: Menu) {
             startTestLevel(menu, data);
         });
     }
+
+    const testMenuForm = new lib.CustomForm(player, "打开测试菜单", "action");
+    testMenuForm
+        .button("选关页面", () => {
+            menu.pageManager.place(chooseNormalLevelMenu);
+        })
+        .button("测试菜单", () => {
+            menu.pageManager.place(testMenu);
+        });
 }
 
 /** 启动一个测试关卡。关卡号使用 0，通关时不会写进正常关卡的进度。 */
