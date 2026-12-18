@@ -2,7 +2,7 @@
     "format_version": "1.21.130",
     "minecraft:entity": {
         "description": {
-            "identifier": "picross:level_button_tutorial",
+            "identifier": "picross:tutorial_button",
             "is_summonable": true,
             "is_spawnable": false
         },
@@ -13,7 +13,7 @@
                 "triggers": [{ "cause": "all", "deals_damage": "no" }]
             },
             "minecraft:pushable": { "is_pushable": false, "is_pushable_by_piston": false },
-            "minecraft:type_family": { "family": ["picross:level_button"] }
+            "minecraft:type_family": { "family": ["picross:button"] }
         }
     }
 }

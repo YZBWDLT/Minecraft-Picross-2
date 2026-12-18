@@ -169,8 +169,8 @@ entity.picross:level_button_14.name=第14关
 entity.picross:level_button_15.name=第15关
 entity.picross:title.name=标题
 entity.picross:page.name=翻页
-entity.picross:level_button_quit.name=退出按钮
-entity.picross:level_button_tutorial.name=教程按钮
+entity.picross:quit_button.name=退出按钮
+entity.picross:tutorial_button.name=教程按钮
 
 ## ===== 物品组 =====
 

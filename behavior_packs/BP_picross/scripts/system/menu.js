@@ -48,6 +48,7 @@ export class Menu {
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
+        lib.EntityUtils.removeAll({ families: ["picross:button"] });
         lib.EntityUtils.removeAll({ type: "picross:page" });
     }
     /** 开始教程关卡。教程永远是第 0 章。 */

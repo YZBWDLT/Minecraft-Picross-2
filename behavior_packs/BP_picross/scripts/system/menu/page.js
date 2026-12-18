@@ -4,7 +4,7 @@ import * as minecraft from "@minecraft/server";
 import * as common from "../common";
 import { BlockUtils, EntityUtils, gameSystem, JSUtils, PlayerUtils, StructureUtils } from "../../lib";
 import { levels } from "../../registry/level";
-import { chooseNormalLevelMenu } from "../../registry/menuPage";
+import { mainMenu } from "../../registry/menuPage";
 import { PicrossGame } from "../picross";
 /** 网格按钮的前缀。 */
 // [TODO Later] 之后把网格按钮改名。
@@ -14,7 +14,7 @@ export class MenuPageManager {
     constructor(game, menu) {
         this.game = game;
         this.menu = menu;
-        this.definition = chooseNormalLevelMenu; // 默认的主菜单页面定义（之后会换掉）
+        this.definition = mainMenu;
     }
     /** 所属的游戏实例。 */
     game;
@@ -24,10 +24,9 @@ export class MenuPageManager {
     definition;
     // #region - 放置器
     /** 放置一个主菜单面板定义文件。
-     * @param resetTheme 是否重新加载一次主题地板。默认值为`true`。
-     * @param resetPageSelector 是否重新加载一次选页条。默认值为`true`。
+     * @param resetTheme 是否重新加载一次主题，若为`true`则会重新放置主题地板和选页条，重新播放音乐。默认值为`true`。
      */
-    place(definition, resetTheme = true, resetPageSelector = true) {
+    place(definition = this.definition, resetTheme = true) {
         this.definition = definition;
         // 清空原面板
         if (resetTheme)
@@ -35,7 +34,7 @@ export class MenuPageManager {
         // 动作栏标题
         this.showActionbar();
         // 按钮
-        EntityUtils.removeAll({ families: ["picross:level_button"] });
+        EntityUtils.removeAll({ families: ["picross:button"] });
         this.buttons = new Map();
         definition.components.buttons?.forEach(button => {
             this.buttons.set(button.buttonId, button);
@@ -43,17 +42,25 @@ export class MenuPageManager {
         this.placeButtons();
         this.pressButtonTest();
         // 按钮网格
+        EntityUtils.removeAll({ families: ["picross:level_button"] });
         this.gridButtonEntities = [];
         this.placeButtonGrid();
         this.pressButtonGridTest();
         // 图案预览区
         // P.S. 图案预览区初始化时不放置
         // 选页条
-        if (resetPageSelector) {
+        // 仅当重新加载主题时重新放置
+        if (resetTheme) {
             this.pageSelectorEntity = undefined;
             EntityUtils.removeAll({ type: "picross:page" });
             this.placePageSelector();
             this.pressPageSelectorTest();
+        }
+        // 音乐
+        // 仅当重新加载主题时重新播放
+        if (resetTheme) {
+            this.playMusic();
+            this.playMusicTest();
         }
         // 执行一次完成放置事件
         definition.events?.onPlaced?.(this.menu, this.game);
@@ -299,8 +306,34 @@ export class MenuPageManager {
                 PlayerUtils.broadcast({ sound: "random.click" });
                 pageSelector.onClick({ page, maxPage }, this.menu, this.game);
                 this.gridButtonSelected = 1;
-                this.place(this.definition, false, false);
+                this.place(this.definition, false);
             });
+        });
+    }
+    // #endregion
+    // #region - 音乐
+    /** 对玩家播放音乐，如果不指定玩家则对所有玩家播放音乐。 */
+    playMusic(player) {
+        if (!player)
+            PlayerUtils.getAll().forEach(player => player.stopMusic());
+        else
+            player.stopMusic();
+        const music = this.definition.components.music;
+        if (!music)
+            return;
+        if (!player) {
+            PlayerUtils.getAll().forEach(player => player.playMusic(music.id, { loop: true, fade: 1 }));
+            return;
+        }
+        player.playMusic(music.id, { loop: true, fade: 1 });
+    }
+    /** 当玩家进入游戏时，对玩家播放音乐。 */
+    playMusicTest() {
+        gameSystem.subscribeEvent("playerPlayMusicTest", minecraft.world.afterEvents.playerSpawn, event => {
+            const { player, initialSpawn } = event;
+            if (!initialSpawn)
+                return;
+            this.playMusic(player);
         });
     }
 }

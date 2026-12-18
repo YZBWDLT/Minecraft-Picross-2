@@ -2,11 +2,11 @@
     "format_version": "1.10.0",
     "minecraft:client_entity": {
         "description": {
-            "identifier": "picross:start_game_button",
+            "identifier": "picross:quit_button",
             "render_controllers": ["controller.render.default"],
             "materials": { "default": "entity_alphatest" },
-            "geometry": { "default": "geometry.button" },
-            "textures": { "default": "textures/entity/button_start_game" }
+            "geometry": { "default": "geometry.level_button" },
+            "textures": { "default": "textures/entity/quit_button" }
         }
     }
 }

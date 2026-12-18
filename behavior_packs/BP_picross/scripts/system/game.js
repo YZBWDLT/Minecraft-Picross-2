@@ -9,7 +9,7 @@ import { Menu } from "./menu";
 import { PicrossGame } from "./picross";
 import { levels, testLevels } from "../registry/level";
 import { Level } from "./level";
-import { chooseNormalLevelMenu, testMenu } from "../registry/menuPage";
+import { chooseNormalLevelMenu, mainMenu, mainMenuBeforeOpen, testMenu } from "../registry/menuPage";
 // #region 临时代码
 /** 代表一个 Minecraft Picross 2 的游戏核心，管理游戏内的所有事宜。 */
 export class MinecraftPicrossGame {
@@ -47,7 +47,7 @@ export class MinecraftPicrossGame {
         await theme.loadFull();
         // 启动菜单
         this.menu.activate();
-        this.menu.start(Mode.Main, 1);
+        this.menu.pageManager.place();
         // 监听一个玩家使用物品的设置
         minecraft.world.afterEvents.itemUse.subscribe(event => {
             const { itemStack, source: player } = event;
@@ -161,6 +161,12 @@ function showSettings(player, game) {
     testMenuForm
         .button("选关页面", () => {
         menu.pageManager.place(chooseNormalLevelMenu);
+    })
+        .button("开始前主菜单页面", () => {
+        menu.pageManager.place(mainMenuBeforeOpen);
+    })
+        .button("主菜单页面", () => {
+        menu.pageManager.place(mainMenu);
     })
         .button("测试菜单", () => {
         menu.pageManager.place(testMenu);

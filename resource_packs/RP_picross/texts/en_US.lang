@@ -169,8 +169,8 @@ entity.picross:level_button_14.name=Level 14
 entity.picross:level_button_15.name=Level 15
 entity.picross:title.name=Title
 entity.picross:page.name=Page
-entity.picross:level_button_quit.name=Quit
-entity.picross:level_button_tutorial.name=Tutorial
+entity.picross:quit_button.name=Quit
+entity.picross:tutorial_button.name=Tutorial
 
 ## ===== Item Group =====
 

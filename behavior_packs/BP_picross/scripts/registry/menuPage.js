@@ -3,6 +3,101 @@
 import { world } from "@minecraft/server";
 import { MenuPageType } from "../system/common";
 import { levels } from "./level";
+import { EntityUtils } from "../lib";
+/** 开始游戏按钮的膨胀倍数。 */
+const StartGameButtonInflation = 2.5;
+/** 游戏开始前的主菜单。 */
+export const mainMenuBeforeOpen = {
+    description: {
+        type: MenuPageType.MainMenu,
+    },
+    components: {
+        buttons: [
+            {
+                buttonId: "picross:start_game_button",
+                buttonLocation: [0, 6],
+                buttonSize: [10.5 * StartGameButtonInflation, 2.5 * StartGameButtonInflation],
+                onClick: () => {
+                    world.sendMessage("§c开幕暂未加入，敬请期待！");
+                },
+            },
+        ],
+    },
+    events: {
+        onPlaced: (menu, game) => {
+            const location = game.themeManager.current.getOffsetLocation(0.5, 1, -5.5);
+            EntityUtils.add("picross:title", location);
+        },
+    },
+};
+export const mainMenu = {
+    description: {
+        type: MenuPageType.MainMenu,
+    },
+    components: {
+        buttons: [
+            {
+                buttonId: "picross:title",
+                buttonLocation: [0, -10],
+                buttonSize: [38, 11],
+                onClick: () => {
+                    world.sendMessage("未来将有更多功能，敬请期待！");
+                },
+            },
+            {
+                buttonId: "picross:start_game_button",
+                buttonLocation: [0, 2],
+                buttonSize: [10.5 * StartGameButtonInflation, 2.5 * StartGameButtonInflation],
+                onClick: menu => {
+                    menu.pageManager.place(chooseNormalLevelMenu);
+                },
+            },
+            {
+                buttonId: "picross:mini_game_button",
+                buttonLocation: [-11, 8],
+                buttonSize: [10.5, 2.5],
+                onClick: () => {
+                    world.sendMessage("§c迷你游戏暂未加入，敬请期待！");
+                },
+            },
+            {
+                buttonId: "picross:mosaic_button",
+                buttonLocation: [0, 8],
+                buttonSize: [10.5, 2.5],
+                onClick: () => {
+                    world.sendMessage("§c拼图模式暂未加入，敬请期待！");
+                },
+            },
+            {
+                buttonId: "picross:custom_mode_button",
+                buttonLocation: [11, 8],
+                buttonSize: [10.5, 2.5],
+                onClick: () => {
+                    world.sendMessage("§c自定义模式暂未加入，敬请期待！");
+                },
+            },
+            {
+                buttonId: "picross:theme_button",
+                buttonLocation: [-3, 12],
+                buttonSize: [2.5, 2.5],
+                onClick: () => {
+                    world.sendMessage("§c主题暂未加入，敬请期待！");
+                },
+            },
+            {
+                buttonId: "picross:settings_button",
+                buttonLocation: [3, 12],
+                buttonSize: [2.5, 2.5],
+                onClick: () => {
+                    world.sendMessage("§c设置暂未加入，敬请期待！");
+                },
+            },
+        ],
+        music: {
+            id: "main_menu",
+        },
+    },
+};
 /** 选择普通关卡使用的主菜单。 */
 export const chooseNormalLevelMenu = {
     description: {
@@ -29,7 +124,7 @@ export const chooseNormalLevelMenu = {
         buttons: [
             // 教程按钮
             {
-                buttonId: "picross:level_button_tutorial",
+                buttonId: "picross:tutorial_button",
                 buttonLocation: [15, 1],
                 buttonSize: [3, 3],
                 onClick: menu => {
@@ -38,11 +133,11 @@ export const chooseNormalLevelMenu = {
             },
             // 退出按钮
             {
-                buttonId: "picross:level_button_quit",
+                buttonId: "picross:quit_button",
                 buttonLocation: [-15, 1],
                 buttonSize: [3, 3],
                 onClick: menu => {
-                    world.sendMessage("awa");
+                    menu.pageManager.place(mainMenu);
                 },
             },
         ],
@@ -82,6 +177,9 @@ export const chooseNormalLevelMenu = {
                 menu.chapter = result.page;
             },
         },
+        music: {
+            id: "select_common_level",
+        },
     },
     events: {
         onPlaced: menu => {
@@ -90,12 +188,6 @@ export const chooseNormalLevelMenu = {
         },
     },
 };
-export const mainMenu = {
-    description: {
-        type: MenuPageType.MainMenu,
-    },
-    components: {},
-};
 export const testMenu = {
     description: {
         type: MenuPageType.MainMenu,
@@ -103,8 +195,8 @@ export const testMenu = {
     components: {
         buttonGrid: {
             buttonCount: 15,
-            gridFrom: [-10, 0],
-            gridSize: [20, 10],
+            gridFrom: [-25, -25],
+            gridSize: [35, 35],
             onClick: (result, menu, game) => {
                 const { index, isPressed, isSolved } = result;
                 world.sendMessage(`index = ${index}, isPressed = ${isPressed}, isSolved = ${isSolved}, `);
