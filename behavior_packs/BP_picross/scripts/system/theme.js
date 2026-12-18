@@ -39,10 +39,6 @@ export class Theme {
     getMainAreaRange() {
         return { from: this.getOffsetLocation(-22, -2, -22), to: this.getOffsetLocation(22, 2, 22) };
     }
-    /** 临时图画区域的固定范围（20×20），按面板中心的偏移表示。 */
-    getFigureAreaRange() {
-        return { from: this.getOffsetLocation(-10, 0, -20), to: this.getOffsetLocation(9, 0, -1) };
-    }
     /** 加载完整的主题结构，并保存临时图画区域的背景。 */
     async loadFull() {
         // 加载完整的场地
@@ -52,7 +48,7 @@ export class Theme {
         });
         // 保存临时结构
         await minecraft.system.waitTicks(1);
-        lib.StructureUtils.add(FigureArea, lib.DimensionUtils.getOverworld(), this.getFigureAreaRange().from, this.getFigureAreaRange().to, { includeEntities: false });
+        lib.StructureUtils.add(FigureArea, lib.DimensionUtils.getOverworld(), this.getOffsetLocation(-10, 0, -20), this.getOffsetLocation(9, 0, -1), { includeEntities: false });
         lib.StructureUtils.add(MainArea, lib.DimensionUtils.getOverworld(), this.getMainAreaRange().from, this.getMainAreaRange().to, {
             includeEntities: false,
         });
@@ -65,8 +61,8 @@ export class Theme {
         });
     }
     /** 加载临时图画区域的背景。 */
-    loadFigureArea() {
-        lib.StructureUtils.placeAsync(FigureArea, this.getFigureAreaRange().from);
+    loadFigureArea(location) {
+        lib.StructureUtils.placeAsync(FigureArea, location);
     }
 }
 // #endregion
