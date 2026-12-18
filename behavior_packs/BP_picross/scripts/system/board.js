@@ -282,8 +282,9 @@ export class Board {
             return;
         if (!this.policy.canBreakCell(pos))
             return;
+        const location = block.location;
         event.cancel = false;
-        minecraft.system.run(() => this.breakCell(block.location));
+        minecraft.system.run(() => this.breakCell(location));
     }
     /** 处理玩家与方块的交互。 */
     handleInteract(event) {
