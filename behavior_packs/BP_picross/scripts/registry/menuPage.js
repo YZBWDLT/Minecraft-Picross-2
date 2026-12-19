@@ -41,7 +41,7 @@ export const mainMenu = {
                 buttonLocation: [0, -10],
                 buttonSize: [38, 11],
                 onClick: () => {
-                    world.sendMessage("未来将有更多功能，敬请期待！");
+                    world.sendMessage("§c未来将有更多功能，敬请期待！");
                 },
             },
             {
@@ -90,7 +90,7 @@ export const mainMenu = {
                 buttonSize: [2.5, 2.5],
                 onClick: (menu, game) => {
                     game.showSettings(PlayerUtils.getAll()[0]);
-                    world.sendMessage("§c设置目前只加入了一个临时UI，并且只对其中一名玩家显示，下个版本再做完整版，敬请期待 ;)");
+                    world.sendMessage("§e设置目前只加入了一个临时UI，并且只对其中一名玩家显示，下个版本再做完整版，敬请期待 ;)");
                 },
             },
         ],
