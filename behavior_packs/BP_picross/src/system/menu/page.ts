@@ -187,13 +187,13 @@ export class MenuPageManager {
     // #region - 放置器
 
     /** 放置一个主菜单面板定义文件。
-     * @param resetTheme 是否重新加载一次主题，若为`true`则会重新放置主题地板和选页条，重新播放音乐。默认值为`true`。
+     * @param changePage 是否重新加载页面，若为`true`则会重新放置主题地板和选页条，重新播放音乐。默认值为`true`。
      */
-    place(definition: MenuPageDefinition = this.definition, resetTheme: boolean = true) {
+    place(definition: MenuPageDefinition = this.definition, changePage: boolean = true) {
         this.definition = definition;
 
         // 清空原面板
-        if (resetTheme) this.game.themeManager.current.load(0);
+        if (changePage) this.game.themeManager.current.load(0);
 
         // 动作栏标题
         this.showActionbar();
@@ -218,7 +218,7 @@ export class MenuPageManager {
 
         // 选页条
         // 仅当重新加载主题时重新放置
-        if (resetTheme) {
+        if (changePage) {
             this.pageSelectorEntity = undefined;
             EntityUtils.removeAll({ type: "picross:page" });
             this.placePageSelector();
@@ -227,7 +227,7 @@ export class MenuPageManager {
 
         // 音乐
         // 仅当重新加载主题时重新播放
-        if (resetTheme) {
+        if (changePage) {
             this.playMusic();
             this.playMusicTest();
         }

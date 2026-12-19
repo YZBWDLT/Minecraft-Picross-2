@@ -1,11 +1,11 @@
 // *-*-*-*-*-*-* 页面注册表 *-*-*-*-*-*-*
 // 注册所有的主菜单页面信息。
 
-import { world } from "@minecraft/server";
+import { Player, world } from "@minecraft/server";
 import { MenuPageType } from "../system/common";
 import type { MenuPageDefinition } from "../system/menu/page";
 import { levels } from "./level";
-import { EntityUtils } from "../lib";
+import { EntityUtils, PlayerUtils } from "../lib";
 
 /** 开始游戏按钮的膨胀倍数。 */
 const StartGameButtonInflation = 2.5;
@@ -93,8 +93,9 @@ export const mainMenu: MenuPageDefinition = {
                 buttonId: "picross:settings_button",
                 buttonLocation: [3, 12],
                 buttonSize: [2.5, 2.5],
-                onClick: () => {
-                    world.sendMessage("§c设置暂未加入，敬请期待！");
+                onClick: (menu, game) => {
+                    game.showSettings(PlayerUtils.getAll()[0] as Player);
+                    world.sendMessage("§c设置目前只加入了一个临时UI，并且只对其中一名玩家显示，下个版本再做完整版，敬请期待 ;)");
                 },
             },
         ],

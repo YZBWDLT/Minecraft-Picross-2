@@ -305,6 +305,7 @@ theme.goldRush=淘金热
 
 ### 错误消息
 subtitle.warning.playerOutOfRange=§c你跑得太远啦！...(*￣０￣)ノ
+subtitle.warning.wrongDig=§c挖错了！
 
 ### 教程消息
 chat.tutorial.main.step1=§b> 嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ

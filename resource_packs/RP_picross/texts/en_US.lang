@@ -305,6 +305,7 @@ theme.goldRush=Gold Rush
 
 ### Warning Message
 subtitle.warning.playerOutOfRange=§cYou're too far away! ...(*-o-)/
+subtitle.warning.wrongDig=§cWrong!
 
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ

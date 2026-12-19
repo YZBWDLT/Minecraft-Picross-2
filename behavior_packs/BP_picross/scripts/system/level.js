@@ -17,6 +17,7 @@ export class Level {
             if (this.puzzle.isSolved())
                 this.finish();
         };
+        this.board.onMistake = () => this.onMistake();
         this.figureStructureId = data.figureStructureId;
         this.name = data.name;
         this.level = level;
@@ -64,6 +65,12 @@ export class Level {
     finished = false;
     /** 退场流程是否已经启动。 */
     exiting = false;
+    /** 自动纠正模式下超时，通关时不展示图案。 */
+    skipFigure = false;
+    /** 已用时间（秒），包含挖错罚时。 */
+    elapsedSeconds = 0;
+    /** 已挖错的次数。 */
+    mistakeCount = 0;
     /** 启动关卡。 */
     start() {
         // 播放开始动画
@@ -79,6 +86,7 @@ export class Level {
                     lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
                 });
                 this.board.setGrid();
+                this.startTimer();
             },
         });
     }
@@ -87,10 +95,15 @@ export class Level {
         if (this.finished)
             return;
         this.finished = true;
+        // 停止计时
+        lib.gameSystem.unsubscribeTimeline("levelTimer");
         // 禁止玩家操作面板
         this.board.operable = false;
-        // 标记关卡已完成
-        this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
+        // 自动纠正模式下超过 60 分钟：不记录通关，并且通关动画不展示图案
+        if (this.game.autoCorrectEnabled && this.elapsedSeconds > 60 * 60)
+            this.skipFigure = true;
+        else
+            this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
         // 撤销辅助网格
         this.board.removeGrid();
         // 移除玩家的所有物品
@@ -124,6 +137,29 @@ export class Level {
                 this.menu.start(mode, chapter, this.level);
             },
         });
+    }
+    // ===== 计时与自动纠正 =====
+    /** 在动作栏显示本关编号与用时。 */
+    showTimer() {
+        const minutes = Math.floor(this.elapsedSeconds / 60).toString().padStart(2, "0");
+        const seconds = (this.elapsedSeconds % 60).toString().padStart(2, "0");
+        const message = `${this.menu.chapter}-${this.level} | ${minutes}:${seconds}`;
+        lib.PlayerUtils.getAll().forEach(player => player.onScreenDisplay.setActionBar(message));
+    }
+    /** 启动计时器。 */
+    startTimer() {
+        lib.gameSystem.unsubscribeTimeline("levelTimer");
+        this.showTimer();
+        lib.gameSystem.subscribeTimeline("levelTimer", () => {
+            this.elapsedSeconds++;
+            this.showTimer();
+        }, 20);
+    }
+    /** 挖错格子：按次数累计罚时。 */
+    onMistake() {
+        this.mistakeCount++;
+        this.elapsedSeconds += Math.min(this.mistakeCount * 2, 10) * 60;
+        this.showTimer();
     }
     /** 保存当前的面板。 */
     saveBoard() { }

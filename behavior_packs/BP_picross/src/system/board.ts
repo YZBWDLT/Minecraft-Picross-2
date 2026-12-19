@@ -105,6 +105,12 @@ export class Board {
     /** 面板状态发生变化后的回调。 */
     onChanged?: () => void;
 
+    /** 玩家挖错格子并被自动纠正时的回调。 */
+    onMistake?: () => void;
+
+    /** 面板的答案，用于自动纠正。`undefined`表示尚未求解，`null`表示无解或求解失败。 */
+    private answer?: boolean[][] | null;
+
     /** 每位玩家本轮按住期间已经处理过的方块。 */
     private readonly handledBlocks = new Map<string, Set<string>>();
 
@@ -366,6 +372,23 @@ export class Board {
 
     // ===== 事件处理 =====
 
+    /** 判断这一格是否是挖错的格子。 */
+    private isWrongCell(pos: picross.CellPos): boolean {
+        if (this.answer === undefined) {
+            try {
+                this.answer =
+                    picross.PicrossGame.getAnswerFromClue({
+                        rowClues: [...this.puzzle.rowClues],
+                        columnClues: [...this.puzzle.columnClues],
+                        gapFromBorder: this.puzzle.gapFromBorder,
+                    }) ?? null;
+            } catch {
+                this.answer = null;
+            }
+        }
+        return this.answer?.[pos.row]?.[pos.column] === false;
+    }
+
     /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
     handleBreak(event: minecraft.PlayerBreakBlockBeforeEvent) {
         const { block, player } = event;
@@ -380,6 +403,21 @@ export class Board {
 
         const location = block.location;
         event.cancel = false;
+
+        // 开启了自动纠正且挖错了：把这一格替换为锁定标记的格子方块，并提示玩家
+        if (this.game.autoCorrectEnabled && this.isWrongCell(pos)) {
+            minecraft.system.run(() => {
+                lib.PlayerUtils.notify(player, {
+                    message: { translate: "subtitle.warning.wrongDig" },
+                    sound: "mob.villager.no",
+                });
+                lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
+                this.applyCellState(pos, picross.CellState.Blank);
+                this.onMistake?.();
+            });
+            return;
+        }
+
         minecraft.system.run(() => this.breakCell(location));
     }
 

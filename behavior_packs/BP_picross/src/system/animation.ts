@@ -79,6 +79,9 @@ export interface AnimationTarget {
 
     /** 通关图案的结构 ID。未指定时结束动画不展示图案。 */
     readonly figureStructureId: string | undefined;
+
+    /** 是否跳过图案展示（例如自动纠正模式超时）。 */
+    readonly skipFigure?: boolean;
 }
 
 /** 代表在开场动画不同的时间点额外执行的函数。 */
@@ -519,6 +522,11 @@ export class LevelAnimation {
 
                 // --- Step 3：展示图案并播放动作栏标题 ---
                 if (time === step3Tick) {
+                    // 跳过图案展示时，动画到此结束，由外部直接退出关卡
+                    if (level.skipFigure) {
+                        additionalCallback?.onFinished?.();
+                        return false;
+                    }
                     additionalCallback?.onFigureShowing?.();
                     // 加载通关图案
                     const structureId = level.figureStructureId;
