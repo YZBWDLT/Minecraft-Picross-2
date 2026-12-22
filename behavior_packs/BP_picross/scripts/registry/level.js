@@ -117,6 +117,7 @@ export const levels = {
             ant,
             pendulum_clock,
             senbazuru,
+            Mickey,
             sb_zhang3,
             tenshu,
             owl,

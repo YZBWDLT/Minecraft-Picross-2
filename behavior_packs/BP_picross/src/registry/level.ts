@@ -224,6 +224,7 @@ export const levels: Record<Mode, LevelData[][]> = {
             ant,
             pendulum_clock,
             senbazuru,
+            Mickey,
             sb_zhang3,
             tenshu,
             owl,
