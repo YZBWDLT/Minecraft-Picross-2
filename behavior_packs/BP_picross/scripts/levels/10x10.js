@@ -142,3 +142,33 @@ export const toilet_paper = {
     name: "levelName.toilet_paper",
     figureStructureId: "main:10x10/toilet_paper",
 };
+export const bilibili = {
+    columnClues: [[0], [8], [1, 1, 1], [2, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1], [1, 1, 1], [8]],
+    rowClues: [[1, 1], [1, 1], [9], [1, 1], [1, 2, 2, 1], [1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1], [1, 1], [9]],
+    name: "levelName.bilibili",
+    figureStructureId: "main:10x10/bilibili",
+};
+export const monkey = {
+    columnClues: [[5, 1], [1, 2, 2], [3, 4], [2, 3, 1], [1, 1, 2, 2], [2, 2, 1], [1, 1, 1, 1], [5, 2], [1, 1, 1], [6]],
+    rowClues: [[2, 4, 2], [1, 2, 1, 1, 1], [1, 1, 1, 2, 1], [1, 2, 1, 1], [2, 2, 1, 1], [9], [1, 1], [1, 1], [7], [2, 2]],
+    name: "levelName.monkey",
+    figureStructureId: "main:10x10/monkey",
+};
+export const coin = {
+    columnClues: [[5], [1, 1], [1, 1, 3, 1], [1, 1, 1, 1], [1, 7], [1, 1, 1, 1], [1, 1, 3, 1], [1, 1], [5], [0]],
+    rowClues: [[5], [1, 1], [1, 5, 1], [1, 1, 1], [1, 5, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1], [5], [0]],
+    name: "levelName.coin",
+    figureStructureId: "main:10x10/coin",
+};
+export const clubs = {
+    columnClues: [[2], [4], [4, 1], [3, 2, 2], [10], [10], [3, 2, 2], [4, 1], [4], [2]],
+    rowClues: [[2], [4], [4], [4], [2, 2, 2], [10], [10], [2, 2, 2], [4], [6]],
+    name: "levelName.clubs",
+    figureStructureId: "main:10x10/clubs",
+};
+export const chess_king = {
+    columnClues: [[1, 1], [1, 1], [1, 2], [1, 2, 1, 1], [3, 3, 1], [1, 2, 1, 1], [1, 2], [1, 1], [1, 1], [3]],
+    rowClues: [[1], [3], [1], [2, 1, 1, 2], [2, 2, 1], [1, 1], [1, 1], [2, 3, 2], [1, 1], [5]],
+    name: "levelName.chess_king",
+    figureStructureId: "main:10x10/chess_king",
+};

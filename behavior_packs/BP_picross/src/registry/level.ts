@@ -44,8 +44,14 @@ import {
     hylia_shield,
     blinkroot,
     toilet_paper,
+    bilibili,
+    monkey,
+    coin,
+    clubs,
+    chess_king,
 } from "../levels/10x10";
-import { steak, bat, green, loach, flying_fish } from "../levels/15x10";
+import { steak, bat, green, loach, flying_fish, } from "../levels/15x10";
+import { chocliz, teru_teru_bozu, helm, angler, get_above, } from "../levels/10x15";
 import {
     train,
     sunshade,
@@ -87,9 +93,19 @@ import {
     tiger,
     music_box,
     paper_windmill,
+    sun_dog,
+    pufferfish,
+    satellite_dish,
+    ambulance,
+    fist,
+    niu_lai,
+    ant,
+    pendulum_clock,
+    senbazuru,
+    Mickey,
 } from "../levels/15x15";
-import { suicide, scream, roast_chicken, ema, revolver } from "../levels/20x15";
-import { crazy_dave, panda, US_Capitol, magic_lamp, chameleon } from "../levels/20x20";
+import { suicide, scream, roast_chicken, ema, revolver, Notch_vs_Gu, Briar, find_yuxi, Mickey_Clubhouse, fat_fish, } from "../levels/20x15";
+import { crazy_dave, panda, US_Capitol, magic_lamp, chameleon, sb_zhang3, tenshu, owl, tricycle, Im_487, } from "../levels/20x20";
 import {
     ClueTestLevel1,
     ClueTestLevel2,
@@ -180,6 +196,39 @@ export const levels: Record<Mode, LevelData[][]> = {
             US_Capitol,
             magic_lamp,
             chameleon,
+        ],
+        [
+            bilibili,
+            monkey,
+            coin,
+            clubs,
+            chess_king,
+            sun_dog,
+            pufferfish,
+            satellite_dish,
+            ambulance,
+            fist,
+            Notch_vs_Gu,
+            Briar,
+            find_yuxi,
+            Mickey_Clubhouse,
+            fat_fish,
+        ],
+        [
+            chocliz,
+            teru_teru_bozu,
+            helm,
+            angler,
+            get_above,
+            niu_lai,
+            ant,
+            pendulum_clock,
+            senbazuru,
+            sb_zhang3,
+            tenshu,
+            owl,
+            tricycle,
+            Im_487,
         ],
     ],
 
