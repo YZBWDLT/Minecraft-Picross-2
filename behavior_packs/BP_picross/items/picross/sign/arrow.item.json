@@ -2,15 +2,15 @@
     "format_version": "1.21.130",
     "minecraft:item": {
         "description": {
-            "identifier": "picross:arrow",
+            "identifier": "picross:arrow_normal",
             "menu_category": {
                 "category": "construction"
             }
         },
         "components": {
-            "minecraft:icon": "arrow",
-            "minecraft:block_placer": { "replace_block_item": true, "block": "picross:arrow" },
-            "minecraft:display_name": { "value": "tile.picross:arrow.name" }
+            "minecraft:icon": "arrow_normal",
+            "minecraft:block_placer": { "replace_block_item": true, "block": "picross:arrow_normal" },
+            "minecraft:display_name": { "value": "tile.picross:arrow_normal.name" }
         }
     }
 }

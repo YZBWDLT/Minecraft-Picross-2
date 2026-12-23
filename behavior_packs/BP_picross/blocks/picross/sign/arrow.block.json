@@ -2,7 +2,7 @@
     "format_version": "1.21.130",
     "minecraft:block": {
         "description": {
-            "identifier": "picross:arrow",
+            "identifier": "picross:arrow_normal",
             "menu_category": {
                 "category": "construction"
             },
@@ -19,7 +19,7 @@
             "minecraft:selection_box": { "origin": [-8, 0, -8], "size": [16, 1, 16] },
             "minecraft:geometry": "geometry.mark",
             "minecraft:material_instances": {
-                "up": { "texture": "arrow", "render_method": "blend" }
+                "up": { "texture": "arrow_normal", "render_method": "blend" }
             }
         },
         "permutations": [

@@ -4,7 +4,7 @@
         "none": { "textures": "textures/blocks/none" },
         "help_yes": { "textures": "textures/blocks/sign/help_yes" },
         "help_no": { "textures": "textures/blocks/sign/help_no" },
-        "arrow": { "textures": "textures/blocks/sign/arrow" },
+        "arrow_normal": { "textures": "textures/blocks/sign/arrow" },
         "arrow_solved": { "textures": "textures/blocks/sign/arrow_solved" },
         "arrow_gap": { "textures": "textures/blocks/sign/arrow_gap" },
         "arrow_gap_solved": { "textures": "textures/blocks/sign/arrow_gap_solved" },

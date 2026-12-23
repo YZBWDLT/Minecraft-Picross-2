@@ -7,11 +7,11 @@
                 "groups": [
                     {
                         "group_identifier": {
-                            "icon": "picross:arrow",
+                            "icon": "picross:arrow_normal",
                             "name": "picross:sign.name"
                         },
                         "items": [
-                            "picross:arrow",
+                            "picross:arrow_normal",
                             "picross:arrow_gap",
                             "picross:arrow_random",
                             "picross:arrow_wide_left",
