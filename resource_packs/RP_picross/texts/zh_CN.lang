@@ -321,6 +321,36 @@ levelName.tenshu=§b天守阁
 levelName.owl=§6猫头鹰
 levelName.tricycle=§d三轮车
 levelName.Im_487=§e老子才是老大！
+### 第 9 章
+levelName.alan=§l嘉 豪
+levelName.film=§7胶片
+levelName.Tank=§c§lTank
+levelName.molotov=§6燃烧瓶
+levelName.hallowed_hood=§s神圣兜(水)帽(桶)
+levelName.SpongeBob=§e海绵宝宝
+levelName.hippo=§3河马
+levelName.coffee=§4§l咖啡
+levelName.ebike=§b§o电动车
+levelName.lion=§6狮子
+levelName.Wolffy=§7§o灰太狼
+levelName.spade_k=§d黑桃K
+levelName.motor_race=§a摩托比赛
+levelName.cyber_luxun=§e⚡那就是夷陵山脉最后一道山梁⚡
+levelName.crab=§n§l螃蟹
+### 第 10 章
+levelName.xu=§b空 城 计
+levelName.companion_cube=§d同伴方块
+levelName.fountain=§a喷泉
+levelName.quit=§c§o退出
+levelName.tsuchinoko_bocchi=§d野槌蛇波奇
+levelName.save=§b§o保存
+levelName.load=§e§o读取
+levelName.Tathagata=§6§l如来
+levelName.Hak_Fu=§c乌鸦坐飞机！
+levelName.jack_o_lantern=§6万圣南瓜
+levelName.bite_lighter=§2刀哥咬打火机
+levelName.plantern=§e路灯花
+levelName.unbeatable=§5只要曹孟德一息尚存，他就战无不胜！
 ### Picross 1 的关卡
 levelName.picross1Levels.1-1=§a苦力怕
 levelName.picross1Levels.1-2=§6电源
