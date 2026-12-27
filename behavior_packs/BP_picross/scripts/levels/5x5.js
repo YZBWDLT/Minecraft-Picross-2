@@ -61,13 +61,7 @@ export const tree = {
     figureStructureId: "main:5x5/tree",
 };
 export const Cancer = {
-    columnClues: [
-        [2, 1],
-        [3, 1],
-        [1, 1],
-        [1, 3],
-        [1, 2],
-    ],
+    columnClues: [[2, 1], [3, 1], [1, 1], [1, 3], [1, 2]],
     rowClues: [[4], [2], [2, 2], [2], [4]],
     name: "levelName.Cancer",
     figureStructureId: "main:5x5/Cancer",

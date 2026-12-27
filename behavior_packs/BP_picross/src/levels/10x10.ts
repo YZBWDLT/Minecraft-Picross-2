@@ -39,18 +39,7 @@ export const marigold_seedling: LevelData = {
 };
 
 export const diary: LevelData = {
-    columnClues: [
-        [9],
-        [1, 1, 1],
-        [1, 1, 1, 1, 1],
-        [1, 1, 1, 1, 1],
-        [1, 1, 1, 1],
-        [9],
-        [1, 1, 1, 2],
-        [1, 1, 1, 2],
-        [1, 1, 1, 2],
-        [1, 2],
-    ],
+    columnClues: [[9], [1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1, 1], [1, 1, 1, 1], [9], [1, 1, 1, 2], [1, 1, 1, 2], [1, 1, 1, 2], [1, 2]],
     rowClues: [[4], [1, 5], [1, 2, 1], [1, 5], [1, 2, 1], [1, 5], [1, 1], [4, 1], [1, 6], [4, 5]],
     name: "levelName.diary",
     figureStructureId: "main:10x10/diary",
@@ -114,18 +103,7 @@ export const die: LevelData = {
 
 export const footprint: LevelData = {
     columnClues: [[10], [1, 1, 6], [2, 1, 3], [1], [3], [1, 2], [3, 5], [8], [8], [10]],
-    rowClues: [
-        [3, 1, 1, 1],
-        [1, 1, 1, 1, 1],
-        [2, 7],
-        [1, 1, 3],
-        [2, 3],
-        [2, 5],
-        [2, 5],
-        [3, 4],
-        [3, 4],
-        [3, 4],
-    ],
+    rowClues: [[3, 1, 1, 1], [1, 1, 1, 1, 1], [2, 7], [1, 1, 3], [2, 3], [2, 5], [2, 5], [3, 4], [3, 4], [3, 4]],
     name: "levelName.footprint",
     figureStructureId: "main:10x10/footprint",
 };
