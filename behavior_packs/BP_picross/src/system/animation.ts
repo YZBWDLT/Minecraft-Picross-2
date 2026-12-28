@@ -1,6 +1,6 @@
-// *-*-*-*-*-*-* 关卡动画 *-*-*-*-*-*-*
-// 控制游戏关卡的动画。主要负责面板的显示动画、清除动画，以及退出关卡的动画。
-// 可以通过 LevelAnimation 的 play*Animation 方法以播放动画。
+// *-*-*-*-*-*-* 动画 *-*-*-*-*-*-*
+// 控制游戏中的动画。目前主要包括面板的显示动画、清除动画，以及退出关卡的动画。
+// 可以通过 AnimationManager 的 startLevelAnimation 等方法播放动画。
 
 import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
@@ -9,68 +9,44 @@ import type { Board, BoardLayout, BoardVolume } from "./board";
 import type { ClueItem } from "./picross";
 import type { MinecraftPicrossGame } from "./game";
 
-// #region 动画设置
+// #region 动画参数
+// 所有动画参数都是固定值，玩家只能通过 game.settings.enableAnimation 决定是否启用动画。
 
-export interface AnimationSettings {
-    /** 是否启用动画。关闭后开场直接铺盘，退场直接重置场地。 */
-    enabled: boolean;
+/** 玩家镜头淡入黑屏的时长。单位：游戏刻。 */
+const CameraFadeInTime = 5;
 
-    /** 玩家镜头淡入黑屏的时长。单位：游戏刻。 */
-    playerCameraFadeInTime: number;
+/** 玩家镜头持续黑屏的时长，在黑屏时会传送玩家、设置玩家的镜头在面板正上方。单位：游戏刻。 */
+const CameraFadeHoldTime = 10;
 
-    /** 玩家镜头持续黑屏的时长，在黑屏时会传送玩家、设置玩家的镜头在面板正上方。单位：游戏刻。 */
-    playerCameraHoldTime: number;
+/** 玩家镜头淡出黑屏的时长。单位：游戏刻。 */
+const CameraFadeOutTime = 5;
 
-    /** 玩家镜头淡出黑屏的时长。单位：游戏刻。 */
-    playerCameraFadeOutTime: number;
+/** 开场与结束动画中，面板逐层显现或消除的时长。单位：游戏刻。 */
+const CellAnimationTime = 20;
 
-    /** 开场与结束动画中，面板逐层显现或消除的时长。单位：游戏刻。 */
-    showCellAnimationTime: number;
+/** 开场动画中，面板显现后停留的时长。单位：游戏刻。 */
+const HoldCellTime = 40;
 
-    /** 开场动画中，面板显现后停留的时长。单位：游戏刻。 */
-    holdCellTime: number;
+/** 结束动画中，面板消除阶段的停留时长。单位：游戏刻。
+ * @description 前 `CellAnimationTime` 游戏刻用于逐层消除，剩下的时间只是等着，
+ * 所以这个值小于 `CellAnimationTime` 时会自动对齐后者。
+ */
+const HoldEraseTime = 75;
 
-    /** 结束动画中，面板消除阶段的停留时长。单位：游戏刻。
-     * @description 前 `showCellAnimationTime` 游戏刻用于逐层消除，剩下的时间只是等着，
-     * 所以这个值小于 `showCellAnimationTime` 时会自动对齐后者。
-     */
-    holdEraseTime: number;
+/** 结束动画中，图案显示后停留的时长。单位：游戏刻。 */
+const HoldFigureTime = 160;
 
-    /** 结束动画中，图案显示后停留的时长。单位：游戏刻。 */
-    holdFigureTime: number;
+/** 俯视镜头的最大高度。 */
+const CameraMaxHeight = 35;
 
-    /** 俯视镜头的最大高度。 */
-    cameraMaxHeight: number;
-
-    /** 俯视镜头的最低高度。 */
-    cameraMinHeight: number;
-}
-
-/** 动画设置的默认值。教程等需要固定节奏的地方会绕过玩家的设置直接使用它。 */
-export const defaultAnimationSettings: AnimationSettings = {
-    enabled: true,
-    playerCameraFadeInTime: 5,
-    playerCameraHoldTime: 10,
-    playerCameraFadeOutTime: 5,
-    showCellAnimationTime: 20,
-    holdCellTime: 40,
-    holdEraseTime: 75,
-    holdFigureTime: 160,
-    cameraMaxHeight: 35,
-    cameraMinHeight: 8,
-};
-
-/** 当前使用的设置。 */
-export const animationSettings: AnimationSettings = { ...defaultAnimationSettings };
+/** 俯视镜头的最低高度。 */
+const CameraMinHeight = 8;
 
 // #endregion
 // #region 动画类型定义
 
 /** 播放动画所需的面板信息。 */
 export interface AnimationTarget {
-    /** 所属的游戏实例。 */
-    readonly game: MinecraftPicrossGame;
-
     /** 面板。 */
     readonly board: Board;
 
@@ -156,19 +132,26 @@ interface ExitAnimationAdditionalCallback {
 // #endregion
 // #region 动画
 
-/** 关卡动画的工具集，可以通过 play*Animation 方法播放动画。 */
-export class LevelAnimation {
+/** 动画管理器，存储地图中所需的所有动画，均可在此处取用以播放动画。 */
+export class AnimationManager {
+    constructor(game: MinecraftPicrossGame) {
+        this.game = game;
+    }
+
+    /** 所属的游戏实例。 */
+    readonly game: MinecraftPicrossGame;
+
     // #region - 通用
 
     /** 当动画执行失败时执行的回调。 */
-    private static onFailed(level: AnimationTarget, cause: unknown) {
+    private onFailed(level: AnimationTarget, cause: unknown) {
         minecraft.world.sendMessage(`§c关卡出错：${cause}`);
         level.board.operable = true;
         lib.PlayerUtils.unlockPlayers();
     }
 
     /** 按 z 轴坐标将方块分层，同一层的会一起出现或一起消失。 */
-    private static groupByZ<T extends { readonly location: minecraft.Vector3 }>(items: readonly T[]): Map<number, T[]> {
+    private groupByZ<T extends { readonly location: minecraft.Vector3 }>(items: readonly T[]): Map<number, T[]> {
         const layers = new Map<number, T[]>();
         for (const item of items) {
             const layer = layers.get(item.location.z);
@@ -179,7 +162,7 @@ export class LevelAnimation {
     }
 
     /** 将给定的各步动画在特定的时间内播放完毕。 */
-    private static runSteps(level: AnimationTarget, steps: (() => void)[], targetTicks: number) {
+    private runSteps(level: AnimationTarget, steps: (() => void)[], targetTicks: number) {
         /** 动画的总帧数。 */
         const frames = steps.length;
 
@@ -214,17 +197,17 @@ export class LevelAnimation {
     }
 
     /** 获取玩家在播放动画时的站立位置。 */
-    private static getStandingLocation(layout: BoardLayout): minecraft.Vector3 {
+    private getStandingLocation(layout: BoardLayout): minecraft.Vector3 {
         return { x: layout.cellCenter.x + 0.5, y: layout.cellCenter.y + 1, z: layout.boardVolume.to.z + 1.5 };
     }
 
     /** 获取面板格子区的中心坐标。 */
-    private static getCellCenter(layout: BoardLayout): minecraft.Vector3 {
+    private getCellCenter(layout: BoardLayout): minecraft.Vector3 {
         return { x: layout.cellCenter.x + 0.5, y: layout.cellCenter.y, z: layout.cellCenter.z + 0.5 };
     }
 
     /** 获取整个面板的中心坐标。 */
-    private static getPanelCenter(layout: BoardLayout): minecraft.Vector3 {
+    private getPanelCenter(layout: BoardLayout): minecraft.Vector3 {
         const panel = layout.panelVolume;
         // from 是起始方块坐标，to 是结束方块坐标，方块跨 [from, to + 1)，所以几何中心是 (from + to + 1) / 2
         return {
@@ -235,7 +218,7 @@ export class LevelAnimation {
     }
 
     /** 获取播放动画时的镜头高度。镜头高度会随着传入面板的大小而动态变化。 */
-    private static getCameraHeight(center: minecraft.Vector3, volume: BoardVolume, animation: AnimationSettings) {
+    private getCameraHeight(center: minecraft.Vector3, volume: BoardVolume) {
         const halfSpan = Math.max(
             center.x - volume.from.x,
             volume.to.x + 1 - center.x,
@@ -245,18 +228,12 @@ export class LevelAnimation {
         /** 俯视镜头的高度系数。竖直视角约 70°，半幅高度 ≈ 0.7 × 高度，这里取 2 倍再加一点余量。 */
         const CameraFitFactor = 2;
         const fitted = Math.ceil(halfSpan * CameraFitFactor);
-        return Math.min(animation.cameraMaxHeight, Math.max(animation.cameraMinHeight, fitted));
+        return Math.min(CameraMaxHeight, Math.max(CameraMinHeight, fitted));
     }
 
     /** 设置玩家的镜头到给定面板布局的几何中心，并将玩家传送到面板的正下方。 */
-    private static setCamera(
-        players: minecraft.Player[],
-        layout: BoardLayout,
-        center: minecraft.Vector3,
-        volume: BoardVolume,
-        animation: AnimationSettings,
-    ) {
-        const cameraLocation = { ...center, y: center.y + this.getCameraHeight(center, volume, animation) };
+    private setCamera(players: minecraft.Player[], layout: BoardLayout, center: minecraft.Vector3, volume: BoardVolume) {
+        const cameraLocation = { ...center, y: center.y + this.getCameraHeight(center, volume) };
         players.forEach(player => {
             player.teleport(this.getStandingLocation(layout), { rotation: { x: 0, y: 180 } });
             player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });
@@ -264,11 +241,11 @@ export class LevelAnimation {
     }
 
     /** 对玩家的镜头进行淡入淡出操作。 */
-    private static fadeCamera(players: minecraft.Player[], animation: AnimationSettings) {
+    fadeCamera(players: minecraft.Player[] = lib.PlayerUtils.getAll()) {
         const fadeTime = {
-            fadeInTime: animation.playerCameraFadeInTime / 20,
-            holdTime: animation.playerCameraHoldTime / 20,
-            fadeOutTime: animation.playerCameraFadeOutTime / 20,
+            fadeInTime: CameraFadeInTime / 20,
+            holdTime: CameraFadeHoldTime / 20,
+            fadeOutTime: CameraFadeOutTime / 20,
         };
         players.forEach(player => player.camera.fade({ fadeTime }));
     }
@@ -277,7 +254,7 @@ export class LevelAnimation {
     // #region - 场地加载
 
     /** 生成面板布局的渲染动画。 */
-    private static createRenderSteps(layout: BoardLayout): (() => void)[] {
+    private createRenderSteps(layout: BoardLayout): (() => void)[] {
         const steps: (() => void)[] = [];
 
         // 列线索先按层出现：从面板最上边一路扫到面板顶边
@@ -307,7 +284,7 @@ export class LevelAnimation {
     }
 
     /** 立刻渲染完成面板布局。 */
-    private static renderInstantly(layout: BoardLayout) {
+    private renderInstantly(layout: BoardLayout) {
         lib.BlockUtils.fill({ id: common.CellBlockId, from: layout.boardVolume.from, to: layout.boardVolume.to }, {});
 
         for (const clue of layout.rowClues) this.placeNumber(clue.location, clue.value);
@@ -317,7 +294,7 @@ export class LevelAnimation {
     }
 
     /** 在面板上放一个线索方块。朝向统一为北。 */
-    private static placeNumber(location: minecraft.Vector3, value: ClueItem) {
+    private placeNumber(location: minecraft.Vector3, value: ClueItem) {
         // 间隔线索写成 `g<数字>`，对应间隔线索方块
         const matched = typeof value === "string" ? /^g(\d+)$/.exec(value) : null;
         const number = typeof value === "string" ? (matched === null ? NaN : Number(matched[1])) : value;
@@ -333,7 +310,7 @@ export class LevelAnimation {
     // #region - 场地擦除
 
     /** 生成面板布局的擦除动画。 */
-    private static createEraseSteps(layout: BoardLayout) {
+    private createEraseSteps(layout: BoardLayout) {
         const steps: (() => void)[] = [];
 
         // 线索按 z 收拢，同一层的列线索和行线索会一起消失
@@ -375,20 +352,14 @@ export class LevelAnimation {
     // #endregion
     // #region - 播放动画
 
-    /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。
-     * @param animation 动画时长。默认使用玩家设置。
-     */
-    static playStartAnimation(
-        level: AnimationTarget,
-        additionalCallback?: StartAnimationAdditionalCallback,
-        animation: AnimationSettings = animationSettings,
-    ) {
+    /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。 */
+    startLevelAnimation(level: AnimationTarget, additionalCallback?: StartAnimationAdditionalCallback) {
         const layout = level.board.layout;
         const players = lib.PlayerUtils.getAll();
-        const theme = level.game.themeManager.current;
+        const theme = this.game.themeManager.current;
 
         // ===== 关闭动画时 =====
-        if (!animation.enabled) {
+        if (!this.game.settings.enableAnimation) {
             theme.load().then(
                 () => {
                     // --- Step 1：场地加载完毕 ---
@@ -413,25 +384,25 @@ export class LevelAnimation {
         // ===== 开启动画时 =====
 
         /** Step 1：黑屏淡入的时间点。 */
-        const step1Tick = animation.playerCameraFadeInTime;
+        const step1Tick = CameraFadeInTime;
 
         /** Step 2：黑屏淡出的时间点（step1 + hold + fadeout）。 */
-        const step2Tick = step1Tick + animation.playerCameraHoldTime + animation.playerCameraFadeOutTime;
+        const step2Tick = step1Tick + CameraFadeHoldTime + CameraFadeOutTime;
 
         /** 加载面板所需的时间。 */
-        const boardTicks = animation.showCellAnimationTime;
+        const boardTicks = CellAnimationTime;
 
         /** Step 3：加载完毕的时间点（step2 + showCell）。 */
-        const step3Tick = step2Tick + boardTicks + animation.holdCellTime;
+        const step3Tick = step2Tick + boardTicks + HoldCellTime;
 
-        this.fadeCamera(players, animation);
+        this.fadeCamera(players);
         lib.gameSystem.unsubscribeTimeline("startAnimation");
         lib.gameSystem.subscribeTimeline("startAnimation", time => {
             try {
                 // --- Step 1：场地加载完毕 ---
                 if (time === step1Tick) {
                     theme.load().then(() => additionalCallback?.onSceneLoaded?.());
-                    this.setCamera(players, layout, this.getPanelCenter(layout), layout.panelVolume, animation);
+                    this.setCamera(players, layout, this.getPanelCenter(layout), layout.panelVolume);
                     lib.PlayerUtils.lockPlayers(players);
                 }
 
@@ -455,14 +426,8 @@ export class LevelAnimation {
         });
     }
 
-    /** 播放关卡结束动画。可引入`additionalCallback`以在不同的关键帧执行函数。
-     * @param animation 动画时长。默认使用玩家设置。
-     */
-    static playFinishAnimation(
-        level: AnimationTarget,
-        additionalCallback?: FinishAnimationAdditionalCallback,
-        animation: AnimationSettings = animationSettings,
-    ) {
+    /** 播放关卡结束动画。可引入`additionalCallback`以在不同的关键帧执行函数。 */
+    finishLevelAnimation(level: AnimationTarget, additionalCallback?: FinishAnimationAdditionalCallback) {
         // ===== 变量准备 =====
 
         const layout = level.board.layout;
@@ -472,28 +437,28 @@ export class LevelAnimation {
          */
         const showFigureName = () => {
             lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
-                if (time > animation.holdFigureTime - 60) return false;
+                if (time > HoldFigureTime - 60) return false;
                 players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
             });
         };
-        const animationEnabled = animation.enabled;
+        const animationEnabled = this.game.settings.enableAnimation;
 
         /** Step 1：动画开始，黑屏淡入的时间点。关闭动画时在首刻执行。 */
-        const step1Tick = animation.playerCameraFadeInTime;
+        const step1Tick = CameraFadeInTime;
 
         /** Step 2：擦除数字的时间点（step1 + hold + fadeout）。关闭动画时在首刻执行。 */
-        const step2Tick = step1Tick + animation.playerCameraHoldTime + animation.playerCameraFadeOutTime;
+        const step2Tick = step1Tick + CameraFadeHoldTime + CameraFadeOutTime;
 
         /** Step 3：显示图案的时间点（step2 + holdErase）。 */
-        const step3Tick = step2Tick + animation.holdEraseTime;
+        const step3Tick = step2Tick + HoldEraseTime;
 
         /** Step 4：结束的时间点（step3 + holdFigure）。 */
-        const step4Tick = step3Tick + animation.holdFigureTime;
+        const step4Tick = step3Tick + HoldFigureTime;
 
         // ===== 播放动画 =====
 
         // 相机黑屏
-        if (animationEnabled) this.fadeCamera(players, animation);
+        if (animationEnabled) this.fadeCamera(players);
 
         // 播放音乐
         lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
@@ -505,7 +470,7 @@ export class LevelAnimation {
                     additionalCallback?.onStarted?.();
                     level.board.operable = false;
                     if (animationEnabled) {
-                        this.setCamera(players, layout, this.getCellCenter(layout), layout.boardVolume, animation);
+                        this.setCamera(players, layout, this.getCellCenter(layout), layout.boardVolume);
                         lib.PlayerUtils.lockPlayers(players);
                     }
                 }
@@ -514,7 +479,7 @@ export class LevelAnimation {
                 if (time === step2Tick) {
                     additionalCallback?.onBoardErase?.();
                     if (animationEnabled) {
-                        this.runSteps(level, this.createEraseSteps(layout), animation.showCellAnimationTime); // 以和显示面板同样的速度擦除数字
+                        this.runSteps(level, this.createEraseSteps(layout), CellAnimationTime); // 以和显示面板同样的速度擦除数字
                     } else {
                         for (const step of this.createEraseSteps(layout)) step();
                     }
@@ -553,20 +518,14 @@ export class LevelAnimation {
         });
     }
 
-    /** 播放离场动画。
-     * @param animation 动画时长。默认使用玩家设置。
-     */
-    static playExitAnimation(
-        level: AnimationTarget,
-        additionalCallback?: ExitAnimationAdditionalCallback,
-        animation: AnimationSettings = animationSettings,
-    ) {
+    /** 播放离场动画。 */
+    exitLevelAnimation(level: AnimationTarget, additionalCallback?: ExitAnimationAdditionalCallback) {
         const players = lib.PlayerUtils.getAll();
 
         // ===== 关闭动画时 =====
 
         // 直接重置场地并解锁玩家
-        if (!animation.enabled) {
+        if (!this.game.settings.enableAnimation) {
             additionalCallback?.onSceneLoaded?.();
             additionalCallback?.onFadeOut?.();
             additionalCallback?.onFinished?.();
@@ -576,18 +535,18 @@ export class LevelAnimation {
         // ===== 开启动画时 =====
 
         // 初始化变量
-        const step1Tick = animation.playerCameraFadeInTime;
-        const step2Tick = step1Tick + animation.playerCameraHoldTime;
-        const step3Tick = step2Tick + animation.playerCameraFadeOutTime;
+        const step1Tick = CameraFadeInTime;
+        const step2Tick = step1Tick + CameraFadeHoldTime;
+        const step3Tick = step2Tick + CameraFadeOutTime;
 
         // 开始时，锁定玩家并黑屏淡入
         lib.PlayerUtils.lockPlayers(players);
-        this.fadeCamera(players, animation);
+        this.fadeCamera(players);
         lib.gameSystem.unsubscribeTimeline("exitAnimation");
         lib.gameSystem.subscribeTimeline("exitAnimation", time => {
             // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
             if (time === step1Tick) {
-                level.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
+                this.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
             } else if (time === step2Tick) {
                 lib.PlayerUtils.unlockPlayers(players);
                 additionalCallback?.onFadeOut?.();
