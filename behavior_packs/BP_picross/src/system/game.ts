@@ -26,7 +26,7 @@ export class MinecraftPicrossGame {
     // #region - 版本管理
 
     /** 版本号。 */
-    readonly version: string = "2.0 - Snapshot 3";
+    readonly version: string = "2.0 - Snapshot 4";
 
     /** 是否为稳定版本。 */
     readonly isStableVersion: boolean = false;
