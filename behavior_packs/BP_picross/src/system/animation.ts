@@ -234,10 +234,12 @@ export class AnimationManager {
     /** 设置玩家的镜头到给定面板布局的几何中心，并将玩家传送到面板的正下方。 */
     private setCamera(players: minecraft.Player[], layout: BoardLayout, center: minecraft.Vector3, volume: BoardVolume) {
         const cameraLocation = { ...center, y: center.y + this.getCameraHeight(center, volume) };
-        players.forEach(player => {
-            player.teleport(this.getStandingLocation(layout), { rotation: { x: 0, y: 180 } });
-            player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });
-        });
+        players
+            .filter(player => player.isValid)
+            .forEach(player => {
+                player.teleport(this.getStandingLocation(layout), { rotation: { x: 0, y: 180 } });
+                player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });
+            });
     }
 
     /** 对玩家的镜头进行淡入淡出操作。 */
@@ -247,7 +249,7 @@ export class AnimationManager {
             holdTime: CameraFadeHoldTime / 20,
             fadeOutTime: CameraFadeOutTime / 20,
         };
-        players.forEach(player => player.camera.fade({ fadeTime }));
+        players.filter(player => player.isValid).forEach(player => player.camera.fade({ fadeTime }));
     }
 
     // #endregion
@@ -355,7 +357,6 @@ export class AnimationManager {
     /** 播放开场动画。可引入`additionalCallback`以在不同的关键帧执行函数。 */
     startLevelAnimation(level: AnimationTarget, additionalCallback?: StartAnimationAdditionalCallback) {
         const layout = level.board.layout;
-        const players = lib.PlayerUtils.getAll();
         const theme = this.game.themeManager.current;
 
         // ===== 关闭动画时 =====
@@ -395,15 +396,15 @@ export class AnimationManager {
         /** Step 3：加载完毕的时间点（step2 + showCell）。 */
         const step3Tick = step2Tick + boardTicks + HoldCellTime;
 
-        this.fadeCamera(players);
+        this.fadeCamera();
         lib.gameSystem.unsubscribeTimeline("startAnimation");
         lib.gameSystem.subscribeTimeline("startAnimation", time => {
             try {
                 // --- Step 1：场地加载完毕 ---
                 if (time === step1Tick) {
                     theme.load().then(() => additionalCallback?.onSceneLoaded?.());
-                    this.setCamera(players, layout, this.getPanelCenter(layout), layout.panelVolume);
-                    lib.PlayerUtils.lockPlayers(players);
+                    this.setCamera(lib.PlayerUtils.getAll(), layout, this.getPanelCenter(layout), layout.panelVolume);
+                    lib.PlayerUtils.lockPlayers();
                 }
 
                 // --- Step 2：开始出现面板 ---
@@ -414,13 +415,14 @@ export class AnimationManager {
 
                 // --- Step 3：动画结束 ---
                 else if (time >= step3Tick) {
-                    lib.PlayerUtils.unlockPlayers(players);
+                    lib.PlayerUtils.unlockPlayers();
                     level.board.operable = true;
                     additionalCallback?.onFinished?.();
                     return false;
                 }
             } catch (cause) {
                 this.onFailed(level, cause);
+                additionalCallback?.onFinished?.();
                 return false;
             }
         });
@@ -431,14 +433,13 @@ export class AnimationManager {
         // ===== 变量准备 =====
 
         const layout = level.board.layout;
-        const players = lib.PlayerUtils.getAll();
         /** 在动作栏标题展示关卡名称。
          * @remarks 由于动作栏标题至多展示约 3 秒且不能添加空字符串以终止，故而需要使用此方法。
          */
         const showFigureName = () => {
             lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
                 if (time > HoldFigureTime - 60) return false;
-                players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
+                lib.PlayerUtils.getAll().forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
             });
         };
         const animationEnabled = this.game.settings.enableAnimation;
@@ -458,7 +459,7 @@ export class AnimationManager {
         // ===== 播放动画 =====
 
         // 相机黑屏
-        if (animationEnabled) this.fadeCamera(players);
+        if (animationEnabled) this.fadeCamera();
 
         // 播放音乐
         lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
@@ -470,8 +471,8 @@ export class AnimationManager {
                     additionalCallback?.onStarted?.();
                     level.board.operable = false;
                     if (animationEnabled) {
-                        this.setCamera(players, layout, this.getCellCenter(layout), layout.boardVolume);
-                        lib.PlayerUtils.lockPlayers(players);
+                        this.setCamera(lib.PlayerUtils.getAll(), layout, this.getCellCenter(layout), layout.boardVolume);
+                        lib.PlayerUtils.lockPlayers();
                     }
                 }
 
@@ -497,12 +498,12 @@ export class AnimationManager {
                     const structureId = level.figureStructureId;
                     if (structureId) lib.StructureUtils.placeAsync(structureId, level.board.layout.startLocation);
 
-                    // 显示动作栏标题
-                    players.forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
+                    // 显示动作栏标题，并播放音乐
+                    lib.PlayerUtils.getAll().forEach(player => {
+                        player.onScreenDisplay.setActionBar({ translate: level.name });
+                        player.playMusic("show_picture", { loop: false });
+                    });
                     showFigureName();
-
-                    // 播放音乐
-                    lib.PlayerUtils.getAll().forEach(player => player.playMusic("show_picture", { loop: false }));
                 }
 
                 // --- Step 4：动画结束 ---
@@ -520,8 +521,6 @@ export class AnimationManager {
 
     /** 播放离场动画。 */
     exitLevelAnimation(level: AnimationTarget, additionalCallback?: ExitAnimationAdditionalCallback) {
-        const players = lib.PlayerUtils.getAll();
-
         // ===== 关闭动画时 =====
 
         // 直接重置场地并解锁玩家
@@ -540,17 +539,23 @@ export class AnimationManager {
         const step3Tick = step2Tick + CameraFadeOutTime;
 
         // 开始时，锁定玩家并黑屏淡入
-        lib.PlayerUtils.lockPlayers(players);
-        this.fadeCamera(players);
+        lib.PlayerUtils.lockPlayers();
+        this.fadeCamera();
         lib.gameSystem.unsubscribeTimeline("exitAnimation");
         lib.gameSystem.subscribeTimeline("exitAnimation", time => {
-            // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
-            if (time === step1Tick) {
-                this.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
-            } else if (time === step2Tick) {
-                lib.PlayerUtils.unlockPlayers(players);
-                additionalCallback?.onFadeOut?.();
-            } else if (time >= step3Tick) {
+            try {
+                // 淡入结束后，立刻解锁玩家并加载场地，然后终止时间线
+                if (time === step1Tick) {
+                    this.game.themeManager.current.load().then(() => additionalCallback?.onSceneLoaded?.());
+                } else if (time === step2Tick) {
+                    lib.PlayerUtils.unlockPlayers();
+                    additionalCallback?.onFadeOut?.();
+                } else if (time >= step3Tick) {
+                    additionalCallback?.onFinished?.();
+                    return false;
+                }
+            } catch (cause) {
+                this.onFailed(level, cause);
                 additionalCallback?.onFinished?.();
                 return false;
             }
