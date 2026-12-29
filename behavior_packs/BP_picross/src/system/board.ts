@@ -393,6 +393,28 @@ export class Board {
     handleBreak(event: minecraft.PlayerBreakBlockBeforeEvent) {
         const { block, player } = event;
         event.cancel = !player.hasTag(common.AllowBreakBlock);
+
+        // #34 对玩家尝试破坏辅助网格的结构方块的修复：
+        // 这是一个由两个 Minecraft 基岩版的 bug 组成的热血沸腾的组合技，ojng 你真无敌了
+        // 1. 因为有服务端与客户端不同步的 bug，所以玩家在挖开地板时可能会看到地板“被挖开”，但实际上并没有
+        // 2. 这时，玩家可以试图通过那个“被挖开”的地板挖到结构方块，但 ojng 没有考虑带有 NBT 的方块在方块破坏前事件的表现，
+        //    所以被挖掉的结构方块会直接回退到默认值
+        // 如果不做这个修复，具体表现就是结构方块的边框将高出面板一格
+        // 所以，这里在检查到玩家破坏了结构方块之后需要在前事件结束后复原回去
+        if (block.typeId === "minecraft:structure_block") {
+            const blockLocation = block.location;
+            const tile = this.getGridTiles().find(
+                tile =>
+                    tile.location.x === blockLocation.x && tile.location.y === blockLocation.y && tile.location.z === blockLocation.z,
+            );
+            if (tile !== undefined) {
+                event.cancel = true;
+                const { structureId, location } = tile;
+                minecraft.system.run(() => lib.StructureUtils.placeAsync(structureId, location));
+                return;
+            }
+        }
+
         if (!this.operable) return;
 
         // 只有格子方块能挖，标记格与锁定格都不行
