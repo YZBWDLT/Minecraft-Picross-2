@@ -10,8 +10,6 @@ import * as common from "./common";
 import type { Mode } from "./common";
 import type { LevelData } from "./level";
 import { Board, type BoardPolicy } from "./board";
-import { LevelAnimation } from "./animation";
-import { defaultAnimationSettings } from "./animation";
 import type { Menu } from "./menu";
 import type { MinecraftPicrossGame } from "./game";
 
@@ -156,7 +154,7 @@ export class TutorialLevel {
 
     /** 立刻开始教程的第 1 步，然后按照 steps 依次运行。 */
     start() {
-        LevelAnimation.playStartAnimation(this, {
+        this.game.animationManager.startLevelAnimation(this, {
             onBoardAppear: () => {
                 lib.PlayerUtils.getAll().forEach(player => player.playMusic("game_1", { loop: true }));
             },
@@ -221,11 +219,11 @@ export class TutorialLevel {
         this.currentStep++;
     }
 
-    /** 播放通关动画。固定使用默认的动画时长，不受玩家设置的影响。 */
+    /** 播放通关动画。 */
     finish() {
         this.board.operable = false;
         this.board.removeGrid();
-        LevelAnimation.playFinishAnimation(this, {}, defaultAnimationSettings);
+        this.game.animationManager.finishLevelAnimation(this, {});
     }
 
     /** 离开教程关卡并播放退场动画。 */
@@ -243,7 +241,7 @@ export class TutorialLevel {
         this.board.removeGrid();
 
         // 播放退场动画，并在播放结束之后返回菜单
-        LevelAnimation.playExitAnimation(this, {
+        this.game.animationManager.exitLevelAnimation(this, {
             onSceneLoaded: () => {
                 lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
             },

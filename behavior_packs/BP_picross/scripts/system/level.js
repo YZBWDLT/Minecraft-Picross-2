@@ -4,7 +4,6 @@ import * as minecraft from "@minecraft/server";
 import * as lib from "../lib";
 import * as common from "./common";
 import * as picross from "./picross";
-import { LevelAnimation } from "./animation";
 import { Board } from "./board";
 /** 代表一个普通关卡。 */
 export class Level {
@@ -74,7 +73,7 @@ export class Level {
     /** 启动关卡。 */
     start() {
         // 播放开始动画
-        LevelAnimation.playStartAnimation(this, {
+        this.game.animationManager.startLevelAnimation(this, {
             onBoardAppear: () => {
                 lib.PlayerUtils.getAll().forEach(player => player.playMusic("game_1", { loop: true }));
             },
@@ -109,7 +108,7 @@ export class Level {
         // 移除玩家的所有物品
         lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
         // 播放结束音乐和动画
-        LevelAnimation.playFinishAnimation(this, {
+        this.game.animationManager.finishLevelAnimation(this, {
             onFinished: () => {
                 this.exit();
             },
@@ -127,7 +126,7 @@ export class Level {
         // 撤销辅助网格
         this.board.removeGrid();
         // 播放结束动画，并在播放结束之后返回菜单
-        LevelAnimation.playExitAnimation(this, {
+        this.game.animationManager.exitLevelAnimation(this, {
             onSceneLoaded: () => {
                 lib.PlayerUtils.getAll().forEach(player => player.runCommand("clear @s"));
             },
