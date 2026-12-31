@@ -171,6 +171,12 @@ entity.picross:title.name=标题
 entity.picross:page.name=翻页
 entity.picross:quit_button.name=退出按钮
 entity.picross:tutorial_button.name=教程按钮
+entity.picross:button_toggle.name=开关按钮
+entity.picross:setting_auto_correct.name=自动纠错
+entity.picross:setting_auto_mark.name=自动标记
+entity.picross:setting_split_pencil_and_eraser.name=分离铅笔橡皮
+entity.picross:setting_enable_animation.name=过场动画
+entity.picross:setting_auto_show_figure.name=自动展示图案
 
 ## ===== 物品组 =====
 
@@ -368,6 +374,10 @@ theme.goldRush=淘金热
 ### 错误消息
 subtitle.warning.playerOutOfRange=§c你跑得太远啦！...(*￣０￣)ノ
 subtitle.warning.wrongDig=§c挖错了！
+
+### 退出
+chat.quit.confirm=§c你确定要退出此关吗？请在5秒内再次确认以退出。
+chat.quit.lowPermission=§c你的权限不足，不能退出此关！请与服务器管理员/房主联系。
 
 ### 教程消息
 chat.tutorial.main.step1=§b> 嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ

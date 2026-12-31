@@ -1,0 +1,22 @@
+{
+    "format_version": "1.8.0",
+    "animations": {
+        "animation.button_toggle.slide": {
+            "loop": true,
+            "bones": {
+                "knob": {
+                    "position": ["v.slide * 56", 0, 0]
+                },
+                "track_on": {
+                    "scale": ["v.slide > 0.005 ? v.slide : 0", 1, "v.slide > 0.005 ? 1 : 0"]
+                },
+                "track_on_left_edge": {
+                    "scale": ["v.slide > 0.03 ? 1 : 0", 1, "v.slide > 0.03 ? 1 : 0"]
+                },
+                "symbol_i": {
+                    "scale": ["v.slide > 0.05 ? 1 : 0", 1, "v.slide > 0.05 ? 1 : 0"]
+                }
+            }
+        }
+    }
+}

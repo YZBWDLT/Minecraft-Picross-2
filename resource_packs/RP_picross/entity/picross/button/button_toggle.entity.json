@@ -1,0 +1,27 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:button_toggle",
+            "render_controllers": ["controller.render.default"],
+            "materials": { "default": "entity_alphatest" },
+            "geometry": { "default": "geometry.button_toggle" },
+            "textures": { "default": "textures/entity/button_toggle" },
+            "animations": {
+                "slide": "animation.button_toggle.slide"
+            },
+            "scripts": {
+                "initialize": [
+                    "v.initialized = 0;",
+                    "v.slide = 1.0;"
+                ],
+                "pre_animation": [
+                    "v.target = query.property('picross:on') ? 1.0 : 0.0;",
+                    "v.slide = (v.initialized == 0) ? v.target : math.lerp(v.slide, v.target, math.clamp(query.delta_time * 18.0, 0.0, 1.0));",
+                    "v.initialized = 1;"
+                ],
+                "animate": ["slide"]
+            }
+        }
+    }
+}

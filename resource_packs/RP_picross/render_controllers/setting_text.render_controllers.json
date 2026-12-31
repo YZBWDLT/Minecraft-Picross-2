@@ -1,0 +1,19 @@
+{
+    "format_version": "1.10.0",
+    "render_controllers": {
+        "controller.render.setting_text": {
+            "arrays": {
+                "textures": {
+                    "Array.lang": ["Texture.zh", "Texture.en"]
+                }
+            },
+            "geometry": "Geometry.default",
+            "materials": [
+                {
+                    "*": "Material.default"
+                }
+            ],
+            "textures": ["Array.lang[v.lang]"]
+        }
+    }
+}

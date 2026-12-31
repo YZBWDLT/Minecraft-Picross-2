@@ -21,6 +21,10 @@ export interface LevelData extends picross.PuzzleDefinition, picross.GameOptions
 /** 代表一个普通关卡。 */
 export class Level {
     constructor(game: MinecraftPicrossGame, menu: Menu, data: LevelData, level: number) {
+        // 终止所有时间线和事件
+        lib.gameSystem.unsubscribeAllTimelines();
+        lib.gameSystem.unsubscribeAllEvents();
+
         this.game = game;
         this.menu = menu;
         this.puzzle = new picross.PicrossGame(data, data);
@@ -59,56 +63,29 @@ export class Level {
 
     /** 清空上一阶段的时间线与事件，重新挂上本关卡需要的监听。 */
     activate() {
-        // 终止所有时间线和事件
-        lib.gameSystem.unsubscribeAllTimelines();
-        lib.gameSystem.unsubscribeAllEvents();
-
         // ===== 玩家使用物品检测 =====
         // 阻止玩家使用除规定外的物品，不阻止开发者
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
-            event.cancel = !event.source.hasTag(common.AllowInteract);
-            if (common.AllowedItems.includes(event.itemStack.typeId)) event.cancel = false;
-            if (event.itemStack.typeId === common.QuitLevelId)
-                minecraft.system.run(() => {
-                    this.exit();
-                });
+            const { source: player, itemStack } = event;
+            event.cancel = !player.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(itemStack.typeId)) event.cancel = false;
+
+            // 玩家使用退出物品时
+            if (itemStack.typeId === common.QuitLevelId) {
+                minecraft.system.run(() => this.exit(player));
+            }
         });
-
-        // ===== 玩家破坏方块检测 =====
-        // 只允许挖掉面板内的格子方块，不阻止开发者
-        lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event =>
-            this.board.handleBreak(event),
-        );
-
-        // ===== 玩家与方块交互检测 =====
-        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
-            this.board.handleInteract(event),
-        );
     }
 
-    // ===== 关卡基础操作 =====
-
-    /** 关卡是否已结束。 */
-    private finished = false;
-
-    /** 退场流程是否已经启动。 */
-    private exiting = false;
-
-    /** 自动纠正模式下超时，通关时不展示图案。 */
-    skipFigure = false;
-
-    /** 已用时间（秒），包含挖错罚时。 */
-    private elapsedSeconds = 0;
-
-    /** 已挖错的次数。 */
-    private mistakeCount = 0;
+    // #region - 关卡基础操作
 
     /** 启动关卡。 */
     start() {
         // 播放开始动画
         this.game.animationManager.startLevelAnimation(this, {
             onBoardAppear: () => {
-                lib.PlayerUtils.getAll().forEach(player => player.playMusic("game_1", { loop: true }));
+                const randomMusic = lib.JSUtils.number.randomInt(1, 8);
+                lib.PlayerUtils.getAll().forEach(player => player.playMusic(`game_${randomMusic}`, { loop: true }));
             },
             onFinished: () => {
                 // 给予玩家物品
@@ -123,6 +100,12 @@ export class Level {
         });
     }
 
+    /** 关卡是否已结束。 */
+    private finished = false;
+
+    /** 自动纠正模式下超时，通关时不展示图案。 */
+    skipFigure = false;
+
     /** 结束关卡。 */
     finish() {
         if (this.finished) return;
@@ -135,7 +118,7 @@ export class Level {
         this.board.operable = false;
 
         // 自动纠正模式下超过 60 分钟：不记录通关，并且通关动画不展示图案
-        if (this.game.autoCorrectEnabled && this.elapsedSeconds > 60 * 60) this.skipFigure = true;
+        if (this.game.settings.autoCorrect && this.elapsedSeconds > 60 * 60) this.skipFigure = true;
         else this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
 
         // 撤销辅助网格
@@ -146,15 +129,51 @@ export class Level {
 
         // 播放结束音乐和动画
         this.game.animationManager.finishLevelAnimation(this, {
-            onFinished: () => {
-                this.exit();
-            },
+            onFinished: () => this.exit(),
         });
     }
 
-    /** 离开关卡并播放退场动画。 */
-    exit() {
+    /** 等待退出的时间，玩家必须在 5 秒内二次确认进行退出，单位：秒。 */
+    private waitingExit = 0;
+
+    /** 退场流程是否已经启动。 */
+    private exiting = false;
+
+    /** 离开关卡并播放退场动画。
+     * @param exitingPlayer 申请退出的玩家。
+     */
+    exit(exitingPlayer?: minecraft.Player) {
+        // 如果已进入退出程序，终止运行
         if (this.exiting) return;
+        // 如果有玩家手动退出，该玩家必须为服务器管理员且二次确认退出，若不符合这些条件则终止运行
+        if (exitingPlayer) {
+            // 如果玩家不是服务器管理员，提示玩家并终止运行
+            if (exitingPlayer.playerPermissionLevel <= minecraft.PlayerPermissionLevel.Member) {
+                lib.PlayerUtils.notify(exitingPlayer, {
+                    message: { translate: "chat.quit.lowPermission" },
+                    sound: "mob.villager.no",
+                });
+                return;
+            }
+
+            // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
+            if (this.waitingExit === 0) {
+                lib.PlayerUtils.notify(exitingPlayer, {
+                    message: { translate: "chat.quit.confirm" },
+                    sound: "random.orb",
+                });
+                lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
+                    this.waitingExit++;
+                    if (this.waitingExit >= 100) {
+                        this.waitingExit = 0;
+                        return false;
+                    }
+                });
+                return;
+            }
+        }
+
+        // 设置为正在退出
         this.exiting = true;
 
         // 终止所有时间线和事件，重新挂上菜单的监听
@@ -179,11 +198,20 @@ export class Level {
         });
     }
 
-    // ===== 计时与自动纠正 =====
+    // #endregion
+    // #region - 计时与自动纠正
+
+    /** 已用时间（秒），包含挖错罚时。 */
+    private elapsedSeconds = 0;
+
+    /** 已挖错的次数。 */
+    private mistakeCount = 0;
 
     /** 在动作栏显示本关编号与用时。 */
     private showTimer() {
-        const minutes = Math.floor(this.elapsedSeconds / 60).toString().padStart(2, "0");
+        const minutes = Math.floor(this.elapsedSeconds / 60)
+            .toString()
+            .padStart(2, "0");
         const seconds = (this.elapsedSeconds % 60).toString().padStart(2, "0");
         const message = `${this.menu.chapter}-${this.level} | ${minutes}:${seconds}`;
         lib.PlayerUtils.getAll().forEach(player => player.onScreenDisplay.setActionBar(message));
@@ -209,6 +237,8 @@ export class Level {
         this.elapsedSeconds += Math.min(this.mistakeCount * 2, 10) * 60;
         this.showTimer();
     }
+
+    // #endregion
 
     /** 保存当前的面板。 */
     saveBoard() {}

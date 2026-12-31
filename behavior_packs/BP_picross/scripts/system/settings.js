@@ -5,7 +5,7 @@ import { AllowBreakBlock, AllowInteract, Mode, SettingsId } from "./common";
 import { PicrossGame } from "./picross";
 import { levels, testLevels } from "../registry/level";
 import { Level } from "./level";
-import { chooseNormalLevelMenu, mainMenu, mainMenuBeforeOpen, testMenu } from "../registry/menuPage";
+import { chooseNormalLevelMenu, mainMenu, mainMenuBeforeOpen, settingsMenu, testMenu } from "../registry/menuPage";
 import { CustomForm, EntityUtils, PlayerUtils } from "../lib";
 /** 代表 Minecraft Picross 2 的玩家可操作设置。该设置可显示到一个专门的设置 UI 中供普通玩家调整。 */
 export class Settings {
@@ -221,6 +221,10 @@ export class DeveloperSettings {
             .button("主菜单页面", () => {
             form.close();
             this.game.menu.pageManager.place(mainMenu);
+        })
+            .button("设置页面", () => {
+            form.close();
+            this.game.menu.pageManager.place(settingsMenu);
         })
             .button("测试菜单", () => {
             form.close();

@@ -1,7 +1,7 @@
 // *-*-*-*-*-*-* 页面注册表 *-*-*-*-*-*-*
 // 注册所有的主菜单页面信息。
 
-import { Player, world } from "@minecraft/server";
+import { Player, world, type Vector3 } from "@minecraft/server";
 import { MenuPageType } from "../system/common";
 import type { MenuPageDefinition } from "../system/menu/page";
 import { levels } from "./level";
@@ -94,8 +94,7 @@ export const mainMenu: MenuPageDefinition = {
                 buttonLocation: [3, 12],
                 buttonSize: [2.5, 2.5],
                 onClick: (menu, game) => {
-                    game.showSettings(PlayerUtils.getAll()[0] as Player);
-                    world.sendMessage("§e设置目前只加入了一个临时UI，并且只对其中一名玩家显示，下个版本再做完整版，敬请期待 ;)");
+                    menu.pageManager.place(settingsMenu);
                 },
             },
         ],
@@ -193,6 +192,114 @@ export const chooseNormalLevelMenu: MenuPageDefinition = {
         onPlaced: menu => {
             // 将已选中的网格设置为按下状态
             menu.pageManager.setGridButtonClicked();
+        },
+    },
+};
+
+/** 设置界面使用的主菜单。 */
+export const settingsMenu: MenuPageDefinition = {
+    description: {
+        type: MenuPageType.Settings,
+    },
+    components: {
+        buttons: [
+            // 退出按钮
+            {
+                buttonId: "picross:quit_button",
+                buttonLocation: [-18, -15],
+                buttonSize: [3, 3],
+                onClick: menu => {
+                    menu.pageManager.place(mainMenu);
+                },
+            },
+            // 自动补全设置
+            {
+                buttonId: "picross:button_toggle",
+                buttonSize: [7.5, 4],
+                buttonLocation: [17.5, -9],
+                onSpawn: (menu, game, entity) => {
+                    entity.setProperty("picross:on", game.settings.autoCorrect);
+                },
+                onClick: (menu, game, entity) => {
+                    const current = game.settings.autoCorrect;
+                    game.settings.autoCorrect = !current;
+                    game.settings.save();
+                    entity.setProperty("picross:on", !current);
+                },
+            },
+            // 自动标记设置
+            {
+                buttonId: "picross:button_toggle",
+                buttonSize: [7.5, 4],
+                buttonLocation: [17.5, -3],
+                onSpawn: (menu, game, entity) => {
+                    entity.setProperty("picross:on", game.settings.autoMark);
+                },
+                onClick: (menu, game, entity) => {
+                    const current = game.settings.autoMark;
+                    game.settings.autoMark = !current;
+                    game.settings.save();
+                    entity.setProperty("picross:on", !current);
+                },
+            },
+            // 分离铅笔与橡皮设置
+            {
+                buttonId: "picross:button_toggle",
+                buttonSize: [7.5, 4],
+                buttonLocation: [17.5, 3],
+                onSpawn: (menu, game, entity) => {
+                    entity.setProperty("picross:on", game.settings.splitPencilAndEraser);
+                },
+                onClick: (menu, game, entity) => {
+                    const current = game.settings.splitPencilAndEraser;
+                    game.settings.splitPencilAndEraser = !current;
+                    game.settings.save();
+                    entity.setProperty("picross:on", !current);
+                },
+            },
+            // 启用动画设置
+            {
+                buttonId: "picross:button_toggle",
+                buttonSize: [7.5, 4],
+                buttonLocation: [17.5, 9],
+                onSpawn: (menu, game, entity) => {
+                    entity.setProperty("picross:on", game.settings.enableAnimation);
+                },
+                onClick: (menu, game, entity) => {
+                    const current = game.settings.enableAnimation;
+                    game.settings.enableAnimation = !current;
+                    game.settings.save();
+                    entity.setProperty("picross:on", !current);
+                },
+            },
+            // 自动展示图案设置
+            {
+                buttonId: "picross:button_toggle",
+                buttonSize: [7.5, 4],
+                buttonLocation: [17.5, 15],
+                onSpawn: (menu, game, entity) => {
+                    entity.setProperty("picross:on", game.settings.autoShowFigure);
+                },
+                onClick: (menu, game, entity) => {
+                    const current = game.settings.autoShowFigure;
+                    game.settings.autoShowFigure = !current;
+                    game.settings.save();
+                    entity.setProperty("picross:on", !current);
+                },
+            },
+        ],
+        music: { id: "main_menu" },
+    },
+    events: {
+        onPlaced: (menu, game) => {
+            const location = (x: number, y: number, z: number): Vector3 => {
+                return game.themeManager.current.getOffsetLocation(x, y, z);
+            };
+            EntityUtils.add("picross:setting_auto_correct", location(-2.5, 1, -9));
+            EntityUtils.add("picross:setting_auto_mark", location(-2.5, 1, -3));
+            EntityUtils.add("picross:setting_split_pencil_and_eraser", location(-2.5, 1, 3));
+            EntityUtils.add("picross:setting_enable_animation", location(-2.5, 1, 9));
+            EntityUtils.add("picross:setting_auto_show_figure", location(-2.5, 1, 15));
         },
     },
 };

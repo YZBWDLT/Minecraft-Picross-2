@@ -72,7 +72,7 @@ export class TutorialLevel {
     /** 通关后展示的图案结构 ID。 */
     readonly figureStructureId: string | undefined;
 
-    // ===== 步骤限制 =====
+    // #region - 步骤限制
 
     /** 玩家可以标记何位置的格子方块。每一步开始时都会被重置为空数组。设置为`true`时代表可以任意标记格子方块。 */
     canMarkCells: picross.CellPos[] | true = [];
@@ -117,7 +117,8 @@ export class TutorialLevel {
         this.canMarkColumnClues = [];
     }
 
-    // ===== 教程流程 =====
+    // #endregion
+    // #region - 教程流程
 
     /** 当前运行到的步骤。 */
     private currentStep = 0;
@@ -125,31 +126,23 @@ export class TutorialLevel {
     /** 当前步骤已经等待的游戏刻数。 */
     private stepTime = 0;
 
-    /** 退场流程是否已经启动。 */
-    private exiting = false;
-
     /** 清空上一阶段的时间线与事件，重新挂上教程需要的监听。 */
     activate() {
         // 终止所有时间线和事件
         lib.gameSystem.unsubscribeAllTimelines();
         lib.gameSystem.unsubscribeAllEvents();
 
-        // ===== 玩家破坏方块检测 =====
-        // 只有当前步骤允许的格子方块可以被挖掉，不阻止开发者
-        lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event =>
-            this.board.handleBreak(event),
-        );
-
         // ===== 玩家使用物品检测 =====
-        lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.afterEvents.itemUse, event => {
-            if (event.itemStack.typeId === common.QuitLevelId) this.exit();
-        });
+        lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
+            const { source: player, itemStack } = event;
+            event.cancel = !player.hasTag(common.AllowInteract);
+            if (common.AllowedItems.includes(itemStack.typeId)) event.cancel = false;
 
-        // ===== 玩家与方块交互检测 =====
-        // 只有当前步骤允许的格子方块与线索方块可以被交互
-        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
-            this.board.handleInteract(event),
-        );
+            // 玩家使用退出物品时
+            if (itemStack.typeId === common.QuitLevelId) {
+                minecraft.system.run(() => this.exit(player));
+            }
+        });
     }
 
     /** 立刻开始教程的第 1 步，然后按照 steps 依次运行。 */
@@ -226,9 +219,48 @@ export class TutorialLevel {
         this.game.animationManager.finishLevelAnimation(this, {});
     }
 
-    /** 离开教程关卡并播放退场动画。 */
-    exit() {
+    /** 退场流程是否已经启动。 */
+    private exiting = false;
+
+    /** 等待退出的时间，玩家必须在 5 秒内二次确认进行退出，单位：秒。 */
+    private waitingExit = 0;
+
+    /** 离开关卡并播放退场动画。
+     * @param exitingPlayer 申请退出的玩家。
+     */
+    exit(exitingPlayer?: minecraft.Player) {
+        // 如果已进入退出程序，终止运行
         if (this.exiting) return;
+
+        // 如果有玩家手动退出，该玩家必须为服务器管理员且二次确认退出，若不符合这些条件则终止运行
+        if (exitingPlayer) {
+            // 如果玩家不是服务器管理员，提示玩家并终止运行
+            if (exitingPlayer.playerPermissionLevel <= minecraft.PlayerPermissionLevel.Member) {
+                lib.PlayerUtils.notify(exitingPlayer, {
+                    message: { translate: "chat.quit.lowPermission" },
+                    sound: "mob.villager.no",
+                });
+                return;
+            }
+
+            // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
+            if (this.waitingExit === 0) {
+                lib.PlayerUtils.notify(exitingPlayer, {
+                    message: { translate: "chat.quit.confirm" },
+                    sound: "random.orb",
+                });
+                lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
+                    this.waitingExit++;
+                    if (this.waitingExit >= 100) {
+                        this.waitingExit = 0;
+                        return false;
+                    }
+                });
+                return;
+            }
+        }
+
+        // 设置为正在退出
         this.exiting = true;
 
         // 终止所有时间线和事件，重新挂上菜单的监听
@@ -253,7 +285,8 @@ export class TutorialLevel {
         });
     }
 
-    // ===== 查询 =====
+    // #endregion
+    // #region - 查询
 
     /** 行线索是否已被标记。 */
     isRowCluesMarked(row: number): boolean {
@@ -272,4 +305,6 @@ export class TutorialLevel {
         }
         return true;
     }
+
+    // #endregion
 }

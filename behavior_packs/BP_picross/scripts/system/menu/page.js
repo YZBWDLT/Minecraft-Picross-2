@@ -35,10 +35,7 @@ export class MenuPageManager {
         this.showActionbar();
         // 按钮
         EntityUtils.removeAll({ families: ["picross:button"] });
-        this.buttons = new Map();
-        definition.components.buttons?.forEach(button => {
-            this.buttons.set(button.buttonId, button);
-        });
+        this.buttons = definition.components.buttons?.map(button => ({ ...button })) ?? [];
         this.placeButtons();
         this.pressButtonTest();
         // 按钮网格
@@ -88,14 +85,16 @@ export class MenuPageManager {
     // #endregion
     // #region - 按钮
     /** 所有的按钮信息。 */
-    buttons = new Map();
+    buttons = [];
     /** 放置所有的按钮。 */
     placeButtons() {
         this.buttons.forEach(buttonData => {
-            const { buttonId: id, buttonLocation } = buttonData;
+            const { buttonId: id, buttonLocation, onSpawn } = buttonData;
             const theme = this.game.themeManager.current;
             const location = theme.getOffsetLocation(buttonLocation[0] + 0.5, 1, buttonLocation[1] + 0.5);
-            buttonData.entity = EntityUtils.add(id, location);
+            const entity = EntityUtils.add(id, location);
+            buttonData.entity = entity;
+            onSpawn?.(this.menu, this.game, entity);
         });
     }
     /** 启动玩家按下按钮的检测器。 */
@@ -109,18 +108,20 @@ export class MenuPageManager {
             const hitZ = event.block.location.z + event.faceLocation.z;
             // 如果在所有按钮实体中，检查到玩家的交互点在按钮覆盖区内，则触发事件
             // 这里使用了 for 语句，检查到有按钮符合时立刻终止
-            for (const button of this.buttons.values()) {
-                const entity = button.entity;
+            for (const button of this.buttons) {
+                const { entity, buttonSize, onClick } = button;
+                if (!onClick || !buttonSize)
+                    continue;
                 if (entity === undefined || !entity.isValid)
                     continue;
-                const [width, height] = button.buttonSize;
+                const [width, height] = buttonSize;
                 if (Math.abs(hitX - entity.location.x) > width / 2)
                     continue;
                 if (Math.abs(hitZ - entity.location.z) > height / 2)
                     continue;
                 minecraft.system.run(() => {
                     PlayerUtils.broadcast({ sound: "random.click" });
-                    button.onClick(this.menu, this.game);
+                    onClick(this.menu, this.game, entity);
                 });
                 return;
             }

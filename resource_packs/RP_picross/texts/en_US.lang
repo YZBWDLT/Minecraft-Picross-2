@@ -171,6 +171,12 @@ entity.picross:title.name=Title
 entity.picross:page.name=Page
 entity.picross:quit_button.name=Quit
 entity.picross:tutorial_button.name=Tutorial
+entity.picross:button_toggle.name=Toggle Button
+entity.picross:setting_auto_correct.name=Auto-Correct
+entity.picross:setting_auto_mark.name=Auto-Mark
+entity.picross:setting_split_pencil_and_eraser.name=Split Pencil & Eraser
+entity.picross:setting_enable_animation.name=Cutscene Animations
+entity.picross:setting_auto_show_figure.name=Auto-Show Picture
 
 ## ===== Item Group =====
 
@@ -368,6 +374,10 @@ theme.goldRush=Gold Rush
 ### Warning Message
 subtitle.warning.playerOutOfRange=§cYou're too far away! ...(*-o-)/
 subtitle.warning.wrongDig=§cWrong!
+
+### Quit
+chat.quit.confirm=§cAre you sure you want to quit this level? Confirm again within 5 seconds to quit.
+chat.quit.lowPermission=§cYou don't have permission to quit this level! Please contact the server admin/host.
 
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ

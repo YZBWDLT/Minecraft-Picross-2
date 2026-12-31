@@ -11,12 +11,15 @@ const OpenBoardPolicy = {
     canMarkCell: () => true,
     canMarkClue: () => true,
 };
+// #endregion
+// #region 面板
 /** 代表一个游戏面板。负责布局、方块改写与玩家交互，不含关卡流程。 */
 export class Board {
     constructor(game, puzzle) {
         this.game = game;
         this.puzzle = puzzle;
         this.layout = Board.getLayout(game, puzzle);
+        this.subscribeEvents();
     }
     /** 所属的游戏实例。 */
     game;
@@ -38,7 +41,7 @@ export class Board {
     handledBlocks = new Map();
     /** 每位玩家本轮按住期间锁定的填涂模式，只有「铅笔和橡皮」会用到。 */
     lockedPaintModes = new Map();
-    // ===== 面板布局 =====
+    // #region - 面板布局
     static getLayout(game, puzzle) {
         const rowClues = puzzle.rowClues;
         const columnClues = puzzle.columnClues;
@@ -121,7 +124,8 @@ export class Board {
             locked,
         };
     }
-    // ===== 坐标换算 =====
+    // #endregion
+    // #region - 坐标换算
     /** 将面板坐标换算成世界坐标。 */
     toWorldLocation(pos) {
         const start = this.layout.startLocation;
@@ -140,7 +144,8 @@ export class Board {
     isCellLocation(location) {
         return location.y === this.layout.startLocation.y && this.contains(this.toPicrossLocation(location));
     }
-    // ===== 格子操作 =====
+    // #endregion
+    // #region - 格子操作
     /** 挖掉格子方块。 */
     breakCell(location) {
         const pos = this.toPicrossLocation(location);
@@ -179,7 +184,8 @@ export class Board {
             this.puzzle.markUnknown(pos.row, pos.column);
         this.onChanged?.();
     }
-    // ===== 线索操作 =====
+    // #endregion
+    // #region - 线索操作
     /** 线索方块是否已被标记为已解。 */
     isClueSolved(block) {
         // @ts-ignore 原版补全没有考虑附加包的自定义状态
@@ -210,7 +216,8 @@ export class Board {
             return block !== undefined && this.isClueSolved(block);
         });
     }
-    // ===== 面板重置 =====
+    // #endregion
+    // #region - 面板重置
     /** 把整个面板恢复到关卡的初始状态：格子方块全部复原，线索方块全部取消标记。
      * @remarks 锁定格会重新摆回去，玩家的交互缓存一并清空。
      */
@@ -237,7 +244,8 @@ export class Board {
         this.lockedPaintModes.clear();
         this.onChanged?.();
     }
-    // ===== 辅助网格 =====
+    // #endregion
+    // #region - 辅助网格
     /** 罗列辅助网格的所有方块。每块 5×5 的区域用一个结构方块罩住，不足 5 的部分单独用一个。 */
     getGridTiles() {
         const { startLocation, boardVolume } = this.layout;
@@ -271,28 +279,37 @@ export class Board {
             lib.BlockUtils.set({ id: "minecraft:air", location });
         }
     }
-    // ===== 事件处理 =====
-    /** 判断这一格是否是挖错的格子。 */
-    isWrongCell(pos) {
-        if (this.answer === undefined) {
-            try {
-                this.answer =
-                    picross.PicrossGame.getAnswerFromClue({
-                        rowClues: [...this.puzzle.rowClues],
-                        columnClues: [...this.puzzle.columnClues],
-                        gapFromBorder: this.puzzle.gapFromBorder,
-                    }) ?? null;
-            }
-            catch {
-                this.answer = null;
-            }
-        }
-        return this.answer?.[pos.row]?.[pos.column] === false;
+    // #endregion
+    // #region - 事件处理
+    /** 监听玩家对面板的操作事件。 */
+    subscribeEvents() {
+        // 玩家破坏方块检测
+        // 只允许挖掉面板内的格子方块，不阻止开发者
+        lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event => this.handleBreak(event));
+        // 玩家与方块交互检测
+        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event => this.handleInteract(event));
     }
     /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
     handleBreak(event) {
         const { block, player } = event;
         event.cancel = !player.hasTag(common.AllowBreakBlock);
+        // #34 对玩家尝试破坏辅助网格的结构方块的修复：
+        // 这是一个由两个 Minecraft 基岩版的 bug 组成的热血沸腾的组合技，ojng 你真无敌了
+        // 1. 因为有服务端与客户端不同步的 bug，所以玩家在挖开地板时可能会看到地板“被挖开”，但实际上并没有
+        // 2. 这时，玩家可以试图通过那个“被挖开”的地板挖到结构方块，但 ojng 没有考虑带有 NBT 的方块在方块破坏前事件的表现，
+        //    所以被挖掉的结构方块会直接回退到默认值
+        // 如果不做这个修复，具体表现就是结构方块的边框将高出面板一格
+        // 所以，这里在检查到玩家破坏了结构方块之后需要在前事件结束后复原回去
+        if (block.typeId === "minecraft:structure_block") {
+            const blockLocation = block.location;
+            const tile = this.getGridTiles().find(tile => tile.location.x === blockLocation.x && tile.location.y === blockLocation.y && tile.location.z === blockLocation.z);
+            if (tile !== undefined) {
+                event.cancel = true;
+                const { structureId, location } = tile;
+                minecraft.system.run(() => lib.StructureUtils.placeAsync(structureId, location));
+                return;
+            }
+        }
         if (!this.operable)
             return;
         // 只有格子方块能挖，标记格与锁定格都不行
@@ -306,7 +323,7 @@ export class Board {
         const location = block.location;
         event.cancel = false;
         // 开启了自动纠正且挖错了：把这一格替换为锁定标记的格子方块，并提示玩家
-        if (this.game.autoCorrectEnabled && this.isWrongCell(pos)) {
+        if (this.game.settings.autoCorrect && this.isWrongCell(pos)) {
             minecraft.system.run(() => {
                 lib.PlayerUtils.notify(player, {
                     message: { translate: "subtitle.warning.wrongDig" },
@@ -367,6 +384,23 @@ export class Board {
         else if (paintMode === "erase" && block.typeId === common.CellMarkedBlockId) {
             this.paint(player, block, paintMode, () => this.unmarkCell(block));
         }
+    }
+    /** 判断这一格是否是挖错的格子。 */
+    isWrongCell(pos) {
+        if (this.answer === undefined) {
+            try {
+                this.answer =
+                    picross.PicrossGame.getAnswerFromClue({
+                        rowClues: [...this.puzzle.rowClues],
+                        columnClues: [...this.puzzle.columnClues],
+                        gapFromBorder: this.puzzle.gapFromBorder,
+                    }) ?? null;
+            }
+            catch {
+                this.answer = null;
+            }
+        }
+        return this.answer?.[pos.row]?.[pos.column] === false;
     }
     /** 线索方块是否允许被标记。 */
     canMarkClueBlock(pos) {

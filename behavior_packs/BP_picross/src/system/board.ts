@@ -7,6 +7,8 @@ import * as common from "./common";
 import * as picross from "./picross";
 import type { MinecraftPicrossGame } from "./game";
 
+// #region 接口定义
+
 /** 关卡的面板布局。 */
 export interface BoardLayout {
     /** 面板左上角（第 0 行第 0 列）的坐标。 */
@@ -79,12 +81,16 @@ const OpenBoardPolicy: BoardPolicy = {
     canMarkClue: () => true,
 };
 
+// #endregion
+// #region 面板
+
 /** 代表一个游戏面板。负责布局、方块改写与玩家交互，不含关卡流程。 */
 export class Board {
     constructor(game: MinecraftPicrossGame, puzzle: picross.PicrossGame) {
         this.game = game;
         this.puzzle = puzzle;
         this.layout = Board.getLayout(game, puzzle);
+        this.subscribeEvents();
     }
 
     /** 所属的游戏实例。 */
@@ -117,7 +123,7 @@ export class Board {
     /** 每位玩家本轮按住期间锁定的填涂模式，只有「铅笔和橡皮」会用到。 */
     private readonly lockedPaintModes = new Map<string, PaintMode>();
 
-    // ===== 面板布局 =====
+    // #region - 面板布局
 
     static getLayout(game: MinecraftPicrossGame, puzzle: picross.PicrossGame): BoardLayout {
         const rowClues = puzzle.rowClues;
@@ -206,7 +212,8 @@ export class Board {
         };
     }
 
-    // ===== 坐标换算 =====
+    // #endregion
+    // #region - 坐标换算
 
     /** 将面板坐标换算成世界坐标。 */
     toWorldLocation(pos: picross.CellPos): minecraft.Vector3 {
@@ -230,7 +237,8 @@ export class Board {
         return location.y === this.layout.startLocation.y && this.contains(this.toPicrossLocation(location));
     }
 
-    // ===== 格子操作 =====
+    // #endregion
+    // #region - 格子操作
 
     /** 挖掉格子方块。 */
     breakCell(location: minecraft.Vector3) {
@@ -268,7 +276,8 @@ export class Board {
         this.onChanged?.();
     }
 
-    // ===== 线索操作 =====
+    // #endregion
+    // #region - 线索操作
 
     /** 线索方块是否已被标记为已解。 */
     isClueSolved(block: minecraft.Block): boolean {
@@ -302,7 +311,8 @@ export class Board {
         });
     }
 
-    // ===== 面板重置 =====
+    // #endregion
+    // #region - 面板重置
 
     /** 把整个面板恢复到关卡的初始状态：格子方块全部复原，线索方块全部取消标记。
      * @remarks 锁定格会重新摆回去，玩家的交互缓存一并清空。
@@ -333,7 +343,8 @@ export class Board {
         this.onChanged?.();
     }
 
-    // ===== 辅助网格 =====
+    // #endregion
+    // #region - 辅助网格
 
     /** 罗列辅助网格的所有方块。每块 5×5 的区域用一个结构方块罩住，不足 5 的部分单独用一个。 */
     private getGridTiles() {
@@ -370,27 +381,25 @@ export class Board {
         }
     }
 
-    // ===== 事件处理 =====
+    // #endregion
+    // #region - 事件处理
 
-    /** 判断这一格是否是挖错的格子。 */
-    private isWrongCell(pos: picross.CellPos): boolean {
-        if (this.answer === undefined) {
-            try {
-                this.answer =
-                    picross.PicrossGame.getAnswerFromClue({
-                        rowClues: [...this.puzzle.rowClues],
-                        columnClues: [...this.puzzle.columnClues],
-                        gapFromBorder: this.puzzle.gapFromBorder,
-                    }) ?? null;
-            } catch {
-                this.answer = null;
-            }
-        }
-        return this.answer?.[pos.row]?.[pos.column] === false;
+    /** 监听玩家对面板的操作事件。 */
+    private subscribeEvents() {
+        // 玩家破坏方块检测
+        // 只允许挖掉面板内的格子方块，不阻止开发者
+        lib.gameSystem.subscribeEvent("playerBreakBlockTest", minecraft.world.beforeEvents.playerBreakBlock, event =>
+            this.handleBreak(event),
+        );
+
+        // 玩家与方块交互检测
+        lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
+            this.handleInteract(event),
+        );
     }
 
     /** 处理玩家破坏方块。只有面板内、且规则允许的格子方块可以被挖掉。 */
-    handleBreak(event: minecraft.PlayerBreakBlockBeforeEvent) {
+    private handleBreak(event: minecraft.PlayerBreakBlockBeforeEvent) {
         const { block, player } = event;
         event.cancel = !player.hasTag(common.AllowBreakBlock);
 
@@ -427,7 +436,7 @@ export class Board {
         event.cancel = false;
 
         // 开启了自动纠正且挖错了：把这一格替换为锁定标记的格子方块，并提示玩家
-        if (this.game.autoCorrectEnabled && this.isWrongCell(pos)) {
+        if (this.game.settings.autoCorrect && this.isWrongCell(pos)) {
             minecraft.system.run(() => {
                 lib.PlayerUtils.notify(player, {
                     message: { translate: "subtitle.warning.wrongDig" },
@@ -444,7 +453,7 @@ export class Board {
     }
 
     /** 处理玩家与方块的交互。 */
-    handleInteract(event: minecraft.PlayerInteractWithBlockBeforeEvent) {
+    private handleInteract(event: minecraft.PlayerInteractWithBlockBeforeEvent) {
         const { player, itemStack: item, isFirstEvent, block } = event;
 
         // 默认拦掉一切交互，只给开发者放行
@@ -491,6 +500,23 @@ export class Board {
         } else if (paintMode === "erase" && block.typeId === common.CellMarkedBlockId) {
             this.paint(player, block, paintMode, () => this.unmarkCell(block));
         }
+    }
+
+    /** 判断这一格是否是挖错的格子。 */
+    private isWrongCell(pos: picross.CellPos): boolean {
+        if (this.answer === undefined) {
+            try {
+                this.answer =
+                    picross.PicrossGame.getAnswerFromClue({
+                        rowClues: [...this.puzzle.rowClues],
+                        columnClues: [...this.puzzle.columnClues],
+                        gapFromBorder: this.puzzle.gapFromBorder,
+                    }) ?? null;
+            } catch {
+                this.answer = null;
+            }
+        }
+        return this.answer?.[pos.row]?.[pos.column] === false;
     }
 
     /** 线索方块是否允许被标记。 */

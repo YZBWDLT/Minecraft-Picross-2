@@ -40,16 +40,10 @@ export class MinecraftPicrossGame {
     developerSettings;
     // #endregion
     // #region - 设置变量
-    /** 是否开启了自动纠正。 */
-    autoCorrectEnabled = true;
     // #endregion
     // #region - 启动游戏
     /** 启动游戏。 */
     async loadGame() {
-        // 读取已保存的自动纠正设置
-        const autoCorrect = minecraft.world.getDynamicProperty("picross:autoCorrectEnabled");
-        if (autoCorrect !== undefined)
-            this.autoCorrectEnabled = autoCorrect;
         // 在实例化主菜单之前，需要尝试添加预加载的常加载区域，否则会报错
         const alreadyHasTickingarea = minecraft.world.getDynamicProperty("picross:alreadyHasTickingarea");
         if (!alreadyHasTickingarea) {
@@ -83,16 +77,6 @@ export class MinecraftPicrossGame {
                 }
             });
         }, 20);
-    }
-    // #endregion
-    showSettings(player) {
-        const mainForm = new lib.CustomForm(player, "设置（临时）", "modal");
-        mainForm
-            .toggle("自动纠正", value => {
-            this.autoCorrectEnabled = value;
-            minecraft.world.setDynamicProperty("picross:autoCorrectEnabled", value);
-        }, { default: this.autoCorrectEnabled })
-            .show();
     }
 }
 // #endregion

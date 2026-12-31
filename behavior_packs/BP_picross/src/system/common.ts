@@ -97,14 +97,7 @@ export const MainArea = "picross:main_area_temp";
 // ===== 允许使用的物品 ID =====
 
 /** 允许使用的物品 ID。 */
-export const AllowedItems = [
-    "picross:cell_block",
-    "picross:pencil",
-    "picross:eraser",
-    "picross:pencil_and_eraser",
-    "picross:quit",
-    "picross:settings",
-];
+export const AllowedItems = [CellBlockId, PencilId, EraserId, PencilAndEraserId, QuitLevelId, SettingsId];
 
 // ===== 开发者标签 =====
 

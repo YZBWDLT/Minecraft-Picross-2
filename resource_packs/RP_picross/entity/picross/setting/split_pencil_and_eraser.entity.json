@@ -1,0 +1,18 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:setting_split_pencil_and_eraser",
+            "render_controllers": ["controller.render.setting_text"],
+            "materials": { "default": "entity_alphablend" },
+            "geometry": { "default": "geometry.setting_text" },
+            "textures": {
+                "zh": "textures/entity/settings/split_pencil_and_eraser_zh",
+                "en": "textures/entity/settings/split_pencil_and_eraser_en"
+            },
+            "scripts": {
+                "pre_animation": ["v.lang = query.property('picross:language') == 'zh_cn' ? 0 : 1;"]
+            }
+        }
+    }
+}

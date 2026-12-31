@@ -1,0 +1,18 @@
+{
+    "format_version": "1.10.0",
+    "minecraft:client_entity": {
+        "description": {
+            "identifier": "picross:setting_auto_mark",
+            "render_controllers": ["controller.render.setting_text"],
+            "materials": { "default": "entity_alphablend" },
+            "geometry": { "default": "geometry.setting_text" },
+            "textures": {
+                "zh": "textures/entity/settings/auto_mark_zh",
+                "en": "textures/entity/settings/auto_mark_en"
+            },
+            "scripts": {
+                "pre_animation": ["v.lang = query.property('picross:language') == 'zh_cn' ? 0 : 1;"]
+            }
+        }
+    }
+}
