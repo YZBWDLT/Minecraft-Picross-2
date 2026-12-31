@@ -106,10 +106,18 @@ export class TutorialLevel {
             },
             onFinished: () => {
                 // 给予玩家道具，并放上辅助网格
+                const lock = { itemLock: minecraft.ItemLockMode.slot };
                 lib.PlayerUtils.getAll().forEach(player => {
-                    lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, { itemLock: minecraft.ItemLockMode.slot });
-                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, { itemLock: minecraft.ItemLockMode.slot });
+                    if (this.game.settings.splitPencilAndEraser) {
+                        lib.ItemUtils.inventory.set(player, 0, common.PencilId, lock);
+                        lib.ItemUtils.inventory.set(player, 1, common.EraserId, lock);
+                        lib.ItemUtils.inventory.set(player, 2, common.CellBlockId, lock);
+                    }
+                    else {
+                        lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, lock);
+                        lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, lock);
+                    }
+                    lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, lock);
                 });
                 this.board.setGrid();
                 // 面板已经就绪，开始第 1 步
