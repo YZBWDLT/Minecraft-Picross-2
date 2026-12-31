@@ -430,33 +430,24 @@ export class AnimationManager {
 
     /** 播放关卡结束动画。可引入`additionalCallback`以在不同的关键帧执行函数。 */
     finishLevelAnimation(level: AnimationTarget, additionalCallback?: FinishAnimationAdditionalCallback) {
-        // ===== 变量准备 =====
+        // 清理可能残留的结束动画时间线与事件
+        lib.gameSystem.unsubscribeTimelines(
+            "finishAnimation",
+            "finishWaitReveal",
+            "finishWaitRevealHint",
+            "finishAnimationShowActionbar",
+            "finishHoldFigure",
+        );
+        lib.gameSystem.unsubscribeEvent("finishWaitRevealInput");
 
         const layout = level.board.layout;
-        /** 在动作栏标题展示关卡名称。
-         * @remarks 由于动作栏标题至多展示约 3 秒且不能添加空字符串以终止，故而需要使用此方法。
-         */
-        const showFigureName = () => {
-            lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
-                if (time > HoldFigureTime - 60) return false;
-                lib.PlayerUtils.getAll().forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
-            });
-        };
         const animationEnabled = this.game.settings.enableAnimation;
 
-        /** Step 1：动画开始，黑屏淡入的时间点。关闭动画时在首刻执行。 */
+        /** Step 1：动画开始，黑屏淡入的时间点。 */
         const step1Tick = CameraFadeInTime;
 
-        /** Step 2：擦除数字的时间点（step1 + hold + fadeout）。关闭动画时在首刻执行。 */
+        /** Step 2：擦除数字的时间点（step1 + hold + fadeout，与音乐节拍对齐）。 */
         const step2Tick = step1Tick + CameraFadeHoldTime + CameraFadeOutTime;
-
-        /** Step 3：显示图案的时间点（step2 + holdErase）。 */
-        const step3Tick = step2Tick + HoldEraseTime;
-
-        /** Step 4：结束的时间点（step3 + holdFigure）。 */
-        const step4Tick = step3Tick + HoldFigureTime;
-
-        // ===== 播放动画 =====
 
         // 相机黑屏
         if (animationEnabled) this.fadeCamera();
@@ -464,9 +455,10 @@ export class AnimationManager {
         // 播放音乐
         lib.PlayerUtils.getAll().forEach(player => player.playMusic("finish", { loop: true }));
 
+        // --- 阶段 1 & 2：黑屏切镜头 + 擦除数字 ---
         lib.gameSystem.subscribeTimeline("finishAnimation", time => {
             try {
-                // --- Step 1：动画开始 ---
+                // Step 1：动画开始
                 if (time === step1Tick) {
                     additionalCallback?.onStarted?.();
                     level.board.operable = false;
@@ -476,39 +468,15 @@ export class AnimationManager {
                     }
                 }
 
-                // --- Step 2：擦除数字 ---
+                // Step 2：擦除数字，并转入阶段 3（等待展示图案）
                 if (time === step2Tick) {
                     additionalCallback?.onBoardErase?.();
                     if (animationEnabled) {
-                        this.runSteps(level, this.createEraseSteps(layout), CellAnimationTime); // 以和显示面板同样的速度擦除数字
+                        this.runSteps(level, this.createEraseSteps(layout), CellAnimationTime);
                     } else {
                         for (const step of this.createEraseSteps(layout)) step();
                     }
-                }
-
-                // --- Step 3：展示图案并播放动作栏标题 ---
-                if (time === step3Tick) {
-                    // 跳过图案展示时，动画到此结束，由外部直接退出关卡
-                    if (level.skipFigure) {
-                        additionalCallback?.onFinished?.();
-                        return false;
-                    }
-                    additionalCallback?.onFigureShowing?.();
-                    // 加载通关图案
-                    const structureId = level.figureStructureId;
-                    if (structureId) lib.StructureUtils.placeAsync(structureId, level.board.layout.startLocation);
-
-                    // 显示动作栏标题，并播放音乐
-                    lib.PlayerUtils.getAll().forEach(player => {
-                        player.onScreenDisplay.setActionBar({ translate: level.name });
-                        player.playMusic("show_picture", { loop: false });
-                    });
-                    showFigureName();
-                }
-
-                // --- Step 4：动画结束 ---
-                if (time >= step4Tick) {
-                    additionalCallback?.onFinished?.();
+                    this.waitBeforeShowFigure(level, animationEnabled, additionalCallback);
                     return false;
                 }
             } catch (cause) {
@@ -516,6 +484,113 @@ export class AnimationManager {
                 additionalCallback?.onFinished?.();
                 return false;
             }
+        });
+    }
+
+    /** 结束动画阶段 3：数字擦除后等待展示图案（自动卡点等待，或等待玩家手动跳跃/潜行）。 */
+    private waitBeforeShowFigure(
+        level: AnimationTarget,
+        animationEnabled: boolean,
+        additionalCallback?: FinishAnimationAdditionalCallback,
+    ) {
+        // 开启自动展示图案，或本次通关跳过图案展示：保持固定时长以对齐音乐节拍
+        if (this.game.settings.autoShowFigure || level.skipFigure) {
+            lib.gameSystem.subscribeTimeline("finishWaitReveal", time => {
+                if (time < HoldEraseTime) return;
+                try {
+                    if (level.skipFigure) {
+                        additionalCallback?.onFinished?.();
+                        return false;
+                    }
+                    this.playShowFigurePhase(level, additionalCallback);
+                } catch (cause) {
+                    this.onFailed(level, cause);
+                    additionalCallback?.onFinished?.();
+                }
+                return false;
+            });
+            return;
+        }
+
+        // 关闭自动展示图案：先等面板数字擦除完毕，再开放跳跃/潜行并等待玩家手动触发
+        const startWaitingInput = () => {
+            try {
+                if (animationEnabled) lib.PlayerUtils.allowJumpAndSneak();
+
+                const showPrompt = () => {
+                    lib.PlayerUtils.getAll()
+                        .filter(player => player.isValid)
+                        .forEach(player => player.onScreenDisplay.setActionBar({ translate: "actionbar.showFigure.needAction" }));
+                };
+                showPrompt();
+                lib.gameSystem.subscribeTimeline("finishWaitRevealHint", showPrompt, 20);
+
+                // 监听边沿按下事件，避免玩家提前长按导致误触发；多人模式下任意玩家触发即可
+                lib.gameSystem.subscribeEvent("finishWaitRevealInput", minecraft.world.afterEvents.playerButtonInput, event => {
+                    if (event.newButtonState !== minecraft.ButtonState.Pressed) return;
+                    if (event.button !== minecraft.InputButton.Jump && event.button !== minecraft.InputButton.Sneak) return;
+
+                    lib.gameSystem.unsubscribeTimeline("finishWaitRevealHint");
+                    if (animationEnabled) lib.PlayerUtils.lockPlayers();
+                    try {
+                        this.playShowFigurePhase(level, additionalCallback);
+                    } catch (cause) {
+                        this.onFailed(level, cause);
+                        additionalCallback?.onFinished?.();
+                    }
+                    return false;
+                });
+            } catch (cause) {
+                this.onFailed(level, cause);
+                additionalCallback?.onFinished?.();
+            }
+        };
+
+        if (!animationEnabled) {
+            startWaitingInput();
+            return;
+        }
+
+        lib.gameSystem.subscribeTimeline("finishWaitReveal", time => {
+            if (time < CellAnimationTime) return;
+            startWaitingInput();
+            return false;
+        });
+    }
+
+    /** 结束动画阶段 4：加载通关图案、刷新关卡名动作栏并停留展示。 */
+    private playShowFigurePhase(level: AnimationTarget, additionalCallback?: FinishAnimationAdditionalCallback) {
+        additionalCallback?.onFigureShowing?.();
+
+        // 加载通关图案
+        const structureId = level.figureStructureId;
+        if (structureId) lib.StructureUtils.placeAsync(structureId, level.board.layout.startLocation);
+
+        // 显示动作栏标题，并播放音乐
+        lib.PlayerUtils.getAll()
+            .filter(player => player.isValid)
+            .forEach(player => {
+                player.onScreenDisplay.setActionBar({ translate: level.name });
+                player.playMusic("show_picture", { loop: false });
+            });
+
+        // 由于动作栏标题至多展示约 3 秒且不能添加空字符串以终止，需持续刷新直到结束前 3 秒
+        lib.gameSystem.subscribeTimeline("finishAnimationShowActionbar", time => {
+            if (time > HoldFigureTime - 60) return false;
+            lib.PlayerUtils.getAll()
+                .filter(player => player.isValid)
+                .forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
+        });
+
+        // 停留展示完毕后回调 onFinished
+        lib.gameSystem.subscribeTimeline("finishHoldFigure", time => {
+            if (time < HoldFigureTime) return;
+            try {
+                additionalCallback?.onFinished?.();
+            } catch (cause) {
+                this.onFailed(level, cause);
+            }
+            return false;
         });
     }
 

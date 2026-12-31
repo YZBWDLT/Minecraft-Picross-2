@@ -379,6 +379,9 @@ subtitle.warning.wrongDig=§cWrong!
 chat.quit.confirm=§cAre you sure you want to quit this level? Confirm again within 5 seconds to quit.
 chat.quit.lowPermission=§cYou don't have permission to quit this level! Please contact the server admin/host.
 
+### Show Picture
+actionbar.showFigure.needAction=Press :_input_key.jump: or :_input_key.sneak: to reveal the picture
+
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§b> Let us introduce you to the basic rules of Picross! ( ° ▽ ° )

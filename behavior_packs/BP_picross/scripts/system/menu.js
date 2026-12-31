@@ -60,6 +60,7 @@ export class Menu {
         lib.PlayerUtils.getAll().forEach(player => player.stopMusic());
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
+        lib.EntityUtils.removeAll({ families: ["picross:button"] });
         lib.EntityUtils.removeAll({ type: "picross:page" });
     }
     /** 当主菜单初始化或玩家重新进入时，初始化玩家。 */

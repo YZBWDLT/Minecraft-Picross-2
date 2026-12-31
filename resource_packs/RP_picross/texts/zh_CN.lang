@@ -379,6 +379,9 @@ subtitle.warning.wrongDig=§c挖错了！
 chat.quit.confirm=§c你确定要退出此关吗？请在5秒内再次确认以退出。
 chat.quit.lowPermission=§c你的权限不足，不能退出此关！请与服务器管理员/房主联系。
 
+### 图案展示
+actionbar.showFigure.needAction=按下 :_input_key.jump: 或 :_input_key.sneak: 以展示图案
+
 ### 教程消息
 chat.tutorial.main.step1=§b> 嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§b> 请允许我们为你介绍一下「数织」的基础游戏规则！( ° ▽ ° )

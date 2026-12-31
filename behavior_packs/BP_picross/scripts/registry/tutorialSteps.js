@@ -143,10 +143,10 @@ const mainTutorialSteps = [
     },
     {
         run: level => {
-            // 播放和普通关卡相同的通关动画（时长固定为默认值）
+            // 播放和普通关卡相同的通关动画，等待图案展示并停留完毕后再继续
             level.finish();
         },
-        nextStepDelay: 240,
+        wait: level => level.finishAnimationDone,
     },
     {
         run: () => {

@@ -114,6 +114,20 @@ export class PlayerUtils {
             player.onScreenDisplay.setHudVisibility(minecraft.HudVisibility.Hide);
         });
     }
+    /** 保持视角与水平移动锁定，但临时放开跳跃与潜行输入（及手机端触控按钮），用于等待玩家手动触发操作。 */
+    static allowJumpAndSneak(players) {
+        players = players ?? this.getAll();
+        players
+            .filter(player => player.isValid)
+            .forEach(player => {
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Camera, false);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Movement, true);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.LateralMovement, false);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Jump, true);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Sneak, true);
+            player.onScreenDisplay.setHudVisibility(minecraft.HudVisibility.Reset, [minecraft.HudElement.TouchControls]);
+        });
+    }
     /** 解除锁定玩家，恢复 HUD 和相机并启用玩家的移动。 */
     static unlockPlayers(players) {
         players = players ?? this.getAll();
@@ -123,6 +137,9 @@ export class PlayerUtils {
             player.camera.clear();
             player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Camera, true);
             player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Movement, true);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.LateralMovement, true);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Jump, true);
+            player.inputPermissions.setPermissionCategory(minecraft.InputPermissionCategory.Sneak, true);
             player.onScreenDisplay.setHudVisibility(minecraft.HudVisibility.Reset);
         });
     }

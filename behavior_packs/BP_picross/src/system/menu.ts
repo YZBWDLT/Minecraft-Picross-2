@@ -76,6 +76,7 @@ export class Menu {
 
         // 清除原有实体
         lib.EntityUtils.removeAll({ families: ["picross:level_button"] });
+        lib.EntityUtils.removeAll({ families: ["picross:button"] });
         lib.EntityUtils.removeAll({ type: "picross:page" });
     }
 

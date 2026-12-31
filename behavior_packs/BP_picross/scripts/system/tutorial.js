@@ -10,6 +10,9 @@ import { Board } from "./board";
 /** 代表一个教程关卡。 */
 export class TutorialLevel {
     constructor(game, menu, mode, data, steps) {
+        // 终止所有时间线和事件
+        lib.gameSystem.unsubscribeAllTimelines();
+        lib.gameSystem.unsubscribeAllEvents();
         this.game = game;
         this.menu = menu;
         this.mode = mode;
@@ -83,9 +86,6 @@ export class TutorialLevel {
     stepTime = 0;
     /** 清空上一阶段的时间线与事件，重新挂上教程需要的监听。 */
     activate() {
-        // 终止所有时间线和事件
-        lib.gameSystem.unsubscribeAllTimelines();
-        lib.gameSystem.unsubscribeAllEvents();
         // ===== 玩家使用物品检测 =====
         lib.gameSystem.subscribeEvent("playerUseItemTest", minecraft.world.beforeEvents.itemUse, event => {
             const { source: player, itemStack } = event;
@@ -102,7 +102,7 @@ export class TutorialLevel {
     start() {
         this.game.animationManager.startLevelAnimation(this, {
             onBoardAppear: () => {
-                lib.PlayerUtils.getAll().forEach(player => player.playMusic("game_1", { loop: true }));
+                lib.PlayerUtils.getAll().forEach(player => player.playMusic("tutorial", { loop: true }));
             },
             onFinished: () => {
                 // 给予玩家道具，并放上辅助网格
@@ -167,11 +167,18 @@ export class TutorialLevel {
         this.resetLimits();
         this.currentStep++;
     }
+    /** 通关动画是否已播放完毕（供教程步骤同步推进）。 */
+    finishAnimationDone = false;
     /** 播放通关动画。 */
     finish() {
+        this.finishAnimationDone = false;
         this.board.operable = false;
         this.board.removeGrid();
-        this.game.animationManager.finishLevelAnimation(this, {});
+        this.game.animationManager.finishLevelAnimation(this, {
+            onFinished: () => {
+                this.finishAnimationDone = true;
+            },
+        });
     }
     /** 退场流程是否已经启动。 */
     exiting = false;
