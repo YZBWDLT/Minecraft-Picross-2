@@ -315,6 +315,36 @@ export class Board {
         return true;
     }
     // #endregion
+    // #region - 正确性检查
+    /** 检查当前面板中所有已挖开和已标记的格子是否均与唯一解一致。
+     * 若全部正确，将场上所有普通标记格（蓝叉）替换为锁定标记格（绿叉）并返回 `true`；否则返回 `false`。
+     */
+    checkAndLockMarks() {
+        if (this.answer === undefined)
+            return false;
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) {
+                const state = this.puzzle.getCellState(row, column);
+                const shouldFill = this.answer[row]?.[column] === true;
+                if (state === picross.CellState.Filled && !shouldFill)
+                    return false;
+                if (state === picross.CellState.Blank && shouldFill)
+                    return false;
+            }
+        }
+        // 全部正确：把场上所有蓝叉替换为绿叉
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) {
+                const location = this.toWorldLocation({ row, column });
+                const block = lib.BlockUtils.get(location);
+                if (block?.typeId !== common.CellMarkedBlockId)
+                    continue;
+                lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
+            }
+        }
+        return true;
+    }
+    // #endregion
     // #region - 面板重置
     /** 把整个面板恢复到关卡的初始状态：格子方块全部复原，线索方块全部取消标记。
      * @remarks 锁定格会重新摆回去，玩家的交互缓存一并清空。

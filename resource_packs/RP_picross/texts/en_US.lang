@@ -4,6 +4,7 @@ item.picross:pencil=Pencil
 item.picross:eraser=Eraser
 item.picross:pencil_and_eraser=Pencil and Eraser
 item.picross:binoculars=Binoculars
+item.picross:check_answer=Answer Check
 item.picross:quit_level=Quit Level
 item.picross:settings=Settings
 
@@ -386,6 +387,11 @@ actionbar.showFigure.needAction=Press :_input_key.jump: or :_input_key.sneak: to
 ### Auto-Mark
 chat.autoMark.row=§aRow %s completed and auto-marked!
 chat.autoMark.column=§aColumn %s completed and auto-marked!
+
+### Answer Check
+chat.checkAnswer.confirm=§cAre you sure you want to run an Answer Check? This adds a §63-minute time penalty§c!
+chat.checkAnswer.correct=§aEverything is correct so far! §6+3 minutes added§a and marks locked.
+chat.checkAnswer.wrong=§cMistakes were found. §6+3 minutes added§c.
 
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ

@@ -1,0 +1,15 @@
+{
+    "format_version": "1.21.130",
+    "minecraft:item": {
+        "description": {
+            "identifier": "picross:check_answer",
+            "menu_category": {
+                "category": "equipment"
+            }
+        },
+        "components": {
+            "minecraft:icon": "check_answer",
+            "minecraft:max_stack_size": 1
+        }
+    }
+}

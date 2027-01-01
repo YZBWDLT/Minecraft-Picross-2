@@ -131,6 +131,7 @@
         "eraser": { "textures": "textures/items/eraser" },
         "pencil_and_eraser": { "textures": "textures/items/pencil_and_eraser" },
         "binoculars": { "textures": "textures/items/binoculars" },
+        "check_answer": { "textures": "textures/items/check_answer" },
         "quit_level": { "textures": "textures/items/quit_level" },
         "settings": { "textures": "textures/items/settings" }
     }

@@ -4,6 +4,7 @@ item.picross:pencil=铅笔
 item.picross:eraser=橡皮
 item.picross:pencil_and_eraser=铅笔和橡皮
 item.picross:binoculars=望远镜
+item.picross:check_answer=正确性检查
 item.picross:quit_level=退出关卡
 item.picross:settings=设置
 
@@ -386,6 +387,11 @@ actionbar.showFigure.needAction=按下 :_input_key.jump: 或 :_input_key.sneak: 
 ### 自动标记
 chat.autoMark.row=§a第%s行完成了，已自动标记！
 chat.autoMark.column=§a第%s列完成了，已自动标记！
+
+### 正确性检查
+chat.checkAnswer.confirm=§c你确定要进行一次正确性检查吗？这会有§63分钟§c的时间惩罚！
+chat.checkAnswer.correct=§a目前完全正确！已加时§63分钟§a并固定标记。
+chat.checkAnswer.wrong=§c检查到当前存在错误。已加时§63分钟§c。
 
 ### 教程消息
 chat.tutorial.main.step1=§b> 嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ

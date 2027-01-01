@@ -74,6 +74,11 @@ export class Level {
             if (itemStack.typeId === common.QuitLevelId) {
                 minecraft.system.run(() => this.exit(player));
             }
+
+            // 玩家使用正确性检查物品时
+            if (itemStack.typeId === common.CheckAnswerId) {
+                minecraft.system.run(() => this.checkAnswer(player));
+            }
         });
     }
 
@@ -102,6 +107,7 @@ export class Level {
                     if (giveCellBlock) lib.ItemUtils.inventory.add(player, common.CellBlockId, lock);
                     lib.ItemUtils.inventory.add(player, common.BinocularsId, lock);
 
+                    if (this.board.answer !== undefined) lib.ItemUtils.inventory.set(player, 4, common.CheckAnswerId, lock);
                     lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, lock);
                 });
                 this.board.setGrid();
@@ -250,6 +256,49 @@ export class Level {
         this.mistakeCount++;
         this.elapsedSeconds += Math.min(this.mistakeCount * 2, 10) * 60;
         this.showTimer();
+    }
+
+    /** 等待二次确认正确性检查的已过游戏刻数，玩家必须在 5 秒内再次确认。 */
+    private waitingCheckAnswer = 0;
+
+    /** 执行一次正确性检查（需 5 秒内二次确认），加时 3 分钟并反馈结果。 */
+    private checkAnswer(player: minecraft.Player) {
+        if (!this.board.operable || this.board.answer === undefined) return;
+
+        // 首次使用：提示并开启 5 秒二次确认窗口
+        if (this.waitingCheckAnswer === 0) {
+            lib.PlayerUtils.notify(player, {
+                message: { translate: "chat.checkAnswer.confirm" },
+                sound: "random.orb",
+            });
+            lib.gameSystem.subscribeTimeline("checkAnswerCountdown", () => {
+                this.waitingCheckAnswer++;
+                if (this.waitingCheckAnswer >= 100) {
+                    this.waitingCheckAnswer = 0;
+                    return false;
+                }
+            });
+            return;
+        }
+
+        // 二次确认：立刻清除倒计时、加时 3 分钟并检查当前面板正确性
+        lib.gameSystem.unsubscribeTimeline("checkAnswerCountdown");
+        this.waitingCheckAnswer = 0;
+
+        this.elapsedSeconds += 3 * 60;
+        this.showTimer();
+
+        if (this.board.checkAndLockMarks()) {
+            lib.PlayerUtils.broadcast({
+                message: { translate: "chat.checkAnswer.correct" },
+                sound: "random.levelup",
+            });
+        } else {
+            lib.PlayerUtils.broadcast({
+                message: { translate: "chat.checkAnswer.wrong" },
+                sound: "mob.villager.no",
+            });
+        }
     }
 
     // #endregion
