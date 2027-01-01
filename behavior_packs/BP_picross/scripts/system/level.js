@@ -57,6 +57,14 @@ export class Level {
             if (itemStack.typeId === common.CheckAnswerId) {
                 minecraft.system.run(() => this.checkAnswer(player));
             }
+            // 玩家使用保存面板物品时
+            if (itemStack.typeId === common.SaveLevelId) {
+                minecraft.system.run(() => this.saveBoard(player));
+            }
+            // 玩家使用加载面板物品时
+            if (itemStack.typeId === common.LoadLevelId) {
+                minecraft.system.run(() => this.loadBoard(player));
+            }
         });
     }
     // #region - 关卡基础操作
@@ -86,6 +94,8 @@ export class Level {
                     lib.ItemUtils.inventory.add(player, common.BinocularsId, lock);
                     if (this.board.answer !== undefined)
                         lib.ItemUtils.inventory.set(player, 4, common.CheckAnswerId, lock);
+                    lib.ItemUtils.inventory.set(player, 6, common.SaveLevelId, lock);
+                    lib.ItemUtils.inventory.set(player, 7, common.LoadLevelId, lock);
                     lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, lock);
                 });
                 this.board.setGrid();
@@ -134,31 +144,20 @@ export class Level {
         // 如果已进入退出程序，终止运行
         if (this.exiting)
             return;
-        // 如果有玩家手动退出，该玩家必须为服务器管理员且二次确认退出，若不符合这些条件则终止运行
-        if (exitingPlayer) {
-            // 如果玩家不是服务器管理员，提示玩家并终止运行
-            if (exitingPlayer.playerPermissionLevel <= minecraft.PlayerPermissionLevel.Member) {
-                lib.PlayerUtils.notify(exitingPlayer, {
-                    message: { translate: "chat.quit.lowPermission" },
-                    sound: "mob.villager.no",
-                });
-                return;
-            }
-            // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
-            if (this.waitingExit === 0) {
-                lib.PlayerUtils.notify(exitingPlayer, {
-                    message: { translate: "chat.quit.confirm" },
-                    sound: "random.orb",
-                });
-                lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
-                    this.waitingExit++;
-                    if (this.waitingExit >= 100) {
-                        this.waitingExit = 0;
-                        return false;
-                    }
-                });
-                return;
-            }
+        // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
+        if (exitingPlayer && this.waitingExit === 0) {
+            lib.PlayerUtils.notify(exitingPlayer, {
+                message: { translate: "chat.quit.confirm" },
+                sound: "random.orb",
+            });
+            lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
+                this.waitingExit++;
+                if (this.waitingExit >= 100) {
+                    this.waitingExit = 0;
+                    return false;
+                }
+            });
+            return;
         }
         // 设置为正在退出
         this.exiting = true;
@@ -251,8 +250,79 @@ export class Level {
         }
     }
     // #endregion
-    /** 保存当前的面板。 */
-    saveBoard() { }
-    /** 加载当前的面板。 */
-    loadBoard() { }
+    /** 等待二次确认保存面板的已过游戏刻数。 */
+    waitingSaveBoard = 0;
+    /** 等待二次确认加载面板的已过游戏刻数。 */
+    waitingLoadBoard = 0;
+    /** 保存当前的面板（需 5 秒内二次确认）。 */
+    saveBoard(player) {
+        if (!this.board.operable)
+            return;
+        if (player && this.waitingSaveBoard === 0) {
+            lib.PlayerUtils.notify(player, {
+                message: { translate: "chat.saveBoard.confirm" },
+                sound: "random.orb",
+            });
+            lib.gameSystem.subscribeTimeline("saveBoardCountdown", () => {
+                this.waitingSaveBoard++;
+                if (this.waitingSaveBoard >= 100) {
+                    this.waitingSaveBoard = 0;
+                    return false;
+                }
+            });
+            return;
+        }
+        lib.gameSystem.unsubscribeTimeline("saveBoardCountdown");
+        this.waitingSaveBoard = 0;
+        this.board.saveSnapshot();
+        lib.PlayerUtils.broadcast({
+            message: { translate: "chat.saveBoard.success" },
+            sound: "block.cartography_table.use",
+        });
+    }
+    /** 加载已保存的面板（需 5 秒内二次确认；保留场上绿叉，不回滚计时与挖错次数）。 */
+    loadBoard(player) {
+        if (!this.board.operable)
+            return;
+        if (player) {
+            // 尚未保存过快照时直接拦截，不进入二次确认
+            if (this.board.savedSnapshot === undefined) {
+                lib.PlayerUtils.notify(player, {
+                    message: { translate: "chat.loadBoard.noSave" },
+                    sound: "mob.villager.no",
+                });
+                return;
+            }
+            if (this.waitingLoadBoard === 0) {
+                lib.PlayerUtils.notify(player, {
+                    message: { translate: "chat.loadBoard.confirm" },
+                    sound: "random.orb",
+                });
+                lib.gameSystem.subscribeTimeline("loadBoardCountdown", () => {
+                    this.waitingLoadBoard++;
+                    if (this.waitingLoadBoard >= 100) {
+                        this.waitingLoadBoard = 0;
+                        return false;
+                    }
+                });
+                return;
+            }
+        }
+        lib.gameSystem.unsubscribeTimeline("loadBoardCountdown");
+        this.waitingLoadBoard = 0;
+        if (!this.board.loadSnapshot()) {
+            if (player) {
+                lib.PlayerUtils.notify(player, {
+                    message: { translate: "chat.loadBoard.noSave" },
+                    sound: "mob.villager.no",
+                });
+            }
+            return;
+        }
+        lib.PlayerUtils.broadcast({
+            message: { translate: "chat.loadBoard.success" },
+            sound: "random.levelup",
+            soundOptions: { pitch: 1.5 },
+        });
+    }
 }

@@ -547,6 +547,27 @@ export class PicrossGame {
     markUnknown(row, column) {
         this.setState(row, column, CellState.Unknown);
     }
+    /** 导出当前面板状态的纯数据快照。 */
+    createSnapshot() {
+        return {
+            width: this.width,
+            height: this.height,
+            cells: this.cells.slice(),
+        };
+    }
+    /** 从快照恢复当前面板的全部单元格状态（初始锁定格始终保留不变）。 */
+    restoreSnapshot(snapshot) {
+        const expected = this.width * this.height;
+        if (snapshot.width !== this.width || snapshot.height !== this.height || snapshot.cells.length !== expected) {
+            throw new Error(`快照尺寸不匹配：期望 ${this.width}×${this.height}（${expected} 格），收到 ${snapshot.width}×${snapshot.height}（${snapshot.cells.length} 格）`);
+        }
+        for (let i = 0; i < expected; i++) {
+            if (this.cells[i] === CellState.Locked)
+                continue;
+            const next = cellAt(snapshot.cells, i);
+            this.cells[i] = next === CellState.Locked ? CellState.Blank : next;
+        }
+    }
     setState(row, column, state) {
         this.assertInBounds(row, column);
         const index = this.index(row, column);

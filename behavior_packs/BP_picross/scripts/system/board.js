@@ -38,6 +38,8 @@ export class Board {
     onMistake;
     /** 面板的唯一答案，用于自动纠正与自动标记。无解、多解或超出求解上限时为`undefined`。 */
     answer;
+    /** 本局已保存的面板快照（随面板实例销毁自动失效）。 */
+    savedSnapshot;
     /** 每位玩家本轮按住期间已经处理过的方块。 */
     handledBlocks = new Map();
     /** 每位玩家本轮按住期间锁定的填涂模式，只有「铅笔和橡皮」会用到。 */
@@ -343,6 +345,104 @@ export class Board {
             }
         }
         return true;
+    }
+    // #endregion
+    // #region - 面板快照
+    /** 将当前面板状态保存到本面板的快照槽位并返回快照。 */
+    saveSnapshot() {
+        this.savedSnapshot = this.createSnapshot();
+        return this.savedSnapshot;
+    }
+    /** 从本面板已保存的快照槽位恢复面板状态。若尚未保存过快照则返回 `false`。 */
+    loadSnapshot() {
+        if (this.savedSnapshot === undefined)
+            return false;
+        this.restoreSnapshot(this.savedSnapshot);
+        return true;
+    }
+    /** 导出当前面板的完整快照（含数织状态、绿叉位置与线索已解状态）。 */
+    createSnapshot() {
+        const lockedKeys = [];
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) {
+                const block = lib.BlockUtils.get(this.toWorldLocation({ row, column }));
+                if (block?.typeId === common.CellLockedBlockId)
+                    lockedKeys.push(`${row},${column}`);
+            }
+        }
+        const readClueSolved = (location) => {
+            const block = lib.BlockUtils.get(location);
+            return block !== undefined && block.hasTag(common.ClueTag) && this.isClueSolved(block);
+        };
+        return {
+            puzzle: this.puzzle.createSnapshot(),
+            lockedKeys,
+            rowCluesSolved: this.layout.rowClues.map(clue => readClueSolved(clue.location)),
+            columnCluesSolved: this.layout.columnClues.map(clue => readClueSolved(clue.location)),
+        };
+    }
+    /** 从快照恢复当前面板，同时保留场上所有已存在的锁定标记格（绿叉）。 */
+    restoreSnapshot(snapshot) {
+        // 先记录当前面板上已有的所有绿叉，加载快照时必须保留它们
+        const preservedLocked = new Set();
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) {
+                const block = lib.BlockUtils.get(this.toWorldLocation({ row, column }));
+                if (block?.typeId === common.CellLockedBlockId)
+                    preservedLocked.add(`${row},${column}`);
+            }
+        }
+        // 先恢复数织逻辑核心状态
+        this.puzzle.restoreSnapshot(snapshot.puzzle);
+        // 还原所有格子方块，同时保留已有绿叉与快照中的绿叉
+        const snapshotLocked = new Set(snapshot.lockedKeys);
+        for (let row = 0; row < this.puzzle.height; row++) {
+            for (let column = 0; column < this.puzzle.width; column++) {
+                const key = `${row},${column}`;
+                const location = this.toWorldLocation({ row, column });
+                const currentBlock = lib.BlockUtils.get(location);
+                let targetBlockId;
+                if (preservedLocked.has(key) || snapshotLocked.has(key)) {
+                    targetBlockId = common.CellLockedBlockId;
+                    this.puzzle.markBlank(row, column);
+                }
+                else {
+                    const state = this.puzzle.getCellState(row, column);
+                    if (state === picross.CellState.Filled)
+                        targetBlockId = "minecraft:air";
+                    else if (state === picross.CellState.Locked)
+                        targetBlockId = common.CellLockedBlockId;
+                    else if (state === picross.CellState.Blank)
+                        targetBlockId = common.CellMarkedBlockId;
+                    else
+                        targetBlockId = common.CellBlockId;
+                }
+                if (currentBlock?.typeId !== targetBlockId) {
+                    lib.BlockUtils.set({ id: targetBlockId, location });
+                }
+            }
+        }
+        // 还原行/列线索方块的已解状态
+        this.layout.rowClues.forEach((clue, index) => {
+            const block = lib.BlockUtils.get(clue.location);
+            if (block === undefined || !block.hasTag(common.ClueTag))
+                return;
+            const solved = snapshot.rowCluesSolved[index] === true;
+            if (this.isClueSolved(block) !== solved)
+                this.setClueSolved(block, solved);
+        });
+        this.layout.columnClues.forEach((clue, index) => {
+            const block = lib.BlockUtils.get(clue.location);
+            if (block === undefined || !block.hasTag(common.ClueTag))
+                return;
+            const solved = snapshot.columnCluesSolved[index] === true;
+            if (this.isClueSolved(block) !== solved)
+                this.setClueSolved(block, solved);
+        });
+        // 清空本轮交互缓存并通知外部（若还原后恰好已解可立刻触发通关）
+        this.handledBlocks.clear();
+        this.lockedPaintModes.clear();
+        this.onChanged?.();
     }
     // #endregion
     // #region - 面板重置

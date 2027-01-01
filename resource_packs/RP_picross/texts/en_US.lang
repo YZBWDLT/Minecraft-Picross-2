@@ -5,6 +5,8 @@ item.picross:eraser=Eraser
 item.picross:pencil_and_eraser=Pencil and Eraser
 item.picross:binoculars=Binoculars
 item.picross:check_answer=Answer Check
+item.picross:save_level=Save Board
+item.picross:load_level=Load Board
 item.picross:quit_level=Quit Level
 item.picross:settings=Settings
 
@@ -379,7 +381,6 @@ subtitle.warning.wrongDig=§cWrong!
 
 ### Quit
 chat.quit.confirm=§cAre you sure you want to quit this level? Confirm again within 5 seconds to quit.
-chat.quit.lowPermission=§cYou don't have permission to quit this level! Please contact the server admin/host.
 
 ### Show Picture
 actionbar.showFigure.needAction=Press :_input_key.jump: or :_input_key.sneak: to reveal the picture
@@ -392,6 +393,13 @@ chat.autoMark.column=§aColumn %s completed and auto-marked!
 chat.checkAnswer.confirm=§cAre you sure you want to run an Answer Check? This adds a §63-minute time penalty§c!
 chat.checkAnswer.correct=§aEverything is correct so far! §6+3 minutes added§a and marks locked.
 chat.checkAnswer.wrong=§cMistakes were found. §6+3 minutes added§c.
+
+### Save & Load Board
+chat.saveBoard.confirm=§cAre you sure you want to save the current board? Confirm again within 5 seconds to save.
+chat.saveBoard.success=§aCurrent board saved!
+chat.loadBoard.confirm=§cAre you sure you want to load the saved board? Confirm again within 5 seconds to load.
+chat.loadBoard.success=§aSaved board loaded!
+chat.loadBoard.noSave=§cNo saved board found for this level!
 
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ

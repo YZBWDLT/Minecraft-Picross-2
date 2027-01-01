@@ -17,6 +17,10 @@ export const PencilAndEraserId = "picross:pencil_and_eraser";
 export const BinocularsId = "picross:binoculars";
 /** 正确性检查 ID。 */
 export const CheckAnswerId = "picross:check_answer";
+/** 保存面板 ID。 */
+export const SaveLevelId = "picross:save_level";
+/** 加载面板 ID。 */
+export const LoadLevelId = "picross:load_level";
 /** 退出关卡 ID。 */
 export const QuitLevelId = "picross:quit_level";
 /** 设置 ID。 */
@@ -71,7 +75,17 @@ export const FigureArea = "picross:figure_area_temp";
 export const MainArea = "picross:main_area_temp";
 // ===== 允许使用的物品 ID =====
 /** 允许使用的物品 ID。 */
-export const AllowedItems = [CellBlockId, PencilId, EraserId, PencilAndEraserId, CheckAnswerId, QuitLevelId, SettingsId];
+export const AllowedItems = [
+    CellBlockId,
+    PencilId,
+    EraserId,
+    PencilAndEraserId,
+    CheckAnswerId,
+    SaveLevelId,
+    LoadLevelId,
+    QuitLevelId,
+    SettingsId,
+];
 // ===== 开发者标签 =====
 /** 开发者标签：允许破坏方块。 */
 export const AllowBreakBlock = "picross:allowBreakBlock";

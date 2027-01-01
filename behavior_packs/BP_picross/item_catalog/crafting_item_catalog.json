@@ -205,7 +205,7 @@
                             "icon": "picross:pencil",
                             "name": "picross:tool.name"
                         },
-                        "items": ["picross:pencil", "picross:eraser", "picross:pencil_and_eraser", "picross:binoculars", "picross:check_answer"]
+                        "items": ["picross:pencil", "picross:eraser", "picross:pencil_and_eraser", "picross:binoculars", "picross:check_answer", "picross:save_level", "picross:load_level"]
                     }
                 ]
             }

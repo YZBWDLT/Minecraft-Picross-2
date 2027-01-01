@@ -191,31 +191,20 @@ export class TutorialLevel {
         // 如果已进入退出程序，终止运行
         if (this.exiting)
             return;
-        // 如果有玩家手动退出，该玩家必须为服务器管理员且二次确认退出，若不符合这些条件则终止运行
-        if (exitingPlayer) {
-            // 如果玩家不是服务器管理员，提示玩家并终止运行
-            if (exitingPlayer.playerPermissionLevel <= minecraft.PlayerPermissionLevel.Member) {
-                lib.PlayerUtils.notify(exitingPlayer, {
-                    message: { translate: "chat.quit.lowPermission" },
-                    sound: "mob.villager.no",
-                });
-                return;
-            }
-            // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
-            if (this.waitingExit === 0) {
-                lib.PlayerUtils.notify(exitingPlayer, {
-                    message: { translate: "chat.quit.confirm" },
-                    sound: "random.orb",
-                });
-                lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
-                    this.waitingExit++;
-                    if (this.waitingExit >= 100) {
-                        this.waitingExit = 0;
-                        return false;
-                    }
-                });
-                return;
-            }
+        // 如果玩家首次进行退出程序，开始 5 秒计时，提示玩家并终止运行
+        if (exitingPlayer && this.waitingExit === 0) {
+            lib.PlayerUtils.notify(exitingPlayer, {
+                message: { translate: "chat.quit.confirm" },
+                sound: "random.orb",
+            });
+            lib.gameSystem.subscribeTimeline("quitLevelCountdown", () => {
+                this.waitingExit++;
+                if (this.waitingExit >= 100) {
+                    this.waitingExit = 0;
+                    return false;
+                }
+            });
+            return;
         }
         // 设置为正在退出
         this.exiting = true;

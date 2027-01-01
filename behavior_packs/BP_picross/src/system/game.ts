@@ -21,6 +21,8 @@ export class MinecraftPicrossGame {
         this.menu = new Menu(this);
         this.animationManager = new AnimationManager(this);
         this.loadGame();
+
+        minecraft.world.gameRules.showTags = false;
     }
 
     // #region - 版本管理
