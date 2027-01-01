@@ -34,7 +34,7 @@ export class Board {
     policy = OpenBoardPolicy;
     /** 面板状态发生变化后的回调。 */
     onChanged;
-    /** 玩家挖错格子并被自动纠正时的回调。 */
+    /** 玩家挖错格子并被自动纠正时的回调，可返回本次罚时的分钟数用于提示玩家。 */
     onMistake;
     /** 面板的唯一答案，用于自动纠正与自动标记。无解、多解或超出求解上限时为`undefined`。 */
     answer;
@@ -600,13 +600,15 @@ export class Board {
         // 开启了自动纠正且挖错了：把这一格替换为锁定标记的格子方块，并提示玩家
         if (this.game.settings.autoCorrect && this.isWrongCell(pos)) {
             minecraft.system.run(() => {
-                lib.PlayerUtils.notify(player, {
-                    message: { translate: "subtitle.warning.wrongDig" },
-                    sound: "mob.villager.no",
-                });
                 lib.BlockUtils.set({ id: common.CellLockedBlockId, location });
                 this.applyCellState(pos, picross.CellState.Blank);
-                this.onMistake?.();
+                const penaltyMinutes = this.onMistake?.();
+                lib.PlayerUtils.notify(player, {
+                    message: penaltyMinutes !== undefined && penaltyMinutes > 0
+                        ? { translate: "chat.warning.wrongDigPenalty", with: [String(penaltyMinutes)] }
+                        : { translate: "subtitle.warning.wrongDig" },
+                    sound: "mob.villager.no",
+                });
             });
             return;
         }

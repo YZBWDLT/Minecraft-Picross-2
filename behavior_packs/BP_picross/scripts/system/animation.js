@@ -349,7 +349,7 @@ export class AnimationManager {
                     return;
                 try {
                     if (level.skipFigure) {
-                        additionalCallback?.onFinished?.();
+                        this.playTimeoutPhase(level, additionalCallback);
                         return false;
                     }
                     this.playShowFigurePhase(level, additionalCallback);
@@ -367,18 +367,45 @@ export class AnimationManager {
             try {
                 if (animationEnabled)
                     lib.PlayerUtils.allowJumpAndSneak();
+                // 记录每位玩家最近一次站在地面上的游戏刻。
+                // 基岩版在 playerButtonInput(Jump) 触发前，物理引擎可能已先让玩家离地导致 isOnGround 变为 false，
+                // 因此按跳跃时允许 2 tick 内的刚离地宽限（同时排除飞行状态）。
+                const lastGroundedTick = new Map();
+                const recordGrounded = () => {
+                    const tick = minecraft.system.currentTick;
+                    for (const player of lib.PlayerUtils.getAll()) {
+                        if (player.isValid && player.isOnGround && !player.isFlying) {
+                            lastGroundedTick.set(player.id, tick);
+                        }
+                    }
+                };
                 const showPrompt = () => {
                     lib.PlayerUtils.getAll()
                         .filter(player => player.isValid)
                         .forEach(player => player.onScreenDisplay.setActionBar({ translate: "actionbar.showFigure.needAction" }));
                 };
+                recordGrounded();
                 showPrompt();
-                lib.gameSystem.subscribeTimeline("finishWaitRevealHint", showPrompt, 20);
-                // 监听边沿按下事件，避免玩家提前长按导致误触发；多人模式下任意玩家触发即可
+                lib.gameSystem.subscribeTimeline("finishWaitRevealHint", time => {
+                    recordGrounded();
+                    if (time % 20 === 0)
+                        showPrompt();
+                });
+                // 监听边沿按下事件，避免玩家提前长按导致误触发；要求玩家站在地面上，多人模式下任意玩家触发即可
                 lib.gameSystem.subscribeEvent("finishWaitRevealInput", minecraft.world.afterEvents.playerButtonInput, event => {
                     if (event.newButtonState !== minecraft.ButtonState.Pressed)
                         return;
                     if (event.button !== minecraft.InputButton.Jump && event.button !== minecraft.InputButton.Sneak)
+                        return;
+                    const { player } = event;
+                    if (!player.isValid || player.isFlying)
+                        return;
+                    const groundedNow = player.isOnGround;
+                    const lastGrounded = lastGroundedTick.get(player.id);
+                    const groundedForJump = event.button === minecraft.InputButton.Jump &&
+                        lastGrounded !== undefined &&
+                        minecraft.system.currentTick - lastGrounded <= 2;
+                    if (!groundedNow && !groundedForJump)
                         return;
                     lib.gameSystem.unsubscribeTimeline("finishWaitRevealHint");
                     if (animationEnabled)
@@ -432,6 +459,26 @@ export class AnimationManager {
                 .forEach(player => player.onScreenDisplay.setActionBar({ translate: level.name }));
         });
         // 停留展示完毕后回调 onFinished
+        lib.gameSystem.subscribeTimeline("finishHoldFigure", time => {
+            if (time < HoldFigureTime)
+                return;
+            try {
+                additionalCallback?.onFinished?.();
+            }
+            catch (cause) {
+                this.onFailed(level, cause);
+            }
+            return false;
+        });
+    }
+    /** 结束动画阶段 4（超时分支）：提示玩家超时、播放超时音乐，并等待 8 秒后退出。 */
+    playTimeoutPhase(level, additionalCallback) {
+        lib.PlayerUtils.broadcast({
+            message: { translate: "chat.finish.timeout" },
+        });
+        lib.PlayerUtils.getAll()
+            .filter(player => player.isValid)
+            .forEach(player => player.playMusic("time_out", { loop: false }));
         lib.gameSystem.subscribeTimeline("finishHoldFigure", time => {
             if (time < HoldFigureTime)
                 return;

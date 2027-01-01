@@ -378,12 +378,14 @@ theme.goldRush=Gold Rush
 ### Warning Message
 subtitle.warning.playerOutOfRange=§cYou're too far away! ...(*-o-)/
 subtitle.warning.wrongDig=§cWrong!
+chat.warning.wrongDigPenalty=§cWrong! §6+%s minutes§c!
 
 ### Quit
 chat.quit.confirm=§cAre you sure you want to quit this level? Confirm again within 5 seconds to quit.
 
 ### Show Picture
-actionbar.showFigure.needAction=Press :_input_key.jump: or :_input_key.sneak: to reveal the picture
+actionbar.showFigure.needAction=While on the ground, press :_input_key.jump: or :_input_key.sneak: to reveal the picture
+chat.finish.timeout=§cTime's up! Next time, please complete this level within 60 minutes!
 
 ### Auto-Mark
 chat.autoMark.row=§aRow %s completed and auto-marked!

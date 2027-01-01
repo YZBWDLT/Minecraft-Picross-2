@@ -378,12 +378,14 @@ theme.goldRush=淘金热
 ### 错误消息
 subtitle.warning.playerOutOfRange=§c你跑得太远啦！...(*￣０￣)ノ
 subtitle.warning.wrongDig=§c挖错了！
+chat.warning.wrongDigPenalty=§c挖错了！加时§6%s§c分钟！
 
 ### 退出
 chat.quit.confirm=§c你确定要退出此关吗？请在5秒内再次确认以退出。
 
 ### 图案展示
-actionbar.showFigure.needAction=按下 :_input_key.jump: 或 :_input_key.sneak: 以展示图案
+actionbar.showFigure.needAction=在地面上按下 :_input_key.jump: 或 :_input_key.sneak: 以展示图案
+chat.finish.timeout=§c你超时了！下次请在60分钟内完成本关！
 
 ### 自动标记
 chat.autoMark.row=§a第%s行完成了，已自动标记！

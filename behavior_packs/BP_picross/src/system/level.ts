@@ -133,7 +133,7 @@ export class Level {
     /** 关卡是否已结束。 */
     private finished = false;
 
-    /** 自动纠正模式下超时，通关时不展示图案。 */
+    /** 超过 60 分钟超时，通关时不展示图案并进入超时演出。 */
     skipFigure = false;
 
     /** 结束关卡。 */
@@ -148,8 +148,8 @@ export class Level {
         this.board.operable = false;
         this.board.clearOverviewCameras();
 
-        // 自动纠正模式下超过 60 分钟：不记录通关，并且通关动画不展示图案
-        if (this.game.settings.autoCorrect && this.elapsedSeconds > 60 * 60) this.skipFigure = true;
+        // 超过 60 分钟：不记录通关，并且通关动画不展示图案
+        if (this.elapsedSeconds > 60 * 60) this.skipFigure = true;
         else this.game.progress.markCleared(this.menu.mode, this.menu.chapter, this.level);
 
         // 撤销辅助网格
@@ -251,11 +251,13 @@ export class Level {
         );
     }
 
-    /** 挖错格子：按次数累计罚时。 */
-    private onMistake() {
+    /** 挖错格子：按次数累计罚时，并返回本次加时的分钟数。 */
+    private onMistake(): number {
         this.mistakeCount++;
-        this.elapsedSeconds += Math.min(this.mistakeCount * 2, 10) * 60;
+        const penaltyMinutes = Math.min(this.mistakeCount * 2, 10);
+        this.elapsedSeconds += penaltyMinutes * 60;
         this.showTimer();
+        return penaltyMinutes;
     }
 
     /** 等待二次确认正确性检查的已过游戏刻数，玩家必须在 5 秒内再次确认。 */
