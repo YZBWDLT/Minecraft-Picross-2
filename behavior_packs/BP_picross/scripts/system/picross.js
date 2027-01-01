@@ -314,89 +314,111 @@ function enumerateLinePatterns(line, segments) {
     walk(0, 0);
     return patterns;
 }
-/** 超出求解节点上限时抛出，供对外接口区分"搜完了"和"没搜完"。 */
-class SolveLimitError extends Error {
+/** 获取一盘全部解的默认上限，避免极端多解把脚本跑爆。 */
+const DEFAULT_MAX_SOLUTIONS = 64;
+/** 把扁平解转换成二维矩阵（row × column，true 表示实心）。 */
+function toAnswerMatrix(solution, width, height) {
+    return Array.from({ length: height }, (_, row) => solution.slice(row * width, (row + 1) * width));
 }
 /**
- * 用已编译的线索骨架求解，返回最多 maxSolutions 个解（每个解是扁平的 boolean[]，true 表示实心）。
- * 无解时返回空数组；超出节点上限时抛 SolveLimitError。
+ * 反复扫描所有行列，将纯单行逻辑能确定的格子推导到不动点。
+ * 会原地修改 `cells`，返回 `false` 表示出现矛盾（无解）。
  */
-function solveSegments(width, height, rowSegments, columnSegments, maxSolutions) {
-    if (width === 0 || height === 0)
-        return [];
-    const total = width * height;
-    const cells = new Array(total).fill(CellState.Unknown);
-    const solutions = [];
-    let nodes = 0;
+function propagateCells(cells, width, height, rowSegments, columnSegments) {
     const rowStates = (row) => Array.from({ length: width }, (_, column) => cellAt(cells, row * width + column));
     const columnStates = (column) => Array.from({ length: height }, (_, row) => cellAt(cells, row * width + column));
+    const dirtyRows = new Uint8Array(height).fill(1);
+    const dirtyColumns = new Uint8Array(width).fill(1);
+    let working = true;
+    while (working) {
+        working = false;
+        for (let row = 0; row < height; row++) {
+            if (dirtyRows[row] !== 1)
+                continue;
+            dirtyRows[row] = 0;
+            working = true;
+            const analysis = analyzeLine(rowStates(row), rowSegments[row] ?? []);
+            if (analysis.contradiction)
+                return false;
+            for (const column of analysis.forcedFilled) {
+                const index = row * width + column;
+                if (cells[index] !== CellState.Unknown)
+                    continue;
+                cells[index] = CellState.Filled;
+                dirtyColumns[column] = 1;
+            }
+            for (const column of analysis.forcedBlank) {
+                const index = row * width + column;
+                if (cells[index] !== CellState.Unknown)
+                    continue;
+                cells[index] = CellState.Blank;
+                dirtyColumns[column] = 1;
+            }
+        }
+        for (let column = 0; column < width; column++) {
+            if (dirtyColumns[column] !== 1)
+                continue;
+            dirtyColumns[column] = 0;
+            working = true;
+            const analysis = analyzeLine(columnStates(column), columnSegments[column] ?? []);
+            if (analysis.contradiction)
+                return false;
+            for (const row of analysis.forcedFilled) {
+                const index = row * width + column;
+                if (cells[index] !== CellState.Unknown)
+                    continue;
+                cells[index] = CellState.Filled;
+                dirtyRows[row] = 1;
+            }
+            for (const row of analysis.forcedBlank) {
+                const index = row * width + column;
+                if (cells[index] !== CellState.Unknown)
+                    continue;
+                cells[index] = CellState.Blank;
+                dirtyRows[row] = 1;
+            }
+        }
+    }
+    return true;
+}
+/** 根据尺寸与初始锁定格创建初始空白面板状态。 */
+function createInitialCells(width, height, locked) {
+    const cells = new Array(width * height).fill(CellState.Unknown);
+    if (locked !== undefined) {
+        for (const pos of locked) {
+            if (pos.row >= 0 && pos.row < height && pos.column >= 0 && pos.column < width) {
+                cells[pos.row * width + pos.column] = CellState.Locked;
+            }
+        }
+    }
+    return cells;
+}
+/**
+ * 用已编译的线索骨架求解，最多收集 `maxSolutions` 个解（内部会多探 1 个以区分"正好这么多"与"还有更多"）。
+ * 达到节点上限或解数上限时保留已收集的解并标记 `truncated = true`。
+ */
+function solveSegments(width, height, rowSegments, columnSegments, maxSolutions, locked) {
+    if (width === 0 || height === 0 || maxSolutions <= 0)
+        return { solutions: [], truncated: false };
+    const total = width * height;
+    const cells = createInitialCells(width, height, locked);
+    const solutions = [];
+    let truncated = false;
+    let nodes = 0;
+    const rowStates = (row) => Array.from({ length: width }, (_, column) => cellAt(cells, row * width + column));
     const restore = (snapshot) => {
         for (let i = 0; i < total; i++)
             cells[i] = cellAt(snapshot, i);
     };
-    /** 反复扫描所有行列推导到不动点，只重算被改动过的行列。返回 false 表示矛盾。 */
-    const propagate = () => {
-        const dirtyRows = new Uint8Array(height).fill(1);
-        const dirtyColumns = new Uint8Array(width).fill(1);
-        let working = true;
-        while (working) {
-            working = false;
-            for (let row = 0; row < height; row++) {
-                if (dirtyRows[row] !== 1)
-                    continue;
-                dirtyRows[row] = 0;
-                working = true;
-                const analysis = analyzeLine(rowStates(row), rowSegments[row] ?? []);
-                if (analysis.contradiction)
-                    return false;
-                for (const column of analysis.forcedFilled) {
-                    const index = row * width + column;
-                    if (cells[index] !== CellState.Unknown)
-                        continue;
-                    cells[index] = CellState.Filled;
-                    dirtyColumns[column] = 1;
-                }
-                for (const column of analysis.forcedBlank) {
-                    const index = row * width + column;
-                    if (cells[index] !== CellState.Unknown)
-                        continue;
-                    cells[index] = CellState.Blank;
-                    dirtyColumns[column] = 1;
-                }
-            }
-            for (let column = 0; column < width; column++) {
-                if (dirtyColumns[column] !== 1)
-                    continue;
-                dirtyColumns[column] = 0;
-                working = true;
-                const analysis = analyzeLine(columnStates(column), columnSegments[column] ?? []);
-                if (analysis.contradiction)
-                    return false;
-                for (const row of analysis.forcedFilled) {
-                    const index = row * width + column;
-                    if (cells[index] !== CellState.Unknown)
-                        continue;
-                    cells[index] = CellState.Filled;
-                    dirtyRows[row] = 1;
-                }
-                for (const row of analysis.forcedBlank) {
-                    const index = row * width + column;
-                    if (cells[index] !== CellState.Unknown)
-                        continue;
-                    cells[index] = CellState.Blank;
-                    dirtyRows[row] = 1;
-                }
-            }
-        }
-        return true;
-    };
     const search = () => {
-        if (solutions.length >= maxSolutions)
+        if (truncated)
             return;
-        if (++nodes > SOLVE_NODE_LIMIT)
-            throw new SolveLimitError("线索过于复杂，超出求解上限");
+        if (++nodes > SOLVE_NODE_LIMIT) {
+            truncated = true;
+            return;
+        }
         const snapshot = cells.slice();
-        if (!propagate()) {
+        if (!propagateCells(cells, width, height, rowSegments, columnSegments)) {
             restore(snapshot);
             return;
         }
@@ -416,7 +438,12 @@ function solveSegments(width, height, rowSegments, columnSegments, maxSolutions)
         }
         // 没有未知格了，说明整盘已经确定
         if (bestRow < 0) {
-            solutions.push(cells.map(state => state === CellState.Filled));
+            if (solutions.length >= maxSolutions) {
+                truncated = true;
+            }
+            else {
+                solutions.push(cells.map(state => state === CellState.Filled));
+            }
             restore(snapshot);
             return;
         }
@@ -426,24 +453,24 @@ function solveSegments(width, height, rowSegments, columnSegments, maxSolutions)
             }
             search();
             restore(snapshot);
-            if (solutions.length >= maxSolutions)
+            if (truncated)
                 break;
         }
         restore(snapshot);
     };
     search();
-    return solutions;
+    return { solutions, truncated };
 }
 /** 编译关卡里的线索后求解。 */
-function solvePuzzle(puzzle, maxSolutions) {
+function solvePuzzle(puzzle, maxSolutions, locked) {
     const width = puzzle.columnClues.length;
     const height = puzzle.rowClues.length;
     if (width === 0 || height === 0)
-        return [];
+        return { solutions: [], truncated: false };
     const gapFromBorder = puzzle.gapFromBorder === true;
     const rowSegments = puzzle.rowClues.map(clue => compileClue(normalizeClueInput(clue), gapFromBorder));
     const columnSegments = puzzle.columnClues.map(clue => compileClue(normalizeClueInput(clue), gapFromBorder));
-    return solveSegments(width, height, rowSegments, columnSegments, maxSolutions);
+    return solveSegments(width, height, rowSegments, columnSegments, maxSolutions, locked);
 }
 // #endregion
 // #region 游戏实例
@@ -529,6 +556,18 @@ export class PicrossGame {
     }
     // #endregion
     // #region - 判定
+    /** 指定行当前的实心布局是否满足该行线索。 */
+    isRowSatisfied(row) {
+        if (!Number.isInteger(row) || row < 0 || row >= this.height)
+            throw new Error(`行号越界：${row}`);
+        return this.lineSatisfied(this.rowStates(row), this.rowSegments[row] ?? []);
+    }
+    /** 指定列当前的实心布局是否满足该列线索。 */
+    isColumnSatisfied(column) {
+        if (!Number.isInteger(column) || column < 0 || column >= this.width)
+            throw new Error(`列号越界：${column}`);
+        return this.lineSatisfied(this.columnStates(column), this.columnSegments[column] ?? []);
+    }
     /** 整盘是否完成：所有行、所有列的实心布局都满足各自的线索。 */
     isSolved() {
         const rowsDone = this.rowSegments.every((segments, row) => this.lineSatisfied(this.rowStates(row), segments));
@@ -567,36 +606,63 @@ export class PicrossGame {
      * 找到第二个解就立刻返回 false，不必搜完整个解空间；超出求解上限时同样返回 false（无法确认唯一）。
      */
     hasUniqueSolution() {
-        try {
-            return solveSegments(this.width, this.height, this.rowSegments, this.columnSegments, 2).length === 1;
-        }
-        catch (error) {
-            if (error instanceof SolveLimitError)
-                return false;
-            throw error;
-        }
+        const result = solveSegments(this.width, this.height, this.rowSegments, this.columnSegments, 1, this.getLockedCells());
+        return !result.truncated && result.solutions.length === 1;
+    }
+    /**
+     * 当前关卡是否仅靠纯单行逻辑推理（无猜测、无分支回溯）即可完全解出。
+     * 无解、多解或需要假设试错的关卡均返回 `false`。
+     */
+    isLineSolvable() {
+        const cells = createInitialCells(this.width, this.height, this.getLockedCells());
+        if (!propagateCells(cells, this.width, this.height, this.rowSegments, this.columnSegments))
+            return false;
+        return !cells.some(state => state === CellState.Unknown);
+    }
+    /**
+     * 当前关卡是否需要猜测（纯单行逻辑推到停滞后，既未推出完整解、也未推出矛盾，必须分叉假设）。
+     * - 纯逻辑可直接解出的无猜关 → `false`
+     * - 纯逻辑可直接推出矛盾的无解关 → `false`
+     * - 必须猜测/反证才能继续的关（含所有多解关与部分高难唯一解/无解关）→ `true`
+     */
+    requiresGuessing() {
+        const cells = createInitialCells(this.width, this.height, this.getLockedCells());
+        if (!propagateCells(cells, this.width, this.height, this.rowSegments, this.columnSegments))
+            return false;
+        return cells.some(state => state === CellState.Unknown);
     }
     // #endregion
     // #region - 求解
     /**
-     * 由线索求出一个答案（true 表示实心）。
-     * 多解时只给出其中任意一个；无解或超出求解上限时返回`undefined`。
+     * 求出当前关卡的唯一答案（true 表示实心）。
+     * 无解、多解或超出求解上限时返回 `undefined`。
      */
-    static getAnswerFromClue(puzzle) {
-        const width = puzzle.columnClues.length;
-        const height = puzzle.rowClues.length;
-        let solution;
-        try {
-            solution = solvePuzzle(puzzle, 1)[0];
-        }
-        catch (error) {
-            if (error instanceof SolveLimitError)
-                return;
-            throw error;
-        }
+    getUniqueAnswer() {
+        const result = solveSegments(this.width, this.height, this.rowSegments, this.columnSegments, 1, this.getLockedCells());
+        if (result.truncated || result.solutions.length !== 1)
+            return;
+        const solution = result.solutions[0];
         if (solution === undefined)
             return;
-        return Array.from({ length: height }, (_, row) => solution.slice(row * width, (row + 1) * width));
+        return toAnswerMatrix(solution, this.width, this.height);
+    }
+    /** 尽可能求出当前关卡的所有解（受 `maxSolutions` 与求解节点上限保护），并返回是否因达到上限而截断。 */
+    getAllAnswers(maxSolutions = DEFAULT_MAX_SOLUTIONS) {
+        const result = solveSegments(this.width, this.height, this.rowSegments, this.columnSegments, maxSolutions, this.getLockedCells());
+        return {
+            answers: result.solutions.map(solution => toAnswerMatrix(solution, this.width, this.height)),
+            truncated: result.truncated,
+        };
+    }
+    /**
+     * 由线索尽可能求出所有答案（每个答案为 `boolean[][]`，true 表示实心）。
+     * 无解时返回空数组 `[]`；单解返回 `[answer]`；多解返回多个解（受 `maxSolutions` 与求解节点上限保护）。
+     */
+    static getAnswerFromClue(puzzle, maxSolutions = DEFAULT_MAX_SOLUTIONS) {
+        const width = puzzle.columnClues.length;
+        const height = puzzle.rowClues.length;
+        const result = solvePuzzle(puzzle, maxSolutions);
+        return result.solutions.map(solution => toAnswerMatrix(solution, width, height));
     }
     // #endregion
     // #region - 内部

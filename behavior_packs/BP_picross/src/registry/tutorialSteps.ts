@@ -6,7 +6,9 @@ import * as picross from "../system/picross";
 import type { Mode } from "../system/common";
 import type { TutorialLevelStep } from "../system/tutorial";
 
-/** 主线教程的全部步骤。 */
+/** 主线教程的全部步骤。
+ * @todo 在加入了多项设置后，需要仔细判别有哪些描述和现有的设置不符。
+ */
 const mainTutorialSteps: TutorialLevelStep[] = [
     {
         run: () => {

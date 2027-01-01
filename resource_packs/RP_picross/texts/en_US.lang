@@ -382,6 +382,10 @@ chat.quit.lowPermission=§cYou don't have permission to quit this level! Please 
 ### Show Picture
 actionbar.showFigure.needAction=Press :_input_key.jump: or :_input_key.sneak: to reveal the picture
 
+### Auto-Mark
+chat.autoMark.row=§aRow %s completed and auto-marked!
+chat.autoMark.column=§aColumn %s completed and auto-marked!
+
 ### Tutorial Message
 chat.tutorial.main.step1=§b> Hi! Welcome to Minecraft Picross 2! (｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§b> Let us introduce you to the basic rules of Picross! ( ° ▽ ° )

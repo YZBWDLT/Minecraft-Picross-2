@@ -382,6 +382,10 @@ chat.quit.lowPermission=§c你的权限不足，不能退出此关！请与服�
 ### 图案展示
 actionbar.showFigure.needAction=按下 :_input_key.jump: 或 :_input_key.sneak: 以展示图案
 
+### 自动标记
+chat.autoMark.row=§a第%s行完成了，已自动标记！
+chat.autoMark.column=§a第%s列完成了，已自动标记！
+
 ### 教程消息
 chat.tutorial.main.step1=§b> 嗨！欢迎来到 Minecraft Picross 2！(｡･∀･)ﾉﾞ
 chat.tutorial.main.step2=§b> 请允许我们为你介绍一下「数织」的基础游戏规则！( ° ▽ ° )

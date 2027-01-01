@@ -4,7 +4,6 @@
 import { Player, world } from "@minecraft/server";
 import type { MinecraftPicrossGame } from "./game";
 import { AllowBreakBlock, AllowInteract, Mode, SettingsId } from "./common";
-import { PicrossGame } from "./picross";
 import { levels, testLevels } from "../registry/level";
 import { Level, type LevelData } from "./level";
 import { chooseNormalLevelMenu, mainMenu, mainMenuBeforeOpen, settingsMenu, testMenu } from "../registry/menuPage";
@@ -40,7 +39,6 @@ export class Settings {
      * - 无视正确性——只要玩家完成了该行，那么就进行标记。
      * - 如果同时开启了自动纠正，且该关卡有唯一解时，那么该行/该列的格子方块会改为锁定标记的格子方块
      * （因为可确保玩家挖开的方块一定是正确的）。
-     * @todo 需要实装该功能。
      */
     autoMark: boolean;
 
@@ -150,22 +148,40 @@ export class DeveloperSettings {
         if (puzzle === undefined) {
             form.label("当前没有正在进行的关卡。");
         } else {
-            let unique = false;
-            let answer: boolean[][] | undefined;
-            try {
-                // 游戏实例上的线索是只读的，取答案时摊成一份普通定义给它
-                const definition = { rowClues: [...puzzle.rowClues], columnClues: [...puzzle.columnClues] };
-                unique = puzzle.hasUniqueSolution();
-                if (unique) answer = PicrossGame.getAnswerFromClue(definition);
-            } catch {
-                unique = false;
+            const { answers, truncated } = puzzle.getAllAnswers();
+            const lineSolvable = puzzle.isLineSolvable();
+            const requiresGuessing = puzzle.requiresGuessing();
+
+            let solutionSummary: string;
+            if (answers.length === 0) {
+                solutionSummary = truncated ? "未知（超出求解上限）" : "无解（0 个解）";
+            } else if (answers.length === 1) {
+                solutionSummary = truncated ? "至少 1 个解（超出求解上限，无法确认唯一）" : "唯一解（1 个解）";
+            } else {
+                solutionSummary = `多解（${truncated ? `至少 ${answers.length}` : answers.length} 个解）`;
             }
 
-            // 实心用 ■，空格用 □，一行一个字符串
-            const rows = (answer ?? []).map(row => row.map(filled => (filled ? "■" : "□")).join(""));
-            form.label(`是否存在唯一解：${unique ? "是" : "否"}`).label(
-                `本关的解：${answer === undefined ? "—" : `\n${rows.join("\n")}`}`,
-            );
+            let guessSummary: string;
+            if (lineSolvable) guessSummary = "否（纯逻辑可解）";
+            else if (requiresGuessing) guessSummary = "是（仅靠纯单行逻辑无法继续）";
+            else guessSummary = "否（纯逻辑可直接判定无解）";
+
+            form.label(`解的情况：${solutionSummary}`).label(`是否需要猜测：${guessSummary}`);
+
+            const formatAnswer = (answer: boolean[][]) =>
+                answer.map(row => row.map(filled => (filled ? "■" : "□")).join("")).join("\n");
+
+            if (answers.length === 0) {
+                form.label("本关的解：—");
+            } else if (answers.length === 1) {
+                form.label(`本关的解：\n${formatAnswer(answers[0]!)}`);
+            } else {
+                const maxDisplay = 3;
+                const shown = answers.slice(0, maxDisplay);
+                const blocks = shown.map((ans, index) => `解 ${index + 1}：\n${formatAnswer(ans)}`);
+                const extra = answers.length > maxDisplay || truncated ? `\n（仅展示前 ${maxDisplay} 个解）` : "";
+                form.label(`本关的解：\n${blocks.join("\n\n")}${extra}`);
+            }
         }
         form.show();
     }

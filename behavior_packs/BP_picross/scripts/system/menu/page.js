@@ -242,7 +242,7 @@ export class MenuPageManager {
         if (!cleared)
             return;
         // 已通关但没有图案结构：把答案中应当填涂的格子挖掉
-        const answer = PicrossGame.getAnswerFromClue(levelData);
+        const answer = PicrossGame.getAnswerFromClue(levelData, 1)[0];
         if (!answer)
             return;
         for (let row = 0; row < height; row++) {

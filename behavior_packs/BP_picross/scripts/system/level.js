@@ -80,6 +80,7 @@ export class Level {
                     lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, lock);
                 });
                 this.board.setGrid();
+                this.board.autoMarkAllSatisfied(); // 游戏开始后，先尝试做一次全局的扫描，进行自动标记
                 this.startTimer();
             },
         });

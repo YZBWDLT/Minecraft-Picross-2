@@ -90,6 +90,7 @@ export class Board {
         this.game = game;
         this.puzzle = puzzle;
         this.layout = Board.getLayout(game, puzzle);
+        this.answer = puzzle.getUniqueAnswer();
         this.subscribeEvents();
     }
 
@@ -114,8 +115,8 @@ export class Board {
     /** 玩家挖错格子并被自动纠正时的回调。 */
     onMistake?: () => void;
 
-    /** 面板的答案，用于自动纠正。`undefined`表示尚未求解，`null`表示无解或求解失败。 */
-    private answer?: boolean[][] | null;
+    /** 面板的唯一答案，用于自动纠正与自动标记。无解、多解或超出求解上限时为`undefined`。 */
+    readonly answer: boolean[][] | undefined;
 
     /** 每位玩家本轮按住期间已经处理过的方块。 */
     private readonly handledBlocks = new Map<string, Set<string>>();
@@ -244,14 +245,18 @@ export class Board {
     breakCell(location: minecraft.Vector3) {
         const pos = this.toPicrossLocation(location);
         if (!this.contains(pos)) return;
-        this.applyCellState(pos, picross.CellState.Filled);
+        this.puzzle.markFilled(pos.row, pos.column);
+        if (!this.puzzle.isSolved()) this.tryAutoMark(pos.row, pos.column);
+        this.onChanged?.();
     }
 
     /** 复原格子方块。 */
     placeCell(location: minecraft.Vector3) {
         const pos = this.toPicrossLocation(location);
         if (!this.contains(pos)) return;
-        this.applyCellState(pos, picross.CellState.Unknown);
+        this.puzzle.markUnknown(pos.row, pos.column);
+        if (!this.puzzle.isSolved()) this.tryAutoMark(pos.row, pos.column);
+        this.onChanged?.();
     }
 
     /** 标记格子方块。 */
@@ -309,6 +314,104 @@ export class Board {
             const block = lib.BlockUtils.get(clue.location);
             return block !== undefined && this.isClueSolved(block);
         });
+    }
+
+    // #endregion
+    // #region - 自动标记
+
+    /** 扫描整张面板，自动标记所有当前已满足线索的行和列（如开局的 0 线索行/列）。 */
+    autoMarkAllSatisfied() {
+        if (!this.game.settings.autoMark) return;
+
+        let markedAny = false;
+        for (let row = 0; row < this.puzzle.height; row++) {
+            if (this.autoMarkLine("row", row)) markedAny = true;
+        }
+        for (let column = 0; column < this.puzzle.width; column++) {
+            if (this.autoMarkLine("column", column)) markedAny = true;
+        }
+
+        if (markedAny) {
+            lib.PlayerUtils.broadcast({ sound: "random.levelup", soundOptions: { pitch: 2.0 } });
+        }
+    }
+
+    /** 检查刚发生变动的行与列，若满足线索则执行自动标记。 */
+    private tryAutoMark(row: number, column: number) {
+        if (!this.game.settings.autoMark) return;
+
+        const rowMarked = this.autoMarkLine("row", row);
+        const columnMarked = this.autoMarkLine("column", column);
+        if (rowMarked || columnMarked) {
+            lib.PlayerUtils.broadcast({ sound: "random.levelup", soundOptions: { pitch: 2.0 } });
+        }
+    }
+
+    /** 尝试对指定行或列执行自动标记。仅当实际改动了格子或线索状态时通知玩家并返回 `true`。 */
+    private autoMarkLine(type: "row" | "column", index: number): boolean {
+        const satisfied = type === "row" ? this.puzzle.isRowSatisfied(index) : this.puzzle.isColumnSatisfied(index);
+        if (!satisfied) return false;
+
+        const useLocked = this.shouldLockAutoMarkLine(type, index);
+        const targetBlockId = useLocked ? common.CellLockedBlockId : common.CellMarkedBlockId;
+        let changed = false;
+
+        // 1. 标记该行/列的所有线索方块为已解
+        const clues =
+            type === "row"
+                ? this.layout.rowClues.filter(clue => clue.row === index)
+                : this.layout.columnClues.filter(clue => clue.location.x === this.layout.startLocation.x + index);
+        for (const clue of clues) {
+            const block = lib.BlockUtils.get(clue.location);
+            if (block === undefined || !block.hasTag(common.ClueTag)) continue;
+            if (this.isClueSolved(block)) continue;
+            this.setClueSolved(block, true);
+            changed = true;
+        }
+
+        // 2. 将该行/列未挖开的格子方块改为标记格或锁定标记格
+        const length = type === "row" ? this.puzzle.width : this.puzzle.height;
+        for (let offset = 0; offset < length; offset++) {
+            const pos: picross.CellPos = type === "row" ? { row: index, column: offset } : { row: offset, column: index };
+            const location = this.toWorldLocation(pos);
+            const block = lib.BlockUtils.get(location);
+            if (block === undefined) continue;
+
+            const shouldReplace =
+                block.typeId === common.CellBlockId || (useLocked && block.typeId === common.CellMarkedBlockId);
+            if (!shouldReplace) continue;
+
+            lib.BlockUtils.set({ id: targetBlockId, location });
+            this.puzzle.markBlank(pos.row, pos.column);
+            changed = true;
+        }
+
+        if (!changed) return false;
+
+        lib.PlayerUtils.broadcast({
+            message: {
+                translate: type === "row" ? "chat.autoMark.row" : "chat.autoMark.column",
+                with: [String(index + 1)],
+            },
+        });
+        return true;
+    }
+
+    /** 自动标记该行/列时是否应使用锁定标记格（绿叉）。
+     * @remarks 必须同时满足：开启了自动纠正、关卡存在唯一解，且该行/列已挖开所有唯一解中的实心格（防止混合间隔线索提前锁死未挖格）。
+     */
+    private shouldLockAutoMarkLine(type: "row" | "column", index: number): boolean {
+        if (!this.game.settings.autoCorrect || this.answer === undefined) return false;
+
+        const length = type === "row" ? this.puzzle.width : this.puzzle.height;
+        for (let offset = 0; offset < length; offset++) {
+            const row = type === "row" ? index : offset;
+            const column = type === "row" ? offset : index;
+            if (this.answer[row]?.[column] === true && this.puzzle.getCellState(row, column) !== picross.CellState.Filled) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // #endregion
@@ -504,18 +607,6 @@ export class Board {
 
     /** 判断这一格是否是挖错的格子。 */
     private isWrongCell(pos: picross.CellPos): boolean {
-        if (this.answer === undefined) {
-            try {
-                this.answer =
-                    picross.PicrossGame.getAnswerFromClue({
-                        rowClues: [...this.puzzle.rowClues],
-                        columnClues: [...this.puzzle.columnClues],
-                        gapFromBorder: this.puzzle.gapFromBorder,
-                    }) ?? null;
-            } catch {
-                this.answer = null;
-            }
-        }
         return this.answer?.[pos.row]?.[pos.column] === false;
     }
 
