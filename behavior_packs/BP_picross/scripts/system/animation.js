@@ -121,6 +121,14 @@ export class AnimationManager {
             player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });
         });
     }
+    /** 将指定玩家的镜头固定到整个面板（含线索区）正上方俯视，不传送玩家、不加过渡动画。 */
+    setOverviewCamera(player, layout) {
+        if (!player.isValid)
+            return;
+        const center = this.getPanelCenter(layout);
+        const cameraLocation = { ...center, y: center.y + this.getCameraHeight(center, layout.panelVolume) };
+        player.camera.setCamera("minecraft:free", { location: cameraLocation, rotation: { x: 89.9, y: 180 } });
+    }
     /** 对玩家的镜头进行淡入淡出操作。 */
     fadeCamera(players = lib.PlayerUtils.getAll()) {
         const fadeTime = {

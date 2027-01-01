@@ -21,6 +21,9 @@ export const EraserId = "picross:eraser";
 /** 铅笔和橡皮 ID。 */
 export const PencilAndEraserId = "picross:pencil_and_eraser";
 
+/** 望远镜 ID。 */
+export const BinocularsId = "picross:binoculars";
+
 /** 退出关卡 ID。 */
 export const QuitLevelId = "picross:quit_level";
 

@@ -67,19 +67,23 @@ export class Level {
             onFinished: () => {
                 // 给予玩家物品
                 const lock = { itemLock: minecraft.ItemLockMode.slot };
+                // 开启自动纠正且本关存在唯一解时，玩家不可能挖错格子，无需给予格子方块
+                const giveCellBlock = !this.game.settings.autoCorrect || this.board.answer === undefined;
                 lib.PlayerUtils.getAll().forEach(player => {
                     if (this.game.settings.splitPencilAndEraser) {
-                        lib.ItemUtils.inventory.set(player, 0, common.PencilId, lock);
-                        lib.ItemUtils.inventory.set(player, 1, common.EraserId, lock);
-                        lib.ItemUtils.inventory.set(player, 2, common.CellBlockId, lock);
+                        lib.ItemUtils.inventory.add(player, common.PencilId, lock);
+                        lib.ItemUtils.inventory.add(player, common.EraserId, lock);
                     }
                     else {
-                        lib.ItemUtils.inventory.set(player, 0, common.PencilAndEraserId, lock);
-                        lib.ItemUtils.inventory.set(player, 1, common.CellBlockId, lock);
+                        lib.ItemUtils.inventory.add(player, common.PencilAndEraserId, lock);
                     }
+                    if (giveCellBlock)
+                        lib.ItemUtils.inventory.add(player, common.CellBlockId, lock);
+                    lib.ItemUtils.inventory.add(player, common.BinocularsId, lock);
                     lib.ItemUtils.inventory.set(player, 8, common.QuitLevelId, lock);
                 });
                 this.board.setGrid();
+                this.board.syncOverviewCameras();
                 this.board.autoMarkAllSatisfied(); // 游戏开始后，先尝试做一次全局的扫描，进行自动标记
                 this.startTimer();
             },
@@ -96,8 +100,9 @@ export class Level {
         this.finished = true;
         // 停止计时
         lib.gameSystem.unsubscribeTimeline("levelTimer");
-        // 禁止玩家操作面板
+        // 禁止玩家操作面板并清除望远镜俯视镜头
         this.board.operable = false;
+        this.board.clearOverviewCameras();
         // 自动纠正模式下超过 60 分钟：不记录通关，并且通关动画不展示图案
         if (this.game.settings.autoCorrect && this.elapsedSeconds > 60 * 60)
             this.skipFigure = true;
@@ -153,8 +158,9 @@ export class Level {
         this.exiting = true;
         // 终止所有时间线和事件，重新挂上菜单的监听
         this.menu.activate();
-        // 禁止玩家操作面板
+        // 禁止玩家操作面板并清除望远镜俯视镜头
         this.board.operable = false;
+        this.board.clearOverviewCameras();
         // 撤销辅助网格
         this.board.removeGrid();
         // 播放结束动画，并在播放结束之后返回菜单

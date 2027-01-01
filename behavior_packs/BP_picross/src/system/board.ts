@@ -377,8 +377,7 @@ export class Board {
             const block = lib.BlockUtils.get(location);
             if (block === undefined) continue;
 
-            const shouldReplace =
-                block.typeId === common.CellBlockId || (useLocked && block.typeId === common.CellMarkedBlockId);
+            const shouldReplace = block.typeId === common.CellBlockId || (useLocked && block.typeId === common.CellMarkedBlockId);
             if (!shouldReplace) continue;
 
             lib.BlockUtils.set({ id: targetBlockId, location });
@@ -485,6 +484,43 @@ export class Board {
     }
 
     // #endregion
+    // #region - 望远镜俯视镜头
+
+    /** 当前正手持望远镜处于俯视镜头的玩家 ID。 */
+    private readonly overviewPlayers = new Set<string>();
+
+    /** 同步所有在线玩家的望远镜俯视状态（用于发完道具时检测玩家是否恰好停在望远镜槽位）。 */
+    syncOverviewCameras() {
+        if (!this.operable) return;
+        for (const player of lib.PlayerUtils.getAll()) {
+            if (!player.isValid) continue;
+            const held = lib.ItemUtils.inventory.get(player)?.container.getItem(player.selectedSlotIndex);
+            this.updateOverviewCamera(player, held?.typeId === common.BinocularsId);
+        }
+    }
+
+    /** 清除所有通过望远镜进入俯视状态的玩家的镜头（用于关卡结束或退出时清理）。 */
+    clearOverviewCameras() {
+        if (this.overviewPlayers.size === 0) return;
+        for (const player of lib.PlayerUtils.getAll()) {
+            if (!player.isValid || !this.overviewPlayers.has(player.id)) continue;
+            player.camera.clear();
+        }
+        this.overviewPlayers.clear();
+    }
+
+    /** 根据玩家是否手持望远镜，切换或还原俯视镜头。 */
+    private updateOverviewCamera(player: minecraft.Player, active: boolean) {
+        if (!player.isValid) return;
+        if (active) {
+            this.overviewPlayers.add(player.id);
+            this.game.animationManager.setOverviewCamera(player, this.layout);
+        } else if (this.overviewPlayers.delete(player.id)) {
+            player.camera.clear();
+        }
+    }
+
+    // #endregion
     // #region - 事件处理
 
     /** 监听玩家对面板的操作事件。 */
@@ -498,6 +534,16 @@ export class Board {
         // 玩家与方块交互检测
         lib.gameSystem.subscribeEvent("playerInteractWithBlockTest", minecraft.world.beforeEvents.playerInteractWithBlock, event =>
             this.handleInteract(event),
+        );
+
+        // 玩家切换快捷栏检测（手持望远镜时俯视全局，切走时还原镜头）
+        lib.gameSystem.subscribeEvent(
+            "playerHotbarSlotChangeTest",
+            minecraft.world.afterEvents.playerHotbarSelectedSlotChange,
+            event => {
+                if (!this.operable) return;
+                this.updateOverviewCamera(event.player, event.itemStack?.typeId === common.BinocularsId);
+            },
         );
     }
 
@@ -528,6 +574,9 @@ export class Board {
         }
 
         if (!this.operable) return;
+
+        // 望远镜俯视状态下禁止挖掘格子方块，防止误挖脚下方块
+        if (this.overviewPlayers.has(player.id) || event.itemStack?.typeId === common.BinocularsId) return;
 
         // 只有格子方块能挖，标记格与锁定格都不行
         if (!block.hasTag(common.CellBlockId)) return;
