@@ -6,7 +6,7 @@ import { angry, gear, heart, wifi, Japanese_no, bow, moon, Aries, letter_a, tree
 import { like, four, helicopter, alarm_clock, marigold_seedling, diary, clover, Tai_Chi, mosquito_coil, jar, wolf, lantern, elephant, die, footprint, note, little_dog, hylia_shield, blinkroot, toilet_paper, bilibili, monkey, coin, clubs, chess_king, } from "../levels/10x10";
 import { steak, bat, green, loach, flying_fish, alan, film, Tank, molotov, hallowed_hood } from "../levels/15x10";
 import { chocliz, teru_teru_bozu, helm, angler, get_above } from "../levels/10x15";
-import { train, sunshade, master_sword, mango, snake, ikun, pine, furnace, fossil, cupcake, cucco, rose, hair_dryer, sailboat, nest, chandelier, N3DS, hand_sanitizer, treasure, Tutankhamun, man, Chaplin, miner, deer, toy_plane, octopus_bocchi, strawberry, phonograph, football_helmet, mailbox, runner_zhang, slot_machine, lighthouse, hot_air_balloon, corn, angry_bird, news, tiger, music_box, paper_windmill, sun_dog, pufferfish, satellite_dish, ambulance, fist, niu_lai, ant, pendulum_clock, senbazuru, Mickey, SpongeBob, hippo, coffee, ebike, lion, xu, companion_cube, fountain, quit, tsuchinoko_bocchi, save, load, } from "../levels/15x15";
+import { train, sunshade, master_sword, mango, snake, ikun, pine, furnace, fossil, cupcake, cucco, rose, hair_dryer, sailboat, nest, chandelier, N3DS, hand_sanitizer, treasure, Tutankhamun, man, Chaplin, miner, deer, toy_plane, octopus_bocchi, strawberry, phonograph, football_helmet, mailbox, runner_zhang, slot_machine, lighthouse, hot_air_balloon, corn, angry_bird, news, tiger, music_box, paper_windmill, sun_dog, pufferfish, satellite_dish, ambulance, fist, niu_lai, ant, pendulum_clock, senbazuru, Mickey, SpongeBob, Patrick, Squidward, hippo, coffee, ebike, lion, xu, companion_cube, fountain, quit, tsuchinoko_bocchi, save, load, } from "../levels/15x15";
 import { suicide, scream, roast_chicken, ema, revolver, Notch_vs_Gu, Briar, find_yuxi, Mickey_Clubhouse, fat_fish, } from "../levels/20x15";
 import { crazy_dave, panda, US_Capitol, magic_lamp, chameleon, sb_zhang3, tenshu, owl, tricycle, Im_487, Wolffy, spade_k, motor_race, cyber_luxun, crab, Tathagata, Hak_Fu, jack_o_lantern, bite_lighter, plantern, unbeatable, } from "../levels/20x20";
 import { ClueTestLevel1, ClueTestLevel2, gapTestLevel1, gapTestLevel2, gapTestLevel3, gapTestLevel4, gapTestLevel5, sizeTestLevel1, } from "../levels/test";
@@ -141,23 +141,23 @@ export const levels = {
             cyber_luxun,
             crab,
         ],
-        // [
-        //     xu,
-        //     companion_cube,
-        //     fountain,
-        //     quit,
-        //     paper_windmill,
-        //     tsuchinoko_bocchi,
-        //     save,
-        //     load,
-        //     Tathagata,
-        //     chameleon,
-        //     Hak_Fu,
-        //     jack_o_lantern,
-        //     bite_lighter,
-        //     plantern,
-        //     unbeatable,
-        // ],
+        [
+            xu,
+            companion_cube,
+            fountain,
+            Patrick,
+            Squidward,
+            tsuchinoko_bocchi,
+            save,
+            load,
+            quit,
+            Tathagata,
+            Hak_Fu,
+            jack_o_lantern,
+            bite_lighter,
+            plantern,
+            unbeatable,
+        ],
     ],
     /** 迷你游戏 - 间隔模式。 */
     gap: [],
